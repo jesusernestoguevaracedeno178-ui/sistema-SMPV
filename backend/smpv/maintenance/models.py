@@ -1,0 +1,134 @@
+from django.db import models
+from django.conf import settings
+from core.models import TimeStampedModel
+
+
+class Vehiculo(TimeStampedModel):
+    class Estado(models.TextChoices):
+        ACTIVO = 'activo', 'Activo'
+        EN_TALLER = 'en_taller', 'En Taller'
+        FUERA_DE_SERVICIO = 'fuera_de_servicio', 'Fuera de Servicio'
+
+    matricula = models.CharField(max_length=20, unique=True)
+    estado = models.CharField(max_length=20, choices=Estado.choices, default=Estado.ACTIVO)
+    kilometraje_actual = models.PositiveIntegerField(default=0)
+    operador = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        limit_choices_to={'rol': 'operador'},
+        related_name='vehiculos_asignados',
+    )
+
+    def __str__(self):
+        return f'{self.matricula} ({self.get_estado_display()})'
+
+
+class Averia(TimeStampedModel):
+    class NivelUrgencia(models.TextChoices):
+        BAJA = 'baja', 'Baja'
+        MEDIA = 'media', 'Media'
+        ALTA = 'alta', 'Alta'
+        CRITICA = 'critica', 'Crítica'
+
+    class Estado(models.TextChoices):
+        REPORTADA = 'reportada', 'Reportada'
+        EN_PROCESO = 'en_proceso', 'En Proceso'
+        RESUELTA = 'resuelta', 'Resuelta'
+
+    vehiculo = models.ForeignKey(Vehiculo, on_delete=models.CASCADE, related_name='averias')
+    nivel_urgencia = models.CharField(max_length=20, choices=NivelUrgencia.choices)
+    estado = models.CharField(max_length=20, choices=Estado.choices, default=Estado.REPORTADA)
+    descripcion = models.TextField(blank=True)
+    fecha_reporte = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'Avería #{self.pk} - {self.vehiculo.matricula} ({self.get_nivel_urgencia_display()})'
+
+
+class AlertaPreventiva(TimeStampedModel):
+    class TipoAlerta(models.TextChoices):
+        MANTENIMIENTO = 'mantenimiento', 'Mantenimiento'
+        REVISION = 'revision', 'Revisión'
+        CAMBIO_PIEZA = 'cambio_pieza', 'Cambio de Pieza'
+
+    class Estado(models.TextChoices):
+        PENDIENTE = 'pendiente', 'Pendiente'
+        EN_CURSO = 'en_curso', 'En Curso'
+        COMPLETADA = 'completada', 'Completada'
+        CANCELADA = 'cancelada', 'Cancelada'
+
+    vehiculo = models.ForeignKey(Vehiculo, on_delete=models.CASCADE, related_name='alertas_preventivas')
+    tipo_alerta = models.CharField(max_length=20, choices=TipoAlerta.choices)
+    estado = models.CharField(max_length=20, choices=Estado.choices, default=Estado.PENDIENTE)
+    fecha_programada = models.DateTimeField()
+    detalle = models.TextField(blank=True)
+
+    def __str__(self):
+        return f'Alerta #{self.pk} - {self.vehiculo.matricula} ({self.get_tipo_alerta_display()})'
+
+
+class InformeMantenimiento(TimeStampedModel):
+    alerta_preventiva = models.ForeignKey(AlertaPreventiva, on_delete=models.CASCADE, related_name='informes')
+    tecnico = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        limit_choices_to={'rol': 'tecnico'},
+        related_name='informes_realizados',
+    )
+    observaciones = models.TextField(blank=True)
+    fecha_mantenimiento = models.DateField()
+
+    def __str__(self):
+        return f'Informe #{self.pk} - Alerta #{self.alerta_preventiva.pk}'
+
+
+class SolicitudExtraccion(TimeStampedModel):
+    class Estado(models.TextChoices):
+        PENDIENTE = 'pendiente', 'Pendiente'
+        APROBADA = 'aprobada', 'Aprobada'
+        RECHAZADA = 'rechazada', 'Rechazada'
+        COMPLETADA = 'completada', 'Completada'
+
+    informe_mantenimiento = models.ForeignKey(InformeMantenimiento, on_delete=models.CASCADE, related_name='solicitudes_extraccion')
+    estado = models.CharField(max_length=20, choices=Estado.choices, default=Estado.PENDIENTE)
+    fecha_solicitud = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'Solicitud #{self.pk} - Informe #{self.informe_mantenimiento.pk}'
+
+
+class Pieza(TimeStampedModel):
+    codigo = models.CharField(max_length=50, unique=True)
+    solicitud_extraccion = models.ForeignKey(SolicitudExtraccion, on_delete=models.CASCADE, related_name='piezas')
+    economico = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        limit_choices_to={'rol': 'economico'},
+        related_name='piezas_gestionadas',
+    )
+    cantidad_disponible = models.PositiveIntegerField(default=0)
+    descripcion = models.TextField(blank=True)
+
+    def __str__(self):
+        return f'{self.codigo} ({self.cantidad_disponible} disponibles)'
+
+
+class Aprobacion(TimeStampedModel):
+    class Decision(models.TextChoices):
+        APROBADA = 'aprobada', 'Aprobada'
+        RECHAZADA = 'rechazada', 'Rechazada'
+
+    solicitud = models.OneToOneField(SolicitudExtraccion, on_delete=models.CASCADE, related_name='aprobacion')
+    director = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        limit_choices_to={'rol': 'director'},
+        related_name='aprobaciones_realizadas',
+    )
+    decision = models.CharField(max_length=20, choices=Decision.choices)
+    documento = models.FileField(upload_to='aprobaciones/', blank=True, null=True)
+    fecha_decision = models.DateTimeField(auto_now_add=True)
+    observaciones = models.TextField(blank=True)
+
+    def __str__(self):
+        return f'Aprobación #{self.pk} - Solicitud #{self.solicitud.pk} ({self.get_decision_display()})'
