@@ -2,7 +2,18 @@ from django.test import TestCase
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.utils import timezone
+from django.test import RequestFactory
+from rest_framework.test import APITestCase, APIClient, force_authenticate
+from rest_framework import status
 from core.models import Usuario
+from core.validators import StrongPasswordValidator
+from core.permissions import IsDirector, IsDirectorOrSelf
+from core.serializers import (
+    LoginSerializer,
+    UserCreateSerializer,
+    ChangePasswordSerializer,
+    DirectorResetPasswordSerializer,
+)
 
 
 class TestUsuarioCreacion(TestCase):
@@ -197,3 +208,417 @@ class TestUsuarioSinUsername(TestCase):
                 password='testpass123',
                 rol=Usuario.Rol.OPERADOR,
             )
+
+
+# ──────────────────────────────────────────────
+# Auth: Username Validation (Task 6.1)
+# ──────────────────────────────────────────────
+
+class TestUsernameValidation(TestCase):
+    """Parametrized username validation tests."""
+
+    def setUp(self):
+        self.factory = RequestFactory()
+
+    def _validate_username(self, value):
+        serializer = UserCreateSerializer(data={
+            'username': value,
+            'password': 'StrongP@ss1',
+            'email': 'test@test.com',
+            'rol': Usuario.Rol.OPERADOR,
+        })
+        serializer.is_valid()
+        return 'username' in serializer.errors
+
+    def test_valid_username(self):
+        self.assertFalse(self._validate_username('valid_user'))
+
+    def test_valid_username_with_dots(self):
+        self.assertFalse(self._validate_username('valid.user'))
+
+    def test_valid_username_with_hyphens(self):
+        self.assertFalse(self._validate_username('valid-user'))
+
+    def test_username_too_short(self):
+        self.assertTrue(self._validate_username('ab'))
+
+    def test_username_too_long(self):
+        self.assertTrue(self._validate_username('a' * 31))
+
+    def test_username_invalid_chars(self):
+        self.assertTrue(self._validate_username('user@name!'))
+
+    def test_username_duplicate(self):
+        Usuario.objects.create_user(
+            username='existing',
+            email='ex@test.com',
+            password='StrongP@ss1',
+            rol=Usuario.Rol.OPERADOR,
+        )
+        self.assertTrue(self._validate_username('existing'))
+
+
+# ──────────────────────────────────────────────
+# Auth: Password Validation (Task 6.2)
+# ──────────────────────────────────────────────
+
+class TestPasswordValidation(TestCase):
+    """Parametrized password strength validation tests."""
+
+    def setUp(self):
+        self.validator = StrongPasswordValidator()
+
+    def test_strong_password_accepted(self):
+        self.validator.validate('Str0ng!Pass')
+
+    def test_password_too_short(self):
+        with self.assertRaises(ValidationError):
+            self.validator.validate('Sh0rt!')
+
+    def test_password_missing_uppercase(self):
+        with self.assertRaises(ValidationError):
+            self.validator.validate('n0upper!pass')
+
+    def test_password_missing_lowercase(self):
+        with self.assertRaises(ValidationError):
+            self.validator.validate('N0LOWERCASE!')
+
+    def test_password_missing_digit(self):
+        with self.assertRaises(ValidationError):
+            self.validator.validate('NoDigit!Here')
+
+    def test_password_missing_special_char(self):
+        with self.assertRaises(ValidationError):
+            self.validator.validate('NoSpecial1char')
+
+    def test_common_password_rejected(self):
+        with self.assertRaises(ValidationError):
+            self.validator.validate('Password1!')
+
+
+# ──────────────────────────────────────────────
+# Auth: Permission Unit Tests (Tasks 6.3, 6.4)
+# ──────────────────────────────────────────────
+
+class TestIsDirectorPermission(TestCase):
+    """IsDirector permission unit tests."""
+
+    def setUp(self):
+        self.permission = IsDirector()
+        self.factory = RequestFactory()
+
+    def _make_request(self, user=None):
+        request = self.factory.get('/fake/')
+        request.user = user or type('Anon', (), {'is_authenticated': False})()
+        return request
+
+    def test_director_allowed(self):
+        user = Usuario(username='dir', email='d@t.com', rol=Usuario.Rol.DIRECTOR, is_active=True)
+        request = self._make_request(user)
+        self.assertTrue(self.permission.has_permission(request, None))
+
+    def test_non_director_denied(self):
+        user = Usuario(username='op', email='o@t.com', rol=Usuario.Rol.OPERADOR, is_active=True)
+        request = self._make_request(user)
+        self.assertFalse(self.permission.has_permission(request, None))
+
+    def test_unauthenticated_denied(self):
+        request = self._make_request()
+        self.assertFalse(self.permission.has_permission(request, None))
+
+
+class TestIsDirectorOrSelfPermission(TestCase):
+    """IsDirectorOrSelf permission unit tests."""
+
+    def setUp(self):
+        self.permission = IsDirectorOrSelf()
+        self.factory = RequestFactory()
+
+    def _make_request(self, user=None):
+        request = self.factory.get('/fake/')
+        request.user = user or type('Anon', (), {'is_authenticated': False, 'rol': None})()
+        return request
+
+    def test_owner_allowed(self):
+        user = Usuario(id=1, username='u1', email='u@t.com', rol=Usuario.Rol.OPERADOR, is_active=True)
+        request = self._make_request(user)
+        self.assertTrue(self.permission.has_object_permission(request, None, user))
+
+    def test_director_allowed_on_others(self):
+        director = Usuario(id=1, username='dir', email='d@t.com', rol=Usuario.Rol.DIRECTOR, is_active=True)
+        other = Usuario(id=2, username='u2', email='u2@t.com', rol=Usuario.Rol.OPERADOR, is_active=True)
+        request = self._make_request(director)
+        self.assertTrue(self.permission.has_object_permission(request, None, other))
+
+    def test_non_director_on_others_denied(self):
+        user = Usuario(id=1, username='u1', email='u@t.com', rol=Usuario.Rol.OPERADOR, is_active=True)
+        other = Usuario(id=2, username='u2', email='u2@t.com', rol=Usuario.Rol.OPERADOR, is_active=True)
+        request = self._make_request(user)
+        self.assertFalse(self.permission.has_object_permission(request, None, other))
+
+
+# ──────────────────────────────────────────────
+# Auth: Integration Tests (Tasks 6.5-6.9)
+# ──────────────────────────────────────────────
+
+class TestLoginIntegration(APITestCase):
+    """Login endpoint integration tests."""
+
+    def setUp(self):
+        Usuario.objects.create_user(
+            username='testuser',
+            email='test@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+        inactive = Usuario.objects.create_user(
+            username='inactiveuser',
+            email='inactive@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+        inactive.is_active = False
+        inactive.save()
+
+    def test_valid_credentials_returns_200(self):
+        response = self.client.post('/api/auth/login/', {
+            'username': 'testuser',
+            'password': 'Str0ng!Pass',
+        })
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('access', response.data)
+        self.assertIn('refresh', response.data)
+
+    def test_invalid_credentials_returns_401(self):
+        response = self.client.post('/api/auth/login/', {
+            'username': 'testuser',
+            'password': 'wrongpassword',
+        })
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_inactive_user_returns_401(self):
+        response = self.client.post('/api/auth/login/', {
+            'username': 'inactiveuser',
+            'password': 'Str0ng!Pass',
+        })
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class TestUserCreationIntegration(APITestCase):
+    """User creation endpoint integration tests."""
+
+    def setUp(self):
+        self.director = Usuario.objects.create_user(
+            username='director1',
+            email='director@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.DIRECTOR,
+        )
+        self.operador = Usuario.objects.create_user(
+            username='operador1',
+            email='operador@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+
+    def test_director_creates_user_201(self):
+        self.client.force_authenticate(user=self.director)
+        response = self.client.post('/api/auth/users/', {
+            'username': 'newuser',
+            'password': 'Str0ng!Pass',
+            'email': 'new@test.com',
+            'rol': 'operador',
+        })
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertNotIn('password', response.data)
+
+    def test_non_director_creation_403(self):
+        self.client.force_authenticate(user=self.operador)
+        response = self.client.post('/api/auth/users/', {
+            'username': 'newuser2',
+            'password': 'Str0ng!Pass',
+            'email': 'new2@test.com',
+            'rol': 'operador',
+        })
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_unauthenticated_creation_401(self):
+        response = self.client.post('/api/auth/users/', {
+            'username': 'newuser3',
+            'password': 'Str0ng!Pass',
+            'email': 'new3@test.com',
+            'rol': 'operador',
+        })
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_invalid_role_400(self):
+        self.client.force_authenticate(user=self.director)
+        response = self.client.post('/api/auth/users/', {
+            'username': 'newuser4',
+            'password': 'Str0ng!Pass',
+            'email': 'new4@test.com',
+            'rol': 'invalid_role',
+        })
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class TestPasswordChangeIntegration(APITestCase):
+    """Password change endpoint integration tests."""
+
+    def setUp(self):
+        self.user = Usuario.objects.create_user(
+            username='changepass',
+            email='changepass@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+
+    def test_correct_current_password_200(self):
+        self.client.force_authenticate(user=self.user)
+        response = self.client.post('/api/auth/me/change-password/', {
+            'current_password': 'Str0ng!Pass',
+            'new_password': 'N3w!Password',
+        })
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('N3w!Password'))
+
+    def test_wrong_current_password_400(self):
+        self.client.force_authenticate(user=self.user)
+        response = self.client.post('/api/auth/me/change-password/', {
+            'current_password': 'wrongpass',
+            'new_password': 'N3w!Password',
+        })
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_weak_new_password_400(self):
+        self.client.force_authenticate(user=self.user)
+        response = self.client.post('/api/auth/me/change-password/', {
+            'current_password': 'Str0ng!Pass',
+            'new_password': 'weak',
+        })
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class TestTokenRefreshIntegration(APITestCase):
+    """Token refresh endpoint integration tests."""
+
+    def setUp(self):
+        self.user = Usuario.objects.create_user(
+            username='refreshuser',
+            email='refresh@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+        response = self.client.post('/api/auth/login/', {
+            'username': 'refreshuser',
+            'password': 'Str0ng!Pass',
+        })
+        self.refresh_token = response.data['refresh']
+
+    def test_valid_token_returns_200(self):
+        response = self.client.post('/api/auth/token/refresh/', {
+            'refresh': self.refresh_token,
+        })
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('access', response.data)
+
+    def test_invalid_token_returns_401(self):
+        response = self.client.post('/api/auth/token/refresh/', {
+            'refresh': 'invalid.token.here',
+        })
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class TestMeEndpoint(APITestCase):
+    """Me endpoint integration tests."""
+
+    def setUp(self):
+        self.user = Usuario.objects.create_user(
+            username='meuser',
+            email='me@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.TECNICO,
+        )
+
+    def test_authenticated_returns_200(self):
+        self.client.force_authenticate(user=self.user)
+        response = self.client.get('/api/auth/me/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['id'], self.user.id)
+        self.assertEqual(response.data['username'], 'meuser')
+        self.assertEqual(response.data['email'], 'me@test.com')
+        self.assertEqual(response.data['rol'], 'tecnico')
+
+    def test_unauthenticated_returns_401(self):
+        response = self.client.get('/api/auth/me/')
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class TestDirectorResetPasswordIntegration(APITestCase):
+    """Director password reset endpoint integration tests."""
+
+    def setUp(self):
+        self.director = Usuario.objects.create_user(
+            username='director_reset',
+            email='director@reset.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.DIRECTOR,
+        )
+        self.operador = Usuario.objects.create_user(
+            username='operador_reset',
+            email='operador@reset.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+
+    def test_director_resets_user_password_200(self):
+        """Director can reset another user's password."""
+        self.client.force_authenticate(user=self.director)
+        response = self.client.post(f'/api/auth/users/{self.operador.id}/reset-password/', {
+            'new_password': 'N3w!Password',
+        })
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.operador.refresh_from_db()
+        self.assertTrue(self.operador.check_password('N3w!Password'))
+
+    def test_non_director_reset_denied_403(self):
+        """Non-director cannot reset passwords."""
+        self.client.force_authenticate(user=self.operador)
+        response = self.client.post(f'/api/auth/users/{self.director.id}/reset-password/', {
+            'new_password': 'N3w!Password',
+        })
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_director_resets_own_password_200(self):
+        """Director can reset their own password via the reset endpoint."""
+        self.client.force_authenticate(user=self.director)
+        response = self.client.post(f'/api/auth/users/{self.director.id}/reset-password/', {
+            'new_password': 'N3w!DirectorPass',
+        })
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.director.refresh_from_db()
+        self.assertTrue(self.director.check_password('N3w!DirectorPass'))
+
+    def test_weak_password_rejected_400(self):
+        """Weak password is rejected by director reset."""
+        self.client.force_authenticate(user=self.director)
+        response = self.client.post(f'/api/auth/users/{self.operador.id}/reset-password/', {
+            'new_password': 'weak',
+        })
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_unauthenticated_reset_401(self):
+        """Unauthenticated user cannot reset passwords."""
+        response = self.client.post(f'/api/auth/users/{self.operador.id}/reset-password/', {
+            'new_password': 'N3w!Password',
+        })
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_nonexistent_user_404(self):
+        """Reset on nonexistent user returns 404."""
+        self.client.force_authenticate(user=self.director)
+        response = self.client.post('/api/auth/users/99999/reset-password/', {
+            'new_password': 'N3w!Password',
+        })
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
