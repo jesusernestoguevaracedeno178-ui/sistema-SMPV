@@ -31,7 +31,7 @@ function LoginForm() {
   // Clear API error when user starts typing again
   useEffect(() => {
     if (error) clearError();
-  }, [username, password, error, clearError]);
+  }, [username, password, clearError]);
 
   const validateField = (name: string) => {
     const result = loginSchema.safeParse({ username, password });
@@ -65,9 +65,11 @@ function LoginForm() {
 
     try {
       await login({ username, password });
-      // Redirect on success
-      const from = searchParams.get("from");
-      router.push(from ? decodeURIComponent(from) : "/");
+      // Redirect only if auth confirms success
+      if (isAuthenticated) {
+        const from = searchParams.get("from");
+        router.push(from ? decodeURIComponent(from) : "/");
+      }
     } catch {
       // Error is set in AuthContext
     }

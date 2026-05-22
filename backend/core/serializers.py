@@ -15,14 +15,14 @@ class LoginSerializer(serializers.Serializer):
         password = attrs.get('password')
 
         if not username or not password:
-            raise serializers.ValidationError(_('Must include "username" and "password".'))
+            raise serializers.ValidationError(_('Debe incluir "usuario" y "contraseña".'))
 
         user = authenticate(username=username, password=password)
         if user is None:
-            raise serializers.ValidationError(_('Invalid credentials.'))
+            raise serializers.ValidationError(_('Credenciales inválidas.'))
 
         if not user.is_active:
-            raise serializers.ValidationError(_('User account is disabled.'))
+            raise serializers.ValidationError(_('Cuenta deshabilitada.'))
 
         attrs['user'] = user
         return attrs

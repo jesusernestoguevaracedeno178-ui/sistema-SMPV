@@ -17,6 +17,27 @@ from core.serializers import (
 from core.permissions import IsDirector
 
 
+def _extract_error_message(detail):
+    """Extract a readable error string from DRF ValidationError detail.
+
+    DRF serializer errors are nested dicts/lists. This helper extracts the
+    first meaningful string for use in API error responses.
+    """
+    if isinstance(detail, dict):
+        # Serializer validate() errors land in non_field_errors
+        for field in ('non_field_errors',):
+            errors = detail.get(field)
+            if errors:
+                return str(errors[0]) if isinstance(errors, list) else str(errors)
+        # Fall back to first field-level error
+        for errors in detail.values():
+            if errors:
+                return str(errors[0]) if isinstance(errors, list) else str(errors)
+    elif isinstance(detail, list) and detail:
+        return str(detail[0])
+    return str(detail)
+
+
 class LoginView(APIView):
     """POST: Authenticate user and return JWT tokens."""
     permission_classes = [AllowAny]
@@ -25,9 +46,9 @@ class LoginView(APIView):
         serializer = LoginSerializer(data=request.data)
         try:
             serializer.is_valid(raise_exception=True)
-        except ValidationError:
+        except ValidationError as e:
             return Response(
-                {'error': 'Invalid credentials.'},
+                {'detail': _extract_error_message(e.detail)},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
         user = serializer.validated_data['user']

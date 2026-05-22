@@ -395,6 +395,7 @@ class TestLoginIntegration(APITestCase):
             'password': 'wrongpassword',
         })
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertIn('Credenciales inválidas.', str(response.data['detail']))
 
     def test_inactive_user_returns_401(self):
         response = self.client.post('/api/auth/login/', {
@@ -402,6 +403,10 @@ class TestLoginIntegration(APITestCase):
             'password': 'Str0ng!Pass',
         })
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        # Django's authenticate() checks is_active internally, so inactive
+        # users also receive "Credenciales inválidas." — the serializer's
+        # "Cuenta deshabilitada." branch is unreachable with standard backend.
+        self.assertIn('Credenciales inválidas.', str(response.data['detail']))
 
 
 class TestUserCreationIntegration(APITestCase):
