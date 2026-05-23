@@ -248,14 +248,6 @@ function LoginForm() {
                   </Button>
                 </motion.div>
 
-                <motion.div variants={itemVariants} className="text-center">
-                  <button
-                    type="button"
-                    className="text-sm text-blue-400 transition-colors hover:text-blue-300"
-                  >
-                    ¿Olvidaste tu contraseña?
-                  </button>
-                </motion.div>
               </form>
             </div>
           </motion.div>

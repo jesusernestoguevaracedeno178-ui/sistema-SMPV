@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import LoginPage from "../page";
 
 // Mock router
@@ -9,14 +9,16 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-// Mock auth context
+// Dynamic auth mock
+let mockLogin = vi.fn();
+let mockIsAuthenticated = false;
 vi.mock("@/lib/auth/context", () => ({
   useAuth: () => ({
-    login: vi.fn(),
+    login: (...args: unknown[]) => mockLogin(...args),
     isLoading: false,
     error: null,
     clearError: vi.fn(),
-    isAuthenticated: false,
+    isAuthenticated: mockIsAuthenticated,
   }),
 }));
 
@@ -40,9 +42,21 @@ vi.mock("framer-motion", () => ({
   },
 }));
 
+function fillAndSubmitForm() {
+  const usernameInput = screen.getByLabelText("Usuario");
+  const passwordInput = screen.getByLabelText("Contraseña");
+  const submitButton = screen.getByRole("button", { name: /iniciar sesión/i });
+
+  fireEvent.change(usernameInput, { target: { value: "john_doe" } });
+  fireEvent.change(passwordInput, { target: { value: "securePass123" } });
+  fireEvent.click(submitButton);
+}
+
 describe("LoginPage", () => {
   beforeEach(() => {
     mockPush.mockClear();
+    mockLogin = vi.fn();
+    mockIsAuthenticated = false;
   });
 
   it("renders the SMPV branding", () => {
@@ -60,11 +74,6 @@ describe("LoginPage", () => {
   it("renders the submit button", () => {
     render(<LoginPage />);
     expect(screen.getByRole("button", { name: /iniciar sesión/i })).toBeInTheDocument();
-  });
-
-  it("renders the forgot password link", () => {
-    render(<LoginPage />);
-    expect(screen.getByText("¿Olvidaste tu contraseña?")).toBeInTheDocument();
   });
 
   it("renders the footer with security text", () => {
@@ -101,5 +110,48 @@ describe("LoginPage", () => {
     expect(screen.getByLabelText("Usuario")).toBeInTheDocument();
     // Suspense boundary is present
     expect(container.querySelector("div")).toBeTruthy();
+  });
+
+  describe("form submission redirect guard", () => {
+    it("redirects to / when login succeeds and isAuthenticated is true", async () => {
+      mockLogin = vi.fn().mockResolvedValue(undefined);
+      mockIsAuthenticated = true;
+
+      render(<LoginPage />);
+      fillAndSubmitForm();
+
+      // Wait for the async login to resolve
+      await vi.waitFor(() => {
+        expect(mockPush).toHaveBeenCalledWith("/");
+      });
+    });
+
+    it("does NOT redirect when login succeeds but isAuthenticated is false", async () => {
+      mockLogin = vi.fn().mockResolvedValue(undefined);
+      mockIsAuthenticated = false;
+
+      render(<LoginPage />);
+      fillAndSubmitForm();
+
+      // Give async time to settle — guard should prevent redirect
+      await vi.waitFor(() => {
+        expect(mockLogin).toHaveBeenCalled();
+      });
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it("does NOT redirect when login throws (API error)", async () => {
+      mockLogin = vi.fn().mockRejectedValue({ message: "Invalid credentials", status: 401 });
+      mockIsAuthenticated = false;
+
+      render(<LoginPage />);
+      fillAndSubmitForm();
+
+      // Give async time to settle — catch block should prevent redirect
+      await vi.waitFor(() => {
+        expect(mockLogin).toHaveBeenCalled();
+      });
+      expect(mockPush).not.toHaveBeenCalled();
+    });
   });
 });
