@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.core.validators import MinValueValidator, MaxValueValidator
 from core.models import TimeStampedModel
 
 
@@ -9,9 +10,22 @@ class Vehiculo(TimeStampedModel):
         EN_TALLER = 'en_taller', 'En Taller'
         FUERA_DE_SERVICIO = 'fuera_de_servicio', 'Fuera de Servicio'
 
+    class TipoVehiculo(models.TextChoices):
+        SEDAN = 'sedan', 'Sedan'
+        SUV = 'suv', 'SUV'
+        CAMIONETA = 'camioneta', 'Camioneta'
+        PICKUP = 'pickup', 'Pickup'
+        FURGONETA = 'furgoneta', 'Furgoneta'
+
     matricula = models.CharField(max_length=20, unique=True)
+    modelo = models.CharField(max_length=100, blank=True, default='')
+    brand = models.CharField(max_length=50, blank=True, default='')
+    year = models.PositiveIntegerField(null=True, blank=True)
+    type = models.CharField(max_length=20, choices=TipoVehiculo.choices, blank=True, default='')
+    fuelConsumption = models.FloatField(default=0.0)
     estado = models.CharField(max_length=20, choices=Estado.choices, default=Estado.ACTIVO)
     kilometraje_actual = models.PositiveIntegerField(default=0)
+    anio = models.IntegerField(default=2024, validators=[MinValueValidator(1900), MaxValueValidator(2099)])
     operador = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -99,7 +113,7 @@ class SolicitudExtraccion(TimeStampedModel):
 
 class Pieza(TimeStampedModel):
     codigo = models.CharField(max_length=50, unique=True)
-    solicitud_extraccion = models.ForeignKey(SolicitudExtraccion, on_delete=models.CASCADE, related_name='piezas')
+    solicitud_extraccion = models.ForeignKey(SolicitudExtraccion, on_delete=models.CASCADE, related_name='piezas', null=True, blank=True)
     economico = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,

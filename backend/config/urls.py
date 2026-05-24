@@ -18,10 +18,20 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from rest_framework.routers import DefaultRouter
+
+from smpv.maintenance.views import DashboardView, PiezaView, VehiculoViewSet
+
+router = DefaultRouter()
+router.register(r'vehiculos', VehiculoViewSet, basename='vehiculo')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/auth/', include('core.urls')),
+    path('api/', include(router.urls)),
+    path('api/dashboard/', DashboardView.as_view()),
+    path('api/piezas/', PiezaView.as_view()),
+    path('api/piezas/<int:pk>/', PiezaView.as_view()),
 ]
 
 # Serve media files in development

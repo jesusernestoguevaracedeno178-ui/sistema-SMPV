@@ -1,0 +1,48 @@
+from rest_framework.permissions import BasePermission
+from core.models import Usuario
+
+
+class CanCreateVehiculo(BasePermission):
+    """
+    Permite crear vehículos solo a DIRECTOR y OPERADOR.
+    GET (listar) está permitido para cualquier usuario autenticado.
+    """
+
+    def has_permission(self, request, view):
+        # Si no está autenticado, denegar acceso
+        if not request.user or not request.user.is_authenticated:
+            return False
+
+        # GET (listar) permitido para cualquier usuario autenticado
+        if request.method == 'GET':
+            return True
+
+        # POST (crear) solo para DIRECTOR y OPERADOR
+        if request.method == 'POST':
+            return request.user.rol in [
+                Usuario.Rol.DIRECTOR,
+                Usuario.Rol.OPERADOR
+            ]
+
+        # Otros métodos (PUT, PATCH, DELETE) no están implementados en esta vista
+        # pero por seguridad los denegamos
+        return False
+
+
+class CanManagePieza(BasePermission):
+    """
+    Permite GET a cualquier usuario autenticado.
+    POST, PUT, PATCH, DELETE solo para ECONOMICO y DIRECTOR.
+    """
+
+    def has_permission(self, request, view):
+        if not request.user or not request.user.is_authenticated:
+            return False
+
+        if request.method == 'GET':
+            return True
+
+        return request.user.rol in [
+            Usuario.Rol.DIRECTOR,
+            Usuario.Rol.ECONOMICO,
+        ]
