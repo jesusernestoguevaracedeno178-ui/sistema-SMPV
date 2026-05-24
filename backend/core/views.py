@@ -56,12 +56,18 @@ class LoginView(APIView):
         return Response({
             'access': str(refresh.access_token),
             'refresh': str(refresh),
+            'user': UserMeSerializer(user).data,
         }, status=status.HTTP_200_OK)
 
 
-class UserCreateView(APIView):
-    """POST: Director creates a new user."""
+class UserListView(APIView):
+    """GET: List all users. POST: Director creates a new user."""
     permission_classes = [IsAuthenticated, IsDirector]
+
+    def get(self, request):
+        users = Usuario.objects.all().order_by('id')
+        serializer = UserMeSerializer(users, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
     def post(self, request):
         serializer = UserCreateSerializer(data=request.data)
@@ -69,6 +75,36 @@ class UserCreateView(APIView):
         user = serializer.save()
         output = UserMeSerializer(user).data
         return Response(output, status=status.HTTP_201_CREATED)
+
+
+class UserDeleteView(APIView):
+    """DELETE: Director deletes a user. Prevents self-deletion and last-director removal."""
+    permission_classes = [IsAuthenticated, IsDirector]
+
+    def delete(self, request, id):
+        try:
+            user = Usuario.objects.get(pk=id)
+        except Usuario.DoesNotExist:
+            return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        # Prevent self-deletion
+        if user.id == request.user.id:
+            return Response(
+                {'error': 'No puedes eliminar tu propio usuario.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Prevent deleting the last DIRECTOR
+        if user.rol == Usuario.Rol.DIRECTOR:
+            director_count = Usuario.objects.filter(rol=Usuario.Rol.DIRECTOR).count()
+            if director_count <= 1:
+                return Response(
+                    {'error': 'No puedes eliminar al último usuario DIRECTOR.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class UserMeView(APIView):
@@ -119,6 +155,6 @@ class TokenRefreshView(APIView):
 
         try:
             token = RefreshToken(refresh_token)
-            return Response({'access': str(token.access_token)}, status=status.HTTP_200_OK)
+            return Response({'access': str(token.access_token), 'refresh': str(token)}, status=status.HTTP_200_OK)
         except Exception:
             return Response({'error': 'Invalid or expired refresh token.'}, status=status.HTTP_401_UNAUTHORIZED)

@@ -11,6 +11,7 @@ from core.permissions import IsDirector, IsDirectorOrSelf
 from core.serializers import (
     LoginSerializer,
     UserCreateSerializer,
+    UserMeSerializer,
     ChangePasswordSerializer,
     DirectorResetPasswordSerializer,
 )
@@ -560,6 +561,84 @@ class TestMeEndpoint(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
 
+# ──────────────────────────────────────────────
+# User Profile: UserMeSerializer fields (Tasks 1.1-1.2)
+# ──────────────────────────────────────────────
+
+class TestUserMeSerializer(TestCase):
+    """UserMeSerializer includes first_name, last_name, full_name, rol_display."""
+
+    def setUp(self):
+        self.user = Usuario.objects.create_user(
+            username='testuser',
+            email='test@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+            first_name='Juan',
+            last_name='Pérez',
+        )
+
+    def test_includes_full_name_and_rol_display(self):
+        serializer = UserMeSerializer(self.user)
+        self.assertEqual(serializer.data['first_name'], 'Juan')
+        self.assertEqual(serializer.data['last_name'], 'Pérez')
+        self.assertEqual(serializer.data['full_name'], 'Juan Pérez')
+        self.assertEqual(serializer.data['rol_display'], 'Operador')
+
+    def test_full_name_fallback_to_username_when_names_empty(self):
+        user = Usuario.objects.create_user(
+            username='sinombre',
+            email='no@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.TECNICO,
+        )
+        serializer = UserMeSerializer(user)
+        self.assertEqual(serializer.data['full_name'], 'sinombre')
+
+    def test_full_name_handles_only_first_name(self):
+        user = Usuario.objects.create_user(
+            username='unico',
+            email='unico@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.DIRECTOR,
+            first_name='Solo',
+        )
+        serializer = UserMeSerializer(user)
+        self.assertEqual(serializer.data['full_name'], 'Solo')
+
+
+# ──────────────────────────────────────────────
+# Login: Response includes user profile (Tasks 2.1-2.2)
+# ──────────────────────────────────────────────
+
+class TestLoginIncludesUser(APITestCase):
+    """Login response includes 'user' key with UserMeSerializer shape."""
+
+    def setUp(self):
+        self.user = Usuario.objects.create_user(
+            username='loginuser',
+            email='login@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+            first_name='Ana',
+            last_name='García',
+        )
+
+    def test_login_response_contains_user_key(self):
+        response = self.client.post('/api/auth/login/', {
+            'username': 'loginuser',
+            'password': 'Str0ng!Pass',
+        })
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('user', response.data)
+        self.assertEqual(response.data['user']['id'], self.user.id)
+        self.assertEqual(response.data['user']['username'], 'loginuser')
+        self.assertEqual(response.data['user']['first_name'], 'Ana')
+        self.assertEqual(response.data['user']['last_name'], 'García')
+        self.assertEqual(response.data['user']['full_name'], 'Ana García')
+        self.assertEqual(response.data['user']['rol_display'], 'Operador')
+
+
 class TestDirectorResetPasswordIntegration(APITestCase):
     """Director password reset endpoint integration tests."""
 
@@ -626,4 +705,146 @@ class TestDirectorResetPasswordIntegration(APITestCase):
         response = self.client.post('/api/auth/users/99999/reset-password/', {
             'new_password': 'N3w!Password',
         })
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+# ──────────────────────────────────────────────
+# User List: GET /api/auth/users/ (Tasks 2.1)
+# ──────────────────────────────────────────────
+
+class TestUserListIntegration(APITestCase):
+    """User listing endpoint integration tests."""
+
+    def setUp(self):
+        self.director = Usuario.objects.create_user(
+            username='list-dir',
+            email='list-dir@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.DIRECTOR,
+            first_name='List',
+            last_name='Director',
+        )
+        self.operador = Usuario.objects.create_user(
+            username='list-op',
+            email='list-op@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+            first_name='List',
+            last_name='Operador',
+        )
+        self.tecnico = Usuario.objects.create_user(
+            username='list-tec',
+            email='list-tec@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.TECNICO,
+        )
+
+    def test_director_lists_all_users_200(self):
+        """Director can list all users sorted by id."""
+        self.client.force_authenticate(user=self.director)
+        response = self.client.get('/api/auth/users/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIsInstance(response.data, list)
+        self.assertEqual(len(response.data), 3)
+        # Sorted by id ascending
+        ids = [u['id'] for u in response.data]
+        self.assertEqual(ids, sorted(ids))
+
+    def test_director_list_contains_expected_fields(self):
+        """User list response includes id, username, email, rol."""
+        self.client.force_authenticate(user=self.director)
+        response = self.client.get('/api/auth/users/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        user_data = response.data[0]
+        self.assertIn('id', user_data)
+        self.assertIn('username', user_data)
+        self.assertIn('email', user_data)
+        self.assertIn('rol', user_data)
+        self.assertIn('full_name', user_data)
+        self.assertIn('rol_display', user_data)
+
+    def test_non_director_list_denied_403(self):
+        """Non-director cannot list users."""
+        self.client.force_authenticate(user=self.operador)
+        response = self.client.get('/api/auth/users/')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_unauthenticated_list_denied_401(self):
+        """Unauthenticated user cannot list users."""
+        response = self.client.get('/api/auth/users/')
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+# ──────────────────────────────────────────────
+# User Delete: DELETE /api/auth/users/<id>/ (Tasks 2.2)
+# ──────────────────────────────────────────────
+
+class TestUserDeleteIntegration(APITestCase):
+    """User deletion endpoint integration tests."""
+
+    def setUp(self):
+        self.director = Usuario.objects.create_user(
+            username='del-dir',
+            email='del-dir@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.DIRECTOR,
+        )
+        self.director2 = Usuario.objects.create_user(
+            username='del-dir2',
+            email='del-dir2@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.DIRECTOR,
+        )
+        self.operador = Usuario.objects.create_user(
+            username='del-op',
+            email='del-op@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+
+    def test_director_deletes_operador_204(self):
+        """Director can delete a non-director user."""
+        self.client.force_authenticate(user=self.director)
+        response = self.client.delete(f'/api/auth/users/{self.operador.id}/')
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Usuario.objects.filter(pk=self.operador.id).exists())
+
+    def test_director_deletes_other_director_204(self):
+        """Director can delete another director when more than one exist."""
+        self.client.force_authenticate(user=self.director)
+        response = self.client.delete(f'/api/auth/users/{self.director2.id}/')
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Usuario.objects.filter(pk=self.director2.id).exists())
+
+    def test_self_deletion_denied_400(self):
+        """Self-deletion is prevented with 400."""
+        self.client.force_authenticate(user=self.director)
+        response = self.client.delete(f'/api/auth/users/{self.director.id}/')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(Usuario.objects.filter(pk=self.director.id).exists())
+
+    def test_last_director_deletion_denied_400(self):
+        """Deleting the last DIRECTOR is prevented with 400."""
+        # Delete director2 first so only director remains
+        Usuario.objects.filter(pk=self.director2.id).delete()
+        self.client.force_authenticate(user=self.director)
+        response = self.client.delete(f'/api/auth/users/{self.director.id}/')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(Usuario.objects.filter(pk=self.director.id).exists())
+
+    def test_non_director_delete_denied_403(self):
+        """Non-director cannot delete users."""
+        self.client.force_authenticate(user=self.operador)
+        response = self.client.delete(f'/api/auth/users/{self.operador.id}/')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_unauthenticated_delete_denied_401(self):
+        """Unauthenticated user cannot delete users."""
+        response = self.client.delete(f'/api/auth/users/{self.operador.id}/')
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_delete_nonexistent_user_404(self):
+        """Deleting a non-existent user returns 404."""
+        self.client.force_authenticate(user=self.director)
+        response = self.client.delete('/api/auth/users/99999/')
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)

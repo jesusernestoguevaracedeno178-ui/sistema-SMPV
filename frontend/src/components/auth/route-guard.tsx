@@ -3,9 +3,29 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/context";
+import { ShieldOff } from "lucide-react";
+
+const ROLE_RESTRICTED_ROUTES: Record<string, string[]> = {
+  "/usuarios": ["director"],
+};
+
+function ForbiddenPage() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#050a14]">
+      <div className="text-center max-w-md mx-4 p-8 rounded-xl border border-rose-500/20 bg-rose-500/5">
+        <ShieldOff className="w-12 h-12 text-rose-400 mx-auto mb-4" />
+        <h1 className="text-xl font-semibold text-white mb-2">Acceso Denegado</h1>
+        <p className="text-sm text-white/60">
+          No tenés permisos para acceder a esta sección.
+          Solo los usuarios con rol Director pueden acceder aquí.
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export default function RouteGuard({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isValidating } = useAuth();
+  const { isAuthenticated, isValidating, user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -26,6 +46,16 @@ export default function RouteGuard({ children }: { children: React.ReactNode }) 
 
   if (!isAuthenticated) {
     return null;
+  }
+
+  // Check role-based restrictions
+  for (const [prefix, allowedRoles] of Object.entries(ROLE_RESTRICTED_ROUTES)) {
+    if (pathname.startsWith(prefix)) {
+      if (!user || !allowedRoles.includes(user.rol)) {
+        return <ForbiddenPage />;
+      }
+      break;
+    }
   }
 
   return <>{children}</>;

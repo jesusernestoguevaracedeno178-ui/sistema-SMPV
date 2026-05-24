@@ -41,34 +41,72 @@ describe("RouteGuard", () => {
       mockUseAuth.mockReturnValue({
         isAuthenticated: false,
         isValidating: true,
+        user: null,
       });
 
       renderRouteGuard();
 
-      // Children should NOT be rendered during loading
       expect(screen.queryByText("Protected Content")).not.toBeInTheDocument();
-
-      // Should NOT redirect while still validating
       expect(mockReplace).not.toHaveBeenCalled();
     });
   });
 
   describe("Unauthenticated state (isValidating=false)", () => {
-    it("returns null (empty container) and redirects to /login with from param", () => {
+    it("returns null and redirects to /login with from param", () => {
       mockUseAuth.mockReturnValue({
         isAuthenticated: false,
         isValidating: false,
+        user: null,
       });
 
       const { container } = renderRouteGuard();
 
-      // Should return null — container must be empty (no spinner, no children)
       expect(container.innerHTML).toBe("");
-
-      // Should redirect to /login with the current path as from param
       expect(mockReplace).toHaveBeenCalledWith(
         "/login?from=%2Fdashboard"
       );
+    });
+  });
+
+  describe("Role-based access control", () => {
+    it("renders children for director on /usuarios route", () => {
+      mockPathname.mockReturnValue("/usuarios");
+      mockUseAuth.mockReturnValue({
+        isAuthenticated: true,
+        isValidating: false,
+        user: { id: 1, rol: "director", full_name: "Carlos", username: "carlos", email: "c@test.com", first_name: "", last_name: "", rol_display: "Director" },
+      });
+
+      renderRouteGuard();
+
+      expect(screen.getByText("Protected Content")).toBeInTheDocument();
+    });
+
+    it("shows 403 page for non-director on /usuarios route", () => {
+      mockPathname.mockReturnValue("/usuarios");
+      mockUseAuth.mockReturnValue({
+        isAuthenticated: true,
+        isValidating: false,
+        user: { id: 2, rol: "operador", full_name: "Ana", username: "ana", email: "a@test.com", first_name: "", last_name: "", rol_display: "Operador" },
+      });
+
+      renderRouteGuard();
+
+      expect(screen.getByText("Acceso Denegado")).toBeInTheDocument();
+      expect(screen.queryByText("Protected Content")).not.toBeInTheDocument();
+    });
+
+    it("does not restrict non-/usuarios routes for non-director", () => {
+      mockPathname.mockReturnValue("/vehiculos");
+      mockUseAuth.mockReturnValue({
+        isAuthenticated: true,
+        isValidating: false,
+        user: { id: 2, rol: "operador", full_name: "Ana", username: "ana", email: "a@test.com", first_name: "", last_name: "", rol_display: "Operador" },
+      });
+
+      renderRouteGuard();
+
+      expect(screen.getByText("Protected Content")).toBeInTheDocument();
     });
   });
 
@@ -77,14 +115,12 @@ describe("RouteGuard", () => {
       mockUseAuth.mockReturnValue({
         isAuthenticated: true,
         isValidating: false,
+        user: { id: 1, rol: "operador", full_name: "User", username: "user", email: "u@test.com", first_name: "", last_name: "", rol_display: "Operador" },
       });
 
       renderRouteGuard();
 
-      // Children should be rendered
       expect(screen.getByText("Protected Content")).toBeInTheDocument();
-
-      // Should NOT redirect when already authenticated
       expect(mockReplace).not.toHaveBeenCalled();
     });
   });
