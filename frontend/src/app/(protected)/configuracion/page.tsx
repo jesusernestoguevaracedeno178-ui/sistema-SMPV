@@ -1,0 +1,79 @@
+"use client";
+
+import { useState } from "react";
+import { Shell } from "@/components/dashboard/shell";
+import { ProfileTab } from "@/components/configuracion/profile-tab";
+import { useAuth } from "@/lib/auth/context";
+import type { NavItem } from "@/components/dashboard/sidebar";
+
+const navItems: NavItem[] = [
+  { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
+  { label: "Vehículos", icon: "Truck", href: "/vehiculos" },
+  { label: "Mantenimientos", icon: "Wrench", href: "/mantenimientos" },
+  { label: "Reportes de averías", icon: "AlertTriangle", href: "/reportes-averias" },
+  { label: "Alertas preventivas", icon: "Bell", href: "/alertas" },
+  { label: "Solicitudes de extracción", icon: "FileText", href: "/solicitudes" },
+  { label: "Piezas y repuestos", icon: "Package", href: "/piezas" },
+  { label: "Usuarios y roles", icon: "Users", href: "/usuarios" },
+  { label: "Reportes", icon: "BarChart3", href: "/reportes" },
+  { label: "Configuración", icon: "Settings", href: "/configuracion" },
+];
+
+const TABS = [
+  { id: "profile", label: "Perfil" },
+  { id: "vehicle-limits", label: "Límites de vehículos" },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
+
+function PlaceholderTab() {
+  return (
+    <div className="rounded-xl border border-white/10 bg-white/5 p-8 text-center">
+      <p className="text-sm text-white/40">
+        Los límites de vehículos estarán disponibles próximamente.
+      </p>
+    </div>
+  );
+}
+
+export default function ConfiguracionPage() {
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState<TabId>("profile");
+
+  return (
+    <Shell
+      navItems={navItems}
+      activeItem="/configuracion"
+      userRol={user?.rol}
+    >
+      {/* Page header */}
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-white">Configuración</h1>
+        <p className="mt-1 text-sm text-white/40">
+          Administra tu perfil y preferencias del sistema
+        </p>
+      </div>
+
+      {/* Tab bar */}
+      <div className="mb-6 flex gap-1 border-b border-white/10">
+        {TABS.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
+              activeTab === tab.id
+                ? "border-cyan-500 text-cyan-400"
+                : "border-transparent text-white/40 hover:text-white/60"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab content */}
+      {activeTab === "profile" && <ProfileTab />}
+      {activeTab === "vehicle-limits" && <PlaceholderTab />}
+    </Shell>
+  );
+}
