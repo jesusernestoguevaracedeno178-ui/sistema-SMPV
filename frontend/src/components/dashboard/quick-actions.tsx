@@ -1,0 +1,58 @@
+"use client";
+
+import { PlusCircle, Wrench, BarChart3 } from "lucide-react";
+import Link from "next/link";
+
+const actions = [
+  {
+    label: "Registrar Vehículo",
+    icon: PlusCircle,
+    href: "/vehiculos/nuevo",
+    gradient: "from-cyan-500/20 to-blue-500/10 border-cyan-500/20",
+    iconColor: "text-cyan-400",
+    hoverGlow: "hover:shadow-[0_0_25px_rgba(6,182,212,0.2)]",
+  },
+  {
+    label: "Crear Mantenimiento",
+    icon: Wrench,
+    href: "/mantenimientos/nuevo",
+    gradient: "from-amber-500/20 to-orange-500/10 border-amber-500/20",
+    iconColor: "text-amber-400",
+    hoverGlow: "hover:shadow-[0_0_25px_rgba(245,158,11,0.2)]",
+  },
+  {
+    label: "Ver Reportes",
+    icon: BarChart3,
+    href: "/reportes",
+    gradient: "from-violet-500/20 to-purple-500/10 border-violet-500/20",
+    iconColor: "text-violet-400",
+    hoverGlow: "hover:shadow-[0_0_25px_rgba(139,92,246,0.2)]",
+  },
+];
+
+export function QuickActions() {
+  return (
+    <section className="mb-8">
+      <h2 className="text-lg font-semibold text-white/80 mb-4">Acciones Rápidas</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {actions.map((action) => {
+          const Icon = action.icon;
+          return (
+            <Link
+              key={action.label}
+              href={action.href}
+              className={`glass-card p-4 flex items-center gap-3 bg-gradient-to-br ${action.gradient} border ${action.hoverGlow} hover:border-white/30 transition-all duration-300 group`}
+            >
+              <div className={`p-2.5 rounded-lg bg-white/5 ${action.iconColor}`}>
+                <Icon className="w-5 h-5" />
+              </div>
+              <span className="text-sm font-medium text-white/70 group-hover:text-white transition-colors">
+                {action.label}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
