@@ -85,7 +85,7 @@ function LoginForm() {
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
-  };
+  } as const;
 
   return (
     <div className="flex min-h-screen">
@@ -176,7 +176,7 @@ function LoginForm() {
                 </p>
               </motion.div>
 
-              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <form onSubmit={handleSubmit} className="space-y-6" noValidate>
                 {error && (
                   <motion.div
                     variants={itemVariants}
@@ -188,53 +188,49 @@ function LoginForm() {
                 )}
 
                 <motion.div variants={itemVariants}>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-300/50" />
-                    <Input
-                      label="Usuario"
-                      type="text"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      onBlur={() => handleBlur("username")}
-                      error={touched.username ? fieldErrors.username : undefined}
-                      placeholder="usuario"
-                      autoComplete="username"
-                      disabled={isLoading}
-                      variant="premium"
-                      className="pl-10"
-                    />
-                  </div>
+                  <Input
+                    label="Usuario"
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    onBlur={() => handleBlur("username")}
+                    error={touched.username ? fieldErrors.username : undefined}
+                    placeholder="usuario"
+                    autoComplete="username"
+                    disabled={isLoading}
+                    variant="premium"
+                    leftIcon={<User className="h-4 w-4" />}
+                  />
                 </motion.div>
 
                 <motion.div variants={itemVariants}>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-300/50" />
-                    <Input
-                      label="Contraseña"
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      onBlur={() => handleBlur("password")}
-                      error={touched.password ? fieldErrors.password : undefined}
-                      placeholder="********"
-                      autoComplete="current-password"
-                      disabled={isLoading}
-                      variant="premium"
-                      className="pl-10 pr-10"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-300/50 hover:text-blue-300 transition-colors"
-                      tabIndex={-1}
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
+                  <Input
+                    label="Contraseña"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onBlur={() => handleBlur("password")}
+                    error={touched.password ? fieldErrors.password : undefined}
+                    placeholder="********"
+                    autoComplete="current-password"
+                    disabled={isLoading}
+                    variant="premium"
+                    leftIcon={<Lock className="h-4 w-4" />}
+                    rightIcon={
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        tabIndex={-1}
+                        className="flex items-center justify-center bg-transparent border-0 p-0 cursor-pointer text-inherit"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+                    }
+                  />
                 </motion.div>
 
                 <motion.div variants={itemVariants}>

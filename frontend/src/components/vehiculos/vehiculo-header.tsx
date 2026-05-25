@@ -50,16 +50,16 @@ export function VehiculoHeader({
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         {/* Search + Filter */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center flex-1 max-w-2xl">
-          <div className="relative flex-1">
+          <div className="flex-1">
             <Input
               label=""
               id="search-vehiculo"
               placeholder="Buscar por placa o modelo..."
               variant="premium"
-              leftIcon={<Search className="w-4 h-4 text-blue-300/50" />}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               aria-label="Buscar vehículos"
+              leftIcon={<Search className="h-4 w-4" />}
             />
           </div>
 

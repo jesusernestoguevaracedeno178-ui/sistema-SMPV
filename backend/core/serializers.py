@@ -64,10 +64,20 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
 
 class UserMeSerializer(serializers.ModelSerializer):
+    rol_display = serializers.SerializerMethodField()
+    full_name = serializers.SerializerMethodField()
+
     class Meta:
         model = Usuario
-        fields = ('id', 'username', 'email', 'rol')
+        fields = ('id', 'username', 'email', 'rol', 'rol_display',
+                  'first_name', 'last_name', 'full_name')
         read_only_fields = fields
+
+    def get_rol_display(self, obj):
+        return obj.get_rol_display()
+
+    def get_full_name(self, obj):
+        return obj.get_full_name()
 
 
 class ChangePasswordSerializer(serializers.Serializer):

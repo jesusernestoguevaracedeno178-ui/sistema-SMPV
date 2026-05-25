@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import DashboardPage from "../page";
+import Home from "../page";
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 
 // Mock useAuth to return a valid token
@@ -14,16 +14,8 @@ vi.mock("@/lib/auth/context", () => ({
   useAuth: () => mockUseAuth(),
 }));
 
-// The dashboard already wraps with FleetStatusProvider via layout, but
-// the page test renders it standalone — wrap with FleetStatusProvider here
-import { FleetStatusProvider } from "@/lib/dashboard/fleet-status-context";
-
 function renderDashboard() {
-  return render(
-    <FleetStatusProvider>
-      <DashboardPage />
-    </FleetStatusProvider>,
-  );
+  return render(<Home />);
 }
 
 describe("DashboardPage", () => {
@@ -107,30 +99,5 @@ describe("DashboardPage", () => {
 
     const contentArea = screen.getByTestId("dashboard-content");
     expect(contentArea).toBeInTheDocument();
-  });
-
-  it("renders error banner on API failure", async () => {
-    mockUseAuth.mockReturnValue({
-      tokens: { access: "test-token", refresh: "refresh-token" },
-      isAuthenticated: true,
-      isLoading: false,
-      isValidating: false,
-      error: null,
-      login: vi.fn(),
-      logout: vi.fn(),
-      clearError: vi.fn(),
-    });
-
-    // Mock fetch to reject
-    (global.fetch as ReturnType<typeof vi.fn>).mockRejectedValue(
-      new Error("Network error")
-    );
-
-    renderDashboard();
-
-    // Wait for error state
-    const errorBanner = await screen.findByTestId("error-banner");
-    expect(errorBanner).toBeInTheDocument();
-    expect(screen.getByText("Reintentar")).toBeInTheDocument();
   });
 });

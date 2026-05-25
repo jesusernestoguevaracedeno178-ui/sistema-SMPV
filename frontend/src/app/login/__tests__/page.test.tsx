@@ -25,18 +25,18 @@ vi.mock("@/lib/auth/context", () => ({
 // Mock framer-motion to render children directly
 vi.mock("framer-motion", () => ({
   motion: {
-    div: ({ children, ...props }: any) => {
+    div: ({ children, ..._props }: Record<string, unknown>) => {
       // Strip framer-motion specific props
       const {
-        initial,
-        animate,
-        exit,
-        transition,
-        variants,
-        whileHover,
-        whileTap,
+        initial: _initial,
+        animate: _animate,
+        exit: _exit,
+        transition: _transition,
+        variants: _variants,
+        whileHover: _whileHover,
+        whileTap: _whileTap,
         ...validProps
-      } = props;
+      } = _props;
       return <div {...validProps}>{children}</div>;
     },
   },

@@ -1,103 +1,152 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect } from "react";
+import { useAuth } from "@/lib/auth/context";
+import { useDashboard } from "@/lib/dashboard/hooks";
+import { useFleetStatus } from "@/lib/dashboard/fleet-status-context";
+import { Shell } from "@/components/dashboard/shell";
+import { KpiCardsGrid } from "@/components/dashboard/kpi-cards-grid";
+import { TrendLineChart } from "@/components/dashboard/trend-line-chart";
+import { FleetPieChart } from "@/components/dashboard/fleet-pie-chart";
+import { MaintenanceBarChart } from "@/components/dashboard/maintenance-bar-chart";
+import { VehicleCardsGrid } from "@/components/dashboard/vehicle-cards-grid";
+import { ActivityTable } from "@/components/dashboard/activity-table";
+import { QuickActions } from "@/components/dashboard/quick-actions";
+import { AlertTriangle, RefreshCw } from "lucide-react";
+import type { NavItem, FleetStatusItem } from "@/components/dashboard/sidebar";
+import { useRouter } from "next/navigation";
+
+const navItems: NavItem[] = [
+  { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
+  { label: "Vehículos", icon: "Truck", href: "/vehiculos" },
+  { label: "Mantenimientos", icon: "Wrench", href: "/mantenimientos" },
+  { label: "Reportes de averías", icon: "AlertTriangle", href: "/reportes-averias" },
+  { label: "Alertas preventivas", icon: "Bell", href: "/alertas" },
+  { label: "Solicitudes de extracción", icon: "FileText", href: "/solicitudes" },
+  { label: "Piezas y repuestos", icon: "Package", href: "/piezas" },
+  { label: "Usuarios y roles", icon: "Users", href: "/usuarios" },
+  { label: "Reportes", icon: "BarChart3", href: "/reportes" },
+  { label: "Configuración", icon: "Settings", href: "/configuracion" },
+];
+
+function ErrorBanner({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+    <div
+      data-testid="error-banner"
+      className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 backdrop-blur-sm flex items-center justify-between gap-4"
+    >
+      <div className="flex items-center gap-3">
+        <AlertTriangle className="w-5 h-5 text-rose-400 flex-shrink-0" />
+        <p className="text-sm text-rose-200">{message}</p>
+      </div>
+      <button
+        onClick={onRetry}
+        data-testid="retry-button"
+        className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-rose-200 bg-rose-500/15 rounded-lg hover:bg-rose-500/25 transition-colors"
+      >
+        <RefreshCw className="w-3.5 h-3.5" />
+        Reintentar
+      </button>
     </div>
   );
+}
+
+function DashboardHome() {
+  const { tokens, user, isAuthenticated, isValidating } = useAuth();
+  const router = useRouter();
+  const { data, loading, error, refetch } = useDashboard(tokens?.access ?? null);
+  const { publish } = useFleetStatus();
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!isValidating && !isAuthenticated) {
+      router.replace("/login");
+    }
+  }, [isAuthenticated, isValidating, router]);
+
+  // Map backend fleet status data to sidebar format (with colors) and publish
+  useEffect(() => {
+    if (data?.fleetStatus) {
+      const mapped: FleetStatusItem[] = data.fleetStatus.map((item) => {
+        const colorMap: Record<string, string> = {
+          activo: "#22c55e",
+          en_taller: "#eab308",
+          fuera_de_servicio: "#ef4444",
+        };
+        const key = item.label.toLowerCase().replace(/\s+/g, "_");
+        return {
+          ...item,
+          color: colorMap[key] || "#6b7280",
+        };
+      });
+      publish(mapped);
+    }
+  }, [data, publish]);
+
+  // Show spinner while validating
+  if (isValidating) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#050a14]">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  return (
+    <Shell
+      navItems={navItems}
+      activeItem="/"
+      userRol={user?.rol}
+    >
+      {/* Error Banner */}
+      {error && (
+        <ErrorBanner message={error.message} onRetry={refetch} />
+      )}
+
+      {/* KPI Cards */}
+      <KpiCardsGrid kpi={data?.kpi} loading={loading && !error} />
+
+      {/* Charts Row */}
+      <section className="mb-8">
+        <h2 className="text-lg font-semibold text-white/80 mb-4">Gráficos</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2">
+            <TrendLineChart data={[]} loading={loading && !error} />
+          </div>
+          <FleetPieChart
+            data={data?.fleetStatus ?? []}
+            loading={loading && !error}
+          />
+        </div>
+      </section>
+
+      {/* Maintenance Bar Chart */}
+      <section className="mb-8">
+        <MaintenanceBarChart data={[]} loading={loading && !error} />
+      </section>
+
+      {/* Vehicle Cards */}
+      <VehicleCardsGrid
+        vehicles={data?.vehicles ?? []}
+        loading={loading && !error}
+      />
+
+      {/* Activity Table */}
+      <ActivityTable
+        activities={data?.recentActivity ?? []}
+        loading={loading && !error}
+      />
+
+      {/* Quick Actions */}
+      <QuickActions />
+    </Shell>
+  );
+}
+
+export default function Home() {
+  return <DashboardHome />;
 }

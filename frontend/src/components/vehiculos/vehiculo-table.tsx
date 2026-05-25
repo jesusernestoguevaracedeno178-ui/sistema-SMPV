@@ -23,7 +23,7 @@ export interface VehiculoTableProps {
   page: number;
   totalPages: number;
   onPageChange: (page: number) => void;
-  onView: (vehicle: Vehicle) => void;
+  onView?: (vehicle: Vehicle) => void;
   onEdit?: (vehicle: Vehicle) => void;
 }
 
@@ -133,8 +133,8 @@ function VehicleCard({
   onEdit,
 }: {
   vehicle: Vehicle;
-  onView: (v: Vehicle) => void;
-  onEdit: (v: Vehicle) => void;
+  onView?: (v: Vehicle) => void;
+  onEdit?: (v: Vehicle) => void;
 }) {
   return (
     <div className="glass-card p-4 space-y-3">
@@ -153,7 +153,7 @@ function VehicleCard({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => onView(vehicle)}
+            onClick={() => onView?.(vehicle)}
             className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-blue-400 transition-all"
             aria-label={`Ver ${vehicle.plate}`}
           >
@@ -342,7 +342,7 @@ export function VehiculoTable({
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => onView(vehicle)}
+                        onClick={() => onView?.(vehicle)}
                         className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-blue-400 transition-all"
                         aria-label={`Ver ${vehicle.plate}`}
                       >

@@ -12,12 +12,13 @@ import {
 import { loginSchema } from "./schema";
 import { login as apiLogin, refreshAccessToken } from "./api";
 import { saveTokens, getTokens, clearTokens } from "./storage";
-import type { AuthContextValue, LoginCredentials, AuthTokens } from "./types";
+import type { AuthContextValue, LoginCredentials, AuthTokens, UserProfile } from "./types";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [tokens, setTokens] = useState<AuthTokens | null>(null);
+  const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isValidating, setIsValidating] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -68,10 +69,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Call API
       const response = await apiLogin(validated);
 
-      // Store tokens
+      // Store tokens and user profile
       loginSucceededRef.current = true;
       saveTokens(response);
       setTokens(response);
+      setUser(response.user);
       setIsValidating(false);
     } catch (err: unknown) {
       if (err instanceof Error && "name" in err && err.name === "ZodError") {
@@ -90,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsValidating(false);
     clearTokens();
     setTokens(null);
+    setUser(null);
     setError(null);
   }, []);
 
@@ -101,6 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: AuthContextValue = {
     tokens,
+    user,
     isAuthenticated,
     isLoading,
     isValidating,

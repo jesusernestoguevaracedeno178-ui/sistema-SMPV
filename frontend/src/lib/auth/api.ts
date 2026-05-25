@@ -1,4 +1,4 @@
-import type { LoginCredentials, LoginResponse, ApiError } from "./types";
+import type { LoginCredentials, LoginResponse, ApiError, UserProfile } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -13,6 +13,25 @@ export async function login(credentials: LoginCredentials): Promise<LoginRespons
     const data = await response.json().catch(() => ({}));
     throw {
       message: data.detail || data.message || "Login failed",
+      status: response.status,
+      detail: data.detail,
+    } as ApiError;
+  }
+
+  return response.json();
+}
+
+export async function fetchMe(accessToken: string): Promise<UserProfile> {
+  const response = await fetch(`${API_URL}/api/auth/me/`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw {
+      message: data.detail || data.message || "Failed to fetch profile",
       status: response.status,
       detail: data.detail,
     } as ApiError;

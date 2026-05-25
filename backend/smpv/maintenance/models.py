@@ -127,6 +127,41 @@ class Pieza(TimeStampedModel):
         return f'{self.codigo} ({self.cantidad_disponible} disponibles)'
 
 
+class RegistroDiario(TimeStampedModel):
+    vehiculo = models.ForeignKey(Vehiculo, on_delete=models.CASCADE, related_name='registros_diarios')
+    fecha = models.DateField()
+    km_lectura = models.PositiveIntegerField()
+    litros_combustible = models.FloatField()
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='registros_diarios_creados',
+    )
+
+    class Meta:
+        verbose_name = 'Registro Diario'
+        verbose_name_plural = 'Registros Diarios'
+        ordering = ['-fecha']
+
+    def __str__(self):
+        return f'Registro #{self.pk} - {self.vehiculo.matricula} ({self.fecha})'
+
+
+class LimiteVehiculo(TimeStampedModel):
+    vehiculo = models.OneToOneField(Vehiculo, on_delete=models.CASCADE, related_name='limite')
+    max_combustible_mensual = models.FloatField(default=500.0)
+    max_kilometraje_mensual = models.FloatField(default=5000.0)
+
+    class Meta:
+        verbose_name = 'Límite de Vehículo'
+        verbose_name_plural = 'Límites de Vehículos'
+
+    def __str__(self):
+        return f'Límites - {self.vehiculo.matricula}'
+
+
 class Aprobacion(TimeStampedModel):
     class Decision(models.TextChoices):
         APROBADA = 'aprobada', 'Aprobada'

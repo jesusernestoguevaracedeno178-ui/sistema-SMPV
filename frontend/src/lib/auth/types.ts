@@ -10,6 +10,7 @@ export interface AuthTokens {
 
 export interface AuthContextValue {
   tokens: AuthTokens | null;
+  user: UserProfile | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   isValidating: boolean;
@@ -22,6 +23,18 @@ export interface AuthContextValue {
 export interface LoginResponse {
   access: string;
   refresh: string;
+  user: UserProfile;
+}
+
+export interface UserProfile {
+  id: number;
+  username: string;
+  email: string;
+  rol: string;
+  rol_display: string;
+  first_name: string;
+  last_name: string;
+  full_name: string;
 }
 
 export interface ApiError {

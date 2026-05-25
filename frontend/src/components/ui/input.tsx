@@ -1,13 +1,15 @@
-import { forwardRef, type InputHTMLAttributes } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
   variant?: "default" | "premium";
+  leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, variant = "default", className = "", id, ...props }, ref) => {
+  ({ label, error, variant = "default", className = "", id, leftIcon, rightIcon, ...props }, ref) => {
     const inputId = id || `input-${label.toLowerCase().replace(/\s+/g, "-")}`;
 
     const baseStyles =
@@ -39,17 +41,31 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         >
           {label}
         </label>
-        <input
-          ref={ref}
-          id={inputId}
-          className={`${baseStyles} ${variantStyles[variant]} ${className}`}
-          {...props}
-        />
-        {error && (
-          <p className="text-xs text-red-400" role="alert">
-            {error}
-          </p>
-        )}
+        <div className="relative">
+          {leftIcon && (
+            <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-blue-300/50">
+              {leftIcon}
+            </div>
+          )}
+          <input
+            ref={ref}
+            id={inputId}
+            className={`${baseStyles} ${variantStyles[variant]} ${leftIcon ? "pl-10" : ""} ${rightIcon ? "pr-10" : ""} ${className}`}
+            {...props}
+          />
+          {rightIcon && (
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-300/50 transition-colors hover:text-blue-300 pointer-events-none">
+              <div className="pointer-events-auto">
+                {rightIcon}
+              </div>
+            </div>
+          )}
+          {error && (
+            <p className="absolute left-0 right-0 top-full pt-1 text-xs text-red-400" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
       </div>
     );
   }

@@ -8,7 +8,7 @@ import { UserCreateModal } from "@/components/usuarios/UserCreateModal";
 import { fetchUsers } from "@/lib/usuarios/api";
 import { useAuth } from "@/lib/auth/context";
 import type { User } from "@/lib/usuarios/types";
-import type { NavItem, FleetStatusItem } from "@/components/dashboard/sidebar";
+import type { NavItem } from "@/components/dashboard/sidebar";
 
 const navItems: NavItem[] = [
   { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
@@ -21,12 +21,6 @@ const navItems: NavItem[] = [
   { label: "Usuarios y roles", icon: "Users", href: "/usuarios" },
   { label: "Reportes", icon: "BarChart3", href: "/reportes" },
   { label: "Configuración", icon: "Settings", href: "/configuracion" },
-];
-
-const fleetStatusForSidebar: FleetStatusItem[] = [
-  { label: "Activo", count: 0, color: "#22c55e" },
-  { label: "En taller", count: 0, color: "#eab308" },
-  { label: "Fuera de servicio", count: 0, color: "#ef4444" },
 ];
 
 export default function UsuariosPage() {
@@ -59,7 +53,6 @@ export default function UsuariosPage() {
   return (
     <Shell
       navItems={navItems}
-      fleetStatus={fleetStatusForSidebar}
       activeItem="/usuarios"
     >
       {/* Page header */}
