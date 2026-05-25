@@ -1,0 +1,315 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import {
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import { UrgenciaBadge } from "./urgencia-badge";
+import { EstadoBadge } from "./estado-badge";
+import type { Averia, AveriaStatus } from "@/lib/averias/types";
+
+export interface AveriaTableProps {
+  averias: Averia[];
+  loading: boolean;
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  onStatusChange: (averia: Averia, newStatus: AveriaStatus) => void;
+}
+
+interface ColumnDef {
+  key: string;
+  label: string;
+  className?: string;
+}
+
+const COLUMNS: ColumnDef[] = [
+  { key: "id", label: "ID", className: "w-16" },
+  { key: "vehiculo", label: "Vehículo" },
+  { key: "urgencia", label: "Urgencia" },
+  { key: "estado", label: "Estado" },
+  { key: "descripcion", label: "Descripción" },
+  { key: "fecha", label: "Fecha Reporte" },
+  { key: "reportado_por", label: "Reportado por" },
+  { key: "acciones", label: "Acciones", className: "w-32" },
+];
+
+const NEXT_STATUS: Record<AveriaStatus, AveriaStatus | null> = {
+  reportada: "en_proceso",
+  en_proceso: "resuelta",
+  resuelta: null,
+};
+
+const STATUS_ACTION_LABEL: Record<AveriaStatus, string> = {
+  reportada: "Iniciar",
+  en_proceso: "Resolver",
+  resuelta: "",
+};
+
+function formatDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleDateString("es-AR", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return "—";
+  }
+}
+
+function SkeletonRow() {
+  return (
+    <tr className="border-b border-white/5">
+      {COLUMNS.map((col) => (
+        <td key={col.key} className="px-3 py-3">
+          <div className="skeleton h-4 w-full rounded" />
+        </td>
+      ))}
+    </tr>
+  );
+}
+
+export function AveriaTable({
+  averias,
+  loading,
+  page,
+  totalPages,
+  onPageChange,
+  onStatusChange,
+}: AveriaTableProps) {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mql = window.matchMedia("(max-width: 767px)");
+    setIsMobile(mql.matches);
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mql.addEventListener("change", handler);
+    return () => mql.removeEventListener("change", handler);
+  }, []);
+
+  if (loading) {
+    return (
+      <section className="mb-8">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-white/5">
+                {COLUMNS.map((col) => (
+                  <th
+                    key={col.key}
+                    className={`px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider ${col.className || ""}`}
+                  >
+                    {col.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: 5 }).map((_, i) => (
+                <SkeletonRow key={i} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    );
+  }
+
+  if (averias.length === 0) {
+    return (
+      <section className="mb-8">
+        <div className="glass-card p-12 flex flex-col items-center justify-center text-center">
+          <AlertTriangle className="w-12 h-12 text-white/10 mb-4" />
+          <p className="text-lg font-medium text-white/50">
+            No hay reportes de avería
+          </p>
+          <p className="text-sm text-white/30 mt-1">
+            Los reportes de avería aparecerán aquí una vez que sean
+            registrados.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mb-8">
+      {!isMobile && (
+        <div className="overflow-x-auto rounded-xl border border-white/5">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-white/5 bg-white/[0.02]">
+                {COLUMNS.map((col) => (
+                  <th
+                    key={col.key}
+                    className={`px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider ${col.className || ""}`}
+                  >
+                    {col.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {averias.map((averia) => {
+                const nextStatus = NEXT_STATUS[averia.estado];
+                return (
+                  <tr
+                    key={averia.id}
+                    className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
+                  >
+                    <td className="px-3 py-3 text-white/60">{averia.id}</td>
+                    <td className="px-3 py-3">
+                      <div className="font-medium text-white">
+                        {averia.vehiculo_matricula}
+                      </div>
+                      <div className="text-xs text-white/40">
+                        {averia.vehiculo_modelo}
+                      </div>
+                    </td>
+                    <td className="px-3 py-3">
+                      <UrgenciaBadge nivel={averia.nivel_urgencia} />
+                    </td>
+                    <td className="px-3 py-3">
+                      <EstadoBadge estado={averia.estado} />
+                    </td>
+                    <td className="px-3 py-3 text-white/70 max-w-xs truncate">
+                      {averia.descripcion || "—"}
+                    </td>
+                    <td className="px-3 py-3 text-white/60 text-xs whitespace-nowrap">
+                      {formatDate(averia.fecha_reporte)}
+                    </td>
+                    <td className="px-3 py-3 text-white/60">
+                      {averia.creado_por_nombre || "—"}
+                    </td>
+                    <td className="px-3 py-3">
+                      {nextStatus && (
+                        <button
+                          type="button"
+                          onClick={() => onStatusChange(averia, nextStatus)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium
+                            bg-blue-500/10 text-blue-400 rounded-lg hover:bg-blue-500/20
+                            transition-all"
+                        >
+                          {STATUS_ACTION_LABEL[averia.estado]}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {isMobile && (
+        <div className="grid grid-cols-1 gap-3">
+          {averias.map((averia) => {
+            const nextStatus = NEXT_STATUS[averia.estado];
+            return (
+              <div key={averia.id} className="glass-card p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-white/5">
+                      <AlertTriangle className="w-5 h-5 text-white/40" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-white">
+                        {averia.vehiculo_matricula}
+                      </p>
+                      <p className="text-xs text-white/50">
+                        {averia.vehiculo_modelo}
+                      </p>
+                    </div>
+                  </div>
+                  {nextStatus && (
+                    <button
+                      type="button"
+                      onClick={() => onStatusChange(averia, nextStatus)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium
+                        bg-blue-500/10 text-blue-400 rounded-lg hover:bg-blue-500/20
+                        transition-all"
+                    >
+                      {STATUS_ACTION_LABEL[averia.estado]}
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <UrgenciaBadge nivel={averia.nivel_urgencia} />
+                  <EstadoBadge estado={averia.estado} />
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                  <div>
+                    <span className="text-white/40">ID: </span>
+                    <span className="text-white/70">{averia.id}</span>
+                  </div>
+                  <div>
+                    <span className="text-white/40">Reportó: </span>
+                    <span className="text-white/70">
+                      {averia.creado_por_nombre || "—"}
+                    </span>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-white/40">Fecha: </span>
+                    <span className="text-white/70">
+                      {formatDate(averia.fecha_reporte)}
+                    </span>
+                  </div>
+                  {averia.descripcion && (
+                    <div className="col-span-2">
+                      <span className="text-white/40">Descripción: </span>
+                      <span className="text-white/70">
+                        {averia.descripcion}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="flex items-center justify-between mt-4 px-1">
+        <p className="text-sm text-white/40">
+          Página {page} de {totalPages}
+        </p>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onPageChange(page - 1)}
+            disabled={page <= 1}
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
+              bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
+              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+              transition-all"
+            aria-label="Anterior"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Anterior
+          </button>
+          <button
+            type="button"
+            onClick={() => onPageChange(page + 1)}
+            disabled={page >= totalPages}
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
+              bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
+              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+              transition-all"
+            aria-label="Siguiente"
+          >
+            Siguiente
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,187 @@
+"use client";
+
+import { AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
+import { EstadoBadge } from "./estado-badge";
+import type { SolicitudExtraccion } from "@/lib/solicitudes/types";
+
+export interface SolicitudTableProps {
+  solicitudes: SolicitudExtraccion[];
+  loading: boolean;
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  onSelectSolicitud: (solicitud: SolicitudExtraccion) => void;
+}
+
+interface ColumnDef {
+  key: string;
+  label: string;
+  className?: string;
+}
+
+const COLUMNS: ColumnDef[] = [
+  { key: "id", label: "ID", className: "w-16" },
+  { key: "vehiculo", label: "Vehículo" },
+  { key: "tecnico", label: "Técnico" },
+  { key: "piezas", label: "Piezas" },
+  { key: "fecha", label: "Fecha" },
+  { key: "estado", label: "Estado" },
+];
+
+function SkeletonRow() {
+  return (
+    <tr className="border-b border-white/5">
+      {COLUMNS.map((col) => (
+        <td key={col.key} className="px-3 py-3">
+          <div className="skeleton h-4 w-full rounded" />
+        </td>
+      ))}
+    </tr>
+  );
+}
+
+function formatDate(isoString: string): string {
+  const date = new Date(isoString);
+  return date.toLocaleDateString("es-AR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
+
+export function SolicitudTable({
+  solicitudes,
+  loading,
+  page,
+  totalPages,
+  onPageChange,
+  onSelectSolicitud,
+}: SolicitudTableProps) {
+  if (loading) {
+    return (
+      <section className="mb-8">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-white/5">
+                {COLUMNS.map((col) => (
+                  <th
+                    key={col.key}
+                    className={`px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider ${col.className || ""}`}
+                  >
+                    {col.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: 5 }).map((_, i) => (
+                <SkeletonRow key={i} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    );
+  }
+
+  if (solicitudes.length === 0) {
+    return (
+      <section className="mb-8">
+        <div className="glass-card p-12 flex flex-col items-center justify-center text-center">
+          <AlertTriangle className="w-12 h-12 text-white/10 mb-4" />
+          <p className="text-lg font-medium text-white/50">
+            No hay solicitudes pendientes
+          </p>
+          <p className="text-sm text-white/30 mt-1">
+            Las solicitudes de extracción aparecerán aquí una vez que sean
+            creadas.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mb-8">
+      <div className="overflow-x-auto rounded-xl border border-white/5">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-white/5 bg-white/[0.02]">
+              {COLUMNS.map((col) => (
+                <th
+                  key={col.key}
+                  className={`px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider ${col.className || ""}`}
+                >
+                  {col.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {solicitudes.map((solicitud) => (
+              <tr
+                key={solicitud.id}
+                onClick={() => onSelectSolicitud(solicitud)}
+                className="border-b border-white/5 hover:bg-white/[0.02] transition-colors cursor-pointer"
+              >
+                <td className="px-3 py-3 text-white/60">{solicitud.id}</td>
+                <td className="px-3 py-3">
+                  <div className="font-medium text-white">
+                    {solicitud.vehiculo_dominio}
+                  </div>
+                </td>
+                <td className="px-3 py-3 text-white/70">
+                  {solicitud.tecnico_nombre}
+                </td>
+                <td className="px-3 py-3 text-white/70">
+                  {solicitud.piezas_count} piezas
+                </td>
+                <td className="px-3 py-3 text-white/60">
+                  {formatDate(solicitud.fecha_solicitud)}
+                </td>
+                <td className="px-3 py-3">
+                  <EstadoBadge estado={solicitud.estado} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex items-center justify-between mt-4 px-1">
+        <p className="text-sm text-white/40">
+          Página {page} de {totalPages}
+        </p>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onPageChange(page - 1)}
+            disabled={page <= 1}
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
+              bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
+              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+              transition-all"
+            aria-label="Anterior"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Anterior
+          </button>
+          <button
+            type="button"
+            onClick={() => onPageChange(page + 1)}
+            disabled={page >= totalPages}
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
+              bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
+              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+              transition-all"
+            aria-label="Siguiente"
+          >
+            Siguiente
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

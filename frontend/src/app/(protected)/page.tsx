@@ -1,0 +1,126 @@
+"use client";
+
+import { useEffect } from "react";
+import { useAuth } from "@/lib/auth/context";
+import { useDashboard } from "@/lib/dashboard/hooks";
+import { useFleetStatus } from "@/lib/dashboard/fleet-status-context";
+import { Shell } from "@/components/dashboard/shell";
+import { KpiCardsGrid } from "@/components/dashboard/kpi-cards-grid";
+import { TrendLineChart } from "@/components/dashboard/trend-line-chart";
+import { FleetPieChart } from "@/components/dashboard/fleet-pie-chart";
+import { MaintenanceBarChart } from "@/components/dashboard/maintenance-bar-chart";
+import { VehicleCardsGrid } from "@/components/dashboard/vehicle-cards-grid";
+import { ActivityTable } from "@/components/dashboard/activity-table";
+import { QuickActions } from "@/components/dashboard/quick-actions";
+import type { NavItem, FleetStatusItem } from "@/components/dashboard/sidebar";
+import { AlertTriangle, RefreshCw } from "lucide-react";
+
+const navItems: NavItem[] = [
+  { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
+  { label: "Vehículos", icon: "Truck", href: "/vehiculos" },
+  { label: "Mantenimientos", icon: "Wrench", href: "/mantenimientos" },
+  { label: "Reportes de averías", icon: "AlertTriangle", href: "/reportes-averias" },
+  { label: "Alertas preventivas", icon: "Bell", href: "/alertas" },
+  { label: "Solicitudes de extracción", icon: "FileText", href: "/solicitudes" },
+  { label: "Piezas y repuestos", icon: "Package", href: "/piezas" },
+  { label: "Usuarios y roles", icon: "Users", href: "/usuarios" },
+  { label: "Reportes", icon: "BarChart3", href: "/reportes" },
+  { label: "Configuración", icon: "Settings", href: "/configuracion" },
+];
+
+function ErrorBanner({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div
+      data-testid="error-banner"
+      className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 backdrop-blur-sm flex items-center justify-between gap-4"
+    >
+      <div className="flex items-center gap-3">
+        <AlertTriangle className="w-5 h-5 text-rose-400 flex-shrink-0" />
+        <p className="text-sm text-rose-200">{message}</p>
+      </div>
+      <button
+        onClick={onRetry}
+        data-testid="retry-button"
+        className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-rose-200 bg-rose-500/15 rounded-lg hover:bg-rose-500/25 transition-colors"
+      >
+        <RefreshCw className="w-3.5 h-3.5" />
+        Reintentar
+      </button>
+    </div>
+  );
+}
+
+export default function DashboardHome() {
+  const { tokens, user } = useAuth();
+  const { data, loading, error, refetch } = useDashboard(tokens?.access ?? null);
+  const { publish } = useFleetStatus();
+
+  // Map backend fleet status data to sidebar format (with colors) and publish
+  useEffect(() => {
+    if (data?.fleetStatus) {
+      const mapped: FleetStatusItem[] = data.fleetStatus.map((item) => {
+        const colorMap: Record<string, string> = {
+          activo: "#22c55e",
+          en_taller: "#eab308",
+          fuera_de_servicio: "#ef4444",
+        };
+        const key = item.label.toLowerCase().replace(/\s+/g, "_");
+        return {
+          ...item,
+          color: colorMap[key] || "#6b7280",
+        };
+      });
+      publish(mapped);
+    }
+  }, [data, publish]);
+
+  return (
+    <Shell
+      navItems={navItems}
+      activeItem="/"
+      userRol={user?.rol}
+    >
+      {/* Error Banner */}
+      {error && (
+        <ErrorBanner message={error.message} onRetry={refetch} />
+      )}
+
+      {/* KPI Cards */}
+      <KpiCardsGrid kpi={data?.kpi} loading={loading && !error} />
+
+      {/* Charts Row */}
+      <section className="mb-8">
+        <h2 className="text-lg font-semibold text-white/80 mb-4">Gráficos</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2">
+            <TrendLineChart data={[]} loading={loading && !error} />
+          </div>
+          <FleetPieChart
+            data={data?.fleetStatus ?? []}
+            loading={loading && !error}
+          />
+        </div>
+      </section>
+
+      {/* Maintenance Bar Chart */}
+      <section className="mb-8">
+        <MaintenanceBarChart data={[]} loading={loading && !error} />
+      </section>
+
+      {/* Vehicle Cards */}
+      <VehicleCardsGrid
+        vehicles={data?.vehicles ?? []}
+        loading={loading && !error}
+      />
+
+      {/* Activity Table */}
+      <ActivityTable
+        activities={data?.recentActivity ?? []}
+        loading={loading && !error}
+      />
+
+      {/* Quick Actions */}
+      <QuickActions />
+    </Shell>
+  );
+}
