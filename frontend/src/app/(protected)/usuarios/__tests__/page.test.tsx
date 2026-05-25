@@ -1,6 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { FleetStatusProvider } from "@/lib/dashboard/fleet-status-context";
 import UsuariosPage from "../page";
+
+function renderPage() {
+  return render(
+    <FleetStatusProvider>
+      <UsuariosPage />
+    </FleetStatusProvider>,
+  );
+}
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
@@ -65,7 +74,7 @@ describe("UsuariosPage", () => {
       json: () => Promise.resolve(mockUsers),
     });
 
-    render(<UsuariosPage />);
+    renderPage();
 
     await waitFor(() => {
       expect(screen.getByText("Usuarios y Roles")).toBeInTheDocument();
@@ -78,7 +87,7 @@ describe("UsuariosPage", () => {
       json: () => Promise.resolve(mockUsers),
     });
 
-    render(<UsuariosPage />);
+    renderPage();
 
     await waitFor(() => {
       expect(
@@ -93,7 +102,7 @@ describe("UsuariosPage", () => {
       json: () => Promise.resolve(mockUsers),
     });
 
-    render(<UsuariosPage />);
+    renderPage();
 
     await waitFor(() => {
       expect(screen.getByText("Carlos García")).toBeInTheDocument();
@@ -106,7 +115,7 @@ describe("UsuariosPage", () => {
       new Promise(() => {})
     );
 
-    render(<UsuariosPage />);
+    renderPage();
 
     expect(screen.getByTestId("loading-skeleton")).toBeInTheDocument();
   });
@@ -116,7 +125,7 @@ describe("UsuariosPage", () => {
       new Error("Network error")
     );
 
-    render(<UsuariosPage />);
+    renderPage();
 
     await waitFor(() => {
       expect(screen.getByText("Network error")).toBeInTheDocument();
@@ -129,7 +138,7 @@ describe("UsuariosPage", () => {
       json: () => Promise.resolve(mockUsers),
     });
 
-    render(<UsuariosPage />);
+    renderPage();
 
     await waitFor(() => {
       expect(
@@ -152,7 +161,7 @@ describe("UsuariosPage", () => {
         json: () => Promise.resolve(mockUsers),
       });
 
-    render(<UsuariosPage />);
+    renderPage();
 
     await waitFor(() => {
       expect(screen.getByText("Network error")).toBeInTheDocument();

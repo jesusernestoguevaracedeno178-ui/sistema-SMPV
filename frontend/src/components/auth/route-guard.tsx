@@ -7,7 +7,20 @@ import { ShieldOff } from "lucide-react";
 
 const ROLE_RESTRICTED_ROUTES: Record<string, string[]> = {
   "/usuarios": ["director"],
+  "/mantenimientos/nuevo": ["tecnico", "director"],
+  "/vehiculos/nuevo": ["operador", "director"],
 };
+
+/**
+ * Check if a user role has permission for a set of allowed roles.
+ * Pure function — no side effects.
+ */
+export function canManage(
+  userRol: string,
+  allowedRoles: string[],
+): boolean {
+  return allowedRoles.includes(userRol);
+}
 
 function ForbiddenPage() {
   return (
