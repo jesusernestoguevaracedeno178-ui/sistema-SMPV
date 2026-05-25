@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+backend/.coverage
+.venv/
+venv/
+
+# Node
+frontend/node_modules/
+frontend/.next/
+frontend/coverage/
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# SDD / exploration artifacts
+exploration.json
+exploration.md
+exploration_result.md
+tasks.md
+verification-report.md
+sdd-verify-report-*
+
+# IDE
+.vscode/
+.idea/
+
+# Repo-specific
+.atl/

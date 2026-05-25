@@ -1,0 +1,97 @@
+"""Signal handlers for maintenance app — alert triggers on RegistroDiario creation."""
+
+from datetime import date as date_type
+
+from django.db.models import Sum
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from django.utils import timezone
+
+from smpv.maintenance.models import (
+    AlertaPreventiva,
+    LimiteVehiculo,
+    RegistroDiario,
+)
+
+
+@receiver(post_save, sender=RegistroDiario)
+def check_consumo_limites(sender, instance, created, **kwargs):
+    """
+    Post-save handler: when a RegistroDiario is created, check if monthly
+    consumption (fuel and/or km) exceeds the vehicle's LimiteVehiculo.
+
+    Creates an AlertaPreventiva(tipo=ALERTA_CONSUMO) if a threshold is
+    exceeded and no alert already exists for the same vehicle+month.
+    Only fires on creation (not updates).
+    """
+    if not created:
+        return
+
+    vehiculo = instance.vehiculo
+    # Defensive parse: pre-existing tests may pass string dates
+    fecha = instance.fecha
+    if isinstance(fecha, str):
+        fecha = date_type.fromisoformat(fecha)
+    year = fecha.year
+    month = fecha.month
+
+    # Get or create LimiteVehiculo with defaults
+    limite, _ = LimiteVehiculo.objects.get_or_create(vehiculo=vehiculo)
+
+    # ── Compute monthly fuel total ──────────────────────────────────
+    fuel_total = (
+        RegistroDiario.objects
+        .filter(vehiculo=vehiculo, fecha__year=year, fecha__month=month)
+        .aggregate(total=Sum('litros_combustible'))['total']
+        or 0.0
+    )
+
+    # ── Compute monthly km delta (last odometer - first odometer) ──
+    entries = (
+        RegistroDiario.objects
+        .filter(vehiculo=vehiculo, fecha__year=year, fecha__month=month)
+        .order_by('fecha')
+    )
+    km_total = 0
+    if entries.count() >= 2:
+        first_km = entries.first().km_lectura
+        last_km = entries.last().km_lectura
+        km_total = last_km - first_km
+
+    # ── Check thresholds ────────────────────────────────────────────
+    fuel_exceeded = fuel_total > limite.max_combustible_mensual
+    km_exceeded = km_total > limite.max_kilometraje_mensual
+
+    if not fuel_exceeded and not km_exceeded:
+        return
+
+    # ── Dedup: only one alert per vehicle+month ────────────────────
+    alert_exists = AlertaPreventiva.objects.filter(
+        vehiculo=vehiculo,
+        tipo_alerta=AlertaPreventiva.TipoAlerta.ALERTA_CONSUMO,
+        created_at__year=year,
+        created_at__month=month,
+    ).exists()
+
+    if alert_exists:
+        return
+
+    # ── Create the alert ────────────────────────────────────────────
+    parts = []
+    if fuel_exceeded:
+        parts.append(
+            f'Combustible: {fuel_total:.1f}L '
+            f'(límite {limite.max_combustible_mensual}L)'
+        )
+    if km_exceeded:
+        parts.append(
+            f'Kilometraje: {km_total}km '
+            f'(límite {limite.max_kilometraje_mensual}km)'
+        )
+
+    AlertaPreventiva.objects.create(
+        vehiculo=vehiculo,
+        tipo_alerta=AlertaPreventiva.TipoAlerta.ALERTA_CONSUMO,
+        fecha_programada=timezone.now(),
+        detalle='Límite de consumo mensual excedido: ' + '; '.join(parts),
+    )
