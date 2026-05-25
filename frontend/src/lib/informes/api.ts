@@ -1,0 +1,101 @@
+import type {
+  CreateInformeData,
+  Informe,
+  InformeApiItem,
+} from "./types";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+export interface FetchInformesParams {
+  token: string;
+  page?: number;
+}
+
+export interface FetchInformesResponse {
+  informes: Informe[];
+  totalCount: number;
+  totalPages: number;
+}
+
+/** Map snake_case API item to Informe domain type. */
+function mapApiItem(v: InformeApiItem): Informe {
+  return {
+    id: v.id,
+    alerta_preventiva: v.alerta_preventiva,
+    observaciones: v.observaciones,
+    fecha_mantenimiento: v.fecha_mantenimiento,
+    fecha_creacion: v.fecha_creacion,
+    tecnico: v.tecnico,
+    solicitud_extraccion: v.solicitud_extraccion ?? undefined,
+  };
+}
+
+/**
+ * Fetch paginated list of informes from the backend.
+ */
+export async function fetchInformes(
+  params: FetchInformesParams,
+): Promise<FetchInformesResponse> {
+  const { token, page = 1 } = params;
+
+  const url = new URL(`${API_URL}/api/informes/`);
+  url.searchParams.set("page", String(page));
+
+  const response = await fetch(url.toString(), {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(
+      body.detail || body.message || "Error al obtener informes",
+    );
+  }
+
+  const raw: {
+    count: number;
+    next: string | null;
+    previous: string | null;
+    results: InformeApiItem[];
+  } = await response.json();
+
+  const informes = raw.results.map(mapApiItem);
+  const totalPages = Math.max(1, Math.ceil(raw.count / 20));
+
+  return { informes, totalCount: raw.count, totalPages };
+}
+
+/**
+ * Create a new InformeMantenimiento via POST /api/alertas/{alertaId}/informe/.
+ */
+export async function createInforme(
+  token: string,
+  alertaId: number,
+  data: CreateInformeData,
+): Promise<Informe> {
+  const response = await fetch(
+    `${API_URL}/api/alertas/${alertaId}/informe/`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    },
+  );
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(
+      body.detail || body.message || "Error al crear el informe",
+    );
+  }
+
+  const item: InformeApiItem = await response.json();
+  return mapApiItem(item);
+}
