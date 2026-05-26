@@ -24,17 +24,19 @@ const navItems: NavItem[] = [
 ];
 
 export default function UsuariosPage() {
-  const { user } = useAuth();
+  const { user, tokens } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
+  const token = tokens?.access ?? "";
+
   const loadUsers = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchUsers();
+      const data = await fetchUsers(token);
       setUsers(data);
     } catch (err: unknown) {
       const e = err as { message?: string };
@@ -42,7 +44,7 @@ export default function UsuariosPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     loadUsers();
@@ -85,7 +87,7 @@ export default function UsuariosPage() {
           }
           try {
             const { deleteUser } = await import("@/lib/usuarios/api");
-            await deleteUser(targetUser.id);
+            await deleteUser(targetUser.id, token);
             await loadUsers();
           } catch (err: unknown) {
             const e = err as { message?: string };

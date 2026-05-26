@@ -1,25 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-
-const mockLocalStorage: Record<string, string> = {};
-
-beforeEach(() => {
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => mockLocalStorage[key] ?? null,
-    setItem: (key: string, value: string) => { mockLocalStorage[key] = value; },
-    removeItem: (key: string) => { delete mockLocalStorage[key]; },
-    clear: () => { Object.keys(mockLocalStorage).forEach(k => delete mockLocalStorage[k]); },
-    length: 0,
-    key: () => null,
-  });
-  mockLocalStorage.auth_tokens = JSON.stringify({
-    access: "test-access-token",
-    refresh: "test-refresh-token",
-  });
-  vi.restoreAllMocks();
-});
+import { describe, it, expect, vi } from "vitest";
 
 describe("API service - fetchUsers", () => {
-  it("sends GET with auth headers", async () => {
+  it("sends GET with auth headers using explicit token", async () => {
     const mockFetch = vi.fn().mockResolvedValue({
       ok: true,
       json: () => Promise.resolve([{ id: 1, username: "u1" }]),
@@ -27,13 +9,13 @@ describe("API service - fetchUsers", () => {
     vi.stubGlobal("fetch", mockFetch);
 
     const { fetchUsers } = await import("../api");
-    const result = await fetchUsers();
+    const result = await fetchUsers("explicit-test-token");
 
     expect(mockFetch).toHaveBeenCalledWith(
       expect.stringContaining("/api/auth/users/"),
       expect.objectContaining({
         headers: expect.objectContaining({
-          Authorization: "Bearer test-access-token",
+          Authorization: "Bearer explicit-test-token",
         }),
       }),
     );
@@ -47,7 +29,7 @@ describe("API service - fetchUsers", () => {
     }));
 
     const { fetchUsers } = await import("../api");
-    await expect(fetchUsers()).rejects.toThrow("Forbidden");
+    await expect(fetchUsers("explicit-test-token")).rejects.toThrow("Forbidden");
   });
 
   it("throws generic error when no detail", async () => {
@@ -57,21 +39,26 @@ describe("API service - fetchUsers", () => {
     }));
 
     const { fetchUsers } = await import("../api");
-    await expect(fetchUsers()).rejects.toThrow("Error al cargar usuarios");
+    await expect(fetchUsers("explicit-test-token")).rejects.toThrow("Error al cargar usuarios");
   });
 });
 
 describe("API service - deleteUser", () => {
-  it("sends DELETE with auth headers", async () => {
+  it("sends DELETE with auth headers using explicit token", async () => {
     const mockFetch = vi.fn().mockResolvedValue({ ok: true });
     vi.stubGlobal("fetch", mockFetch);
 
     const { deleteUser } = await import("../api");
-    await deleteUser(5);
+    await deleteUser(5, "explicit-test-token");
 
     expect(mockFetch).toHaveBeenCalledWith(
       expect.stringContaining("/api/auth/users/5/"),
-      expect.objectContaining({ method: "DELETE" }),
+      expect.objectContaining({
+        method: "DELETE",
+        headers: expect.objectContaining({
+          Authorization: "Bearer explicit-test-token",
+        }),
+      }),
     );
   });
 
@@ -82,12 +69,12 @@ describe("API service - deleteUser", () => {
     }));
 
     const { deleteUser } = await import("../api");
-    await expect(deleteUser(1)).rejects.toThrow("Cannot delete");
+    await expect(deleteUser(1, "explicit-test-token")).rejects.toThrow("Cannot delete");
   });
 });
 
 describe("API service - createUser", () => {
-  it("sends POST with user payload", async () => {
+  it("sends POST with user payload and explicit token", async () => {
     const mockFetch = vi.fn().mockResolvedValue({
       ok: true,
       json: () => Promise.resolve({ id: 2, username: "newuser" }),
@@ -96,13 +83,16 @@ describe("API service - createUser", () => {
 
     const { createUser } = await import("../api");
     const payload = { username: "newuser", email: "new@test.com", password: "Str0ng!Pass", rol: "operador" };
-    const result = await createUser(payload);
+    const result = await createUser(payload, "explicit-test-token");
 
     expect(mockFetch).toHaveBeenCalledWith(
       expect.stringContaining("/api/auth/users/"),
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify(payload),
+        headers: expect.objectContaining({
+          Authorization: "Bearer explicit-test-token",
+        }),
       }),
     );
     expect(result).toEqual({ id: 2, username: "newuser" });

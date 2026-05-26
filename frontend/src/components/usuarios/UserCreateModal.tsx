@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { createUser } from "@/lib/usuarios/api";
+import { useAuth } from "@/lib/auth/context";
 import type { CreateUserPayload } from "@/lib/usuarios/types";
 import { userCreateSchema } from "@/lib/auth/schema";
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator";
@@ -21,6 +22,7 @@ const ROLES = [
 ];
 
 export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalProps) {
+  const { tokens } = useAuth();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [rol, setRol] = useState("operador");
@@ -54,7 +56,7 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
         password,
         rol,
       };
-      await createUser(payload);
+      await createUser(payload, tokens?.access ?? "");
       onSuccess();
       // Reset form
       setUsername("");

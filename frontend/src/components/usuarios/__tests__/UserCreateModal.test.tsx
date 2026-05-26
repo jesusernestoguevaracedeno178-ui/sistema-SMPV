@@ -1,6 +1,10 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { UserCreateModal } from "../UserCreateModal";
+
+vi.mock("@/lib/auth/context", () => ({
+  useAuth: () => ({ tokens: { access: "test-token" } }),
+}));
 
 const mockOnClose = vi.fn();
 const mockOnSuccess = vi.fn();
