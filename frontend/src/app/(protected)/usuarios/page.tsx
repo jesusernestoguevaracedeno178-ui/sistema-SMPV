@@ -60,8 +60,8 @@ export default function UsuariosPage() {
       {/* Page header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-white">Usuarios y Roles</h1>
-          <p className="text-sm text-white/50 mt-1">
+          <h1 className="text-2xl font-bold text-text-primary">Usuarios y Roles</h1>
+          <p className="text-sm text-text-muted mt-1">
             Gestioná los usuarios del sistema y sus roles
           </p>
         </div>

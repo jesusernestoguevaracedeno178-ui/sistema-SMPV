@@ -52,7 +52,7 @@ function ErrorBanner({
 }) {
   return (
     <div
-      className="mb-6 flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3
+      className="mb-6 flex items-center gap-3 rounded-xl border border-border bg-bg-elevated px-4 py-3
         text-sm text-red-400"
     >
       <AlertTriangle className="h-5 w-5 shrink-0" />
@@ -189,10 +189,10 @@ export default function SolicitudesPage() {
 
       <div className="mb-8">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-white">
+          <h1 className="text-2xl font-bold text-text-primary">
             Solicitudes de Extracción
           </h1>
-          <p className="text-sm text-white/50 mt-1">
+          <p className="text-sm text-text-muted mt-1">
             Gestiona las solicitudes de extracción de piezas, revisa su estado y
             aprueba o rechaza las solicitudes pendientes.
           </p>
@@ -208,9 +208,9 @@ export default function SolicitudesPage() {
                   e.target.value as SolicitudEstado | "todos",
                 )
               }
-              className="rounded-xl bg-white/5 backdrop-blur-xl border border-white/10 text-white px-4 py-3 text-sm
+              className="rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary px-4 py-3 text-sm
                 focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
-                hover:border-white/20 transition-all duration-300
+                hover:border-border transition-all duration-300
                 [&>option]:bg-[#0d111f] [&>option]:text-white"
             >
               {STATUS_OPTIONS.map((opt) => (

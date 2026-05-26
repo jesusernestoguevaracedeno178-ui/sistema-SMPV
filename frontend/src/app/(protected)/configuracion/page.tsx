@@ -30,8 +30,8 @@ type TabId = (typeof TABS)[number]["id"];
 
 function PlaceholderTab() {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-8 text-center">
-      <p className="text-sm text-white/40">
+    <div className="rounded-xl border border-border bg-bg-elevated p-8 text-center">
+      <p className="text-sm text-text-dim">
         Los límites de vehículos estarán disponibles próximamente.
       </p>
     </div>
@@ -50,14 +50,14 @@ export default function ConfiguracionPage() {
     >
       {/* Page header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">Configuración</h1>
-        <p className="mt-1 text-sm text-white/40">
+        <h1 className="text-2xl font-bold text-text-primary">Configuración</h1>
+        <p className="mt-1 text-sm text-text-dim">
           Administra tu perfil y preferencias del sistema
         </p>
       </div>
 
       {/* Tab bar */}
-      <div className="mb-6 flex gap-1 border-b border-white/10">
+      <div className="mb-6 flex gap-1 border-b border-border">
         {TABS.map((tab) => (
           <button
             key={tab.id}
@@ -65,7 +65,7 @@ export default function ConfiguracionPage() {
             className={`px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
               activeTab === tab.id
                 ? "border-cyan-500 text-cyan-400"
-                : "border-transparent text-white/40 hover:text-white/60"
+                : "border-transparent text-text-dim hover:text-text-muted"
             }`}
           >
             {tab.label}
