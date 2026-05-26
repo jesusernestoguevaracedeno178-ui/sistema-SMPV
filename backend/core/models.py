@@ -51,3 +51,27 @@ class Usuario(AbstractUser, TimeStampedModel):
 
     def __str__(self):
         return f'{self.username} ({self.get_rol_display()})'
+
+
+class UserPreference(TimeStampedModel):
+    class ThemeChoices(models.TextChoices):
+        DARK = 'dark', 'Dark'
+        LIGHT = 'light', 'Light'
+
+    class FontSizeChoices(models.TextChoices):
+        SMALL = 'small', 'Small'
+        NORMAL = 'normal', 'Normal'
+        LARGE = 'large', 'Large'
+
+    user = models.OneToOneField(
+        Usuario, on_delete=models.CASCADE, related_name='preferences'
+    )
+    theme = models.CharField(
+        max_length=10, choices=ThemeChoices.choices, default=ThemeChoices.DARK
+    )
+    font_size = models.CharField(
+        max_length=10, choices=FontSizeChoices.choices, default=FontSizeChoices.NORMAL
+    )
+
+    def __str__(self):
+        return f'{self.user.username} prefs (theme={self.theme}, font={self.font_size})'

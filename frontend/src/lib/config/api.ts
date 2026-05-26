@@ -1,5 +1,6 @@
 import { fetchMe } from "../auth/api";
-import type { ApiError } from "./types";
+import type { ApiError, UserPreferences } from "./types";
+import type { UserProfile } from "../auth/types";
 
 export { fetchMe };
 
@@ -50,4 +51,87 @@ function extractFirstError(data: Record<string, unknown>): string | undefined {
     }
   }
   return undefined;
+}
+
+/**
+ * Update the current user's email.
+ * PATCH /api/auth/me/
+ */
+export async function updateEmail(
+  accessToken: string,
+  email: string,
+): Promise<UserProfile> {
+  const response = await fetch(`${API_URL}/api/auth/me/`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ email }),
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    const errorMessage = extractFirstError(data);
+    throw {
+      message: errorMessage || data.detail || data.message || "Email update failed",
+      status: response.status,
+      detail: data.detail,
+    } as ApiError;
+  }
+
+  return response.json();
+}
+
+/**
+ * Fetch user preferences.
+ * GET /api/auth/me/preferences/
+ */
+export async function fetchPreferences(accessToken: string): Promise<UserPreferences> {
+  const response = await fetch(`${API_URL}/api/auth/me/preferences/`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw {
+      message: data.detail || data.message || "Failed to fetch preferences",
+      status: response.status,
+      detail: data.detail,
+    } as ApiError;
+  }
+
+  return response.json();
+}
+
+/**
+ * Update user preferences (partial).
+ * PATCH /api/auth/me/preferences/
+ */
+export async function updatePreferences(
+  accessToken: string,
+  prefs: Partial<UserPreferences>,
+): Promise<UserPreferences> {
+  const response = await fetch(`${API_URL}/api/auth/me/preferences/`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify(prefs),
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    const errorMessage = extractFirstError(data);
+    throw {
+      message: errorMessage || data.detail || data.message || "Preferences update failed",
+      status: response.status,
+      detail: data.detail,
+    } as ApiError;
+  }
+
+  return response.json();
 }

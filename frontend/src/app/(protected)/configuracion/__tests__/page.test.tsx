@@ -35,6 +35,16 @@ vi.mock("@/lib/auth/context", () => ({
   }),
 }));
 
+// Mock theme context for AppearanceTab
+vi.mock("@/lib/config/theme-context", () => ({
+  useTheme: () => ({
+    theme: "dark",
+    fontSize: "normal",
+    setTheme: vi.fn(),
+    setFontSize: vi.fn(),
+  }),
+}));
+
 // Mock fetching — never resolve to stay in loading or render profile quickly
 vi.mock("@/lib/config/api", () => ({
   fetchMe: () =>
@@ -79,9 +89,10 @@ describe("ConfiguracionPage", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders both tab buttons", () => {
+  it("renders all three tab buttons", () => {
     renderPage();
     expect(screen.getByText("Perfil")).toBeInTheDocument();
+    expect(screen.getByText("Apariencia")).toBeInTheDocument();
     expect(screen.getByText("Límites de vehículos")).toBeInTheDocument();
   });
 
@@ -136,5 +147,55 @@ describe("ConfiguracionPage", () => {
     expect(screen.getByText("Dashboard")).toBeInTheDocument();
     const configuraciónElements = screen.getAllByText("Configuración");
     expect(configuraciónElements.length).toBeGreaterThanOrEqual(1);
+  });
+
+  // ─── Apariencia Tab ──────────────────────────────────────────────────
+
+  it("renders Apariencia tab button", () => {
+    renderPage();
+    expect(screen.getByText("Apariencia")).toBeInTheDocument();
+  });
+
+  it("switches to Apariencia tab showing theme and font-size controls", async () => {
+    renderPage();
+
+    await screen.findByText("jperez");
+
+    await userEvent.click(screen.getByText("Apariencia"));
+
+    // Theme controls
+    expect(
+      screen.getByRole("button", { name: /oscuro/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /claro/i }),
+    ).toBeInTheDocument();
+
+    // Font-size controls
+    expect(screen.getByText("Pequeño")).toBeInTheDocument();
+    expect(screen.getByText("Normal")).toBeInTheDocument();
+    expect(screen.getByText("Grande")).toBeInTheDocument();
+
+    // Section headings
+    expect(screen.getByText("Tema")).toBeInTheDocument();
+    expect(screen.getByText("Tamaño de fuente")).toBeInTheDocument();
+  });
+
+  it("switches back to Profile tab from Apariencia", async () => {
+    renderPage();
+
+    await screen.findByText("jperez");
+
+    // Switch to Apariencia
+    await userEvent.click(screen.getByText("Apariencia"));
+    expect(
+      screen.getByRole("button", { name: /oscuro/i }),
+    ).toBeInTheDocument();
+
+    // Switch back to profile
+    await userEvent.click(screen.getByText("Perfil"));
+
+    expect(await screen.findByText("jperez")).toBeInTheDocument();
+    expect(screen.queryByText("Tema")).not.toBeInTheDocument();
   });
 });

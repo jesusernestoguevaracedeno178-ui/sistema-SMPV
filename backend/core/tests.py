@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.test import RequestFactory
 from rest_framework.test import APITestCase, APIClient, force_authenticate
 from rest_framework import status
-from core.models import Usuario
+from core.models import Usuario, UserPreference
 from core.validators import StrongPasswordValidator
 from core.permissions import IsDirector, IsDirectorOrSelf
 from core.serializers import (
@@ -14,7 +14,10 @@ from core.serializers import (
     UserMeSerializer,
     ChangePasswordSerializer,
     DirectorResetPasswordSerializer,
+    UserMeUpdateSerializer,
+    UserPreferenceSerializer,
 )
+from rest_framework_simplejwt.tokens import RefreshToken
 
 
 class TestUsuarioCreacion(TestCase):
@@ -848,3 +851,243 @@ class TestUserDeleteIntegration(APITestCase):
         self.client.force_authenticate(user=self.director)
         response = self.client.delete('/api/auth/users/99999/')
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+# ──────────────────────────────────────────────
+# Configuración de Usuario: Email Update PATCH (Phase 1 — PR 1)
+# ──────────────────────────────────────────────
+
+class TestUserMeUpdateIntegration(APITestCase):
+    """PATCH /api/auth/me/ — email update integration tests."""
+
+    def setUp(self):
+        self.user = Usuario.objects.create_user(
+            username='updateuser',
+            email='update@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+            first_name='Update',
+            last_name='User',
+        )
+        self.other_user = Usuario.objects.create_user(
+            username='other',
+            email='other@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.TECNICO,
+        )
+        self.client.force_authenticate(user=self.user)
+
+    def test_happy_path_email_update(self):
+        """PATCH with valid new email returns 200 and updated user."""
+        response = self.client.patch('/api/auth/me/', {'email': 'newemail@test.com'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['email'], 'newemail@test.com')
+        self.assertEqual(response.data['id'], self.user.id)
+        self.assertEqual(response.data['username'], 'updateuser')
+        self.assertIn('rol_display', response.data)
+        self.assertIn('full_name', response.data)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, 'newemail@test.com')
+
+    def test_duplicate_email_returns_400(self):
+        """PATCH with email used by another user returns 400."""
+        response = self.client.patch('/api/auth/me/', {'email': 'other@test.com'})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('email', response.data)
+        error_str = str(response.data['email']).lower()
+        self.assertTrue('already exists' in error_str or 'ya existe' in error_str)
+
+    def test_invalid_email_format_returns_400(self):
+        """PATCH with invalid email format returns 400."""
+        response = self.client.patch('/api/auth/me/', {'email': 'not-an-email'})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('email', response.data)
+
+    def test_empty_email_returns_400(self):
+        """PATCH with empty email returns 400."""
+        response = self.client.patch('/api/auth/me/', {'email': ''})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_unauthenticated_returns_401(self):
+        """PATCH without authentication returns 401."""
+        self.client.force_authenticate(user=None)
+        response = self.client.patch('/api/auth/me/', {'email': 'new@test.com'})
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_jwt_still_valid_after_email_change(self):
+        """JWT access token remains valid after email change."""
+        self.client.force_authenticate(user=None)
+        # Login to get JWT tokens
+        login_resp = self.client.post('/api/auth/login/', {
+            'username': 'updateuser',
+            'password': 'Str0ng!Pass',
+        })
+        access_token = login_resp.data['access']
+        # Use the access token to PATCH email
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {access_token}')
+        patch_resp = self.client.patch('/api/auth/me/', {'email': 'jwt-test@test.com'})
+        self.assertEqual(patch_resp.status_code, status.HTTP_200_OK)
+        # Use the SAME token to GET /me/ — should still work
+        me_resp = self.client.get('/api/auth/me/')
+        self.assertEqual(me_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(me_resp.data['email'], 'jwt-test@test.com')
+
+
+# ──────────────────────────────────────────────
+# Configuración de Usuario: UserPreference Model (Phase 1 — PR 1)
+# ──────────────────────────────────────────────
+
+class TestUserPreferenceModel(TestCase):
+    """UserPreference model unit tests."""
+
+    def test_create_preferences_for_user(self):
+        """UserPreference can be created and linked to a user."""
+        user = Usuario.objects.create_user(
+            username='prefuser',
+            email='pref@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+        pref = UserPreference.objects.create(user=user)
+        self.assertEqual(pref.theme, 'dark')
+        self.assertEqual(pref.font_size, 'normal')
+        self.assertEqual(pref.user, user)
+
+    def test_default_values(self):
+        """Default values are dark theme and normal font_size."""
+        user = Usuario.objects.create_user(
+            username='defaultpref',
+            email='default@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+        pref = UserPreference.objects.create(user=user)
+        self.assertEqual(pref.theme, 'dark')
+        self.assertEqual(pref.font_size, 'normal')
+
+    def test_cascade_delete_with_user(self):
+        """UserPreference is deleted when the parent Usuario is deleted."""
+        user = Usuario.objects.create_user(
+            username='cascadeuser',
+            email='cascade@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+        pref = UserPreference.objects.create(user=user)
+        pref_id = pref.id
+        user.delete()
+        self.assertFalse(UserPreference.objects.filter(id=pref_id).exists())
+
+    def test_one_to_one_uniqueness(self):
+        """A user can have only one UserPreference."""
+        user = Usuario.objects.create_user(
+            username='onetoone',
+            email='oto@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+        UserPreference.objects.create(user=user)
+        with self.assertRaises(Exception):
+            UserPreference.objects.create(user=user)
+
+    def test_theme_choices_are_validated(self):
+        """Invalid theme choice at model level raises error."""
+        user = Usuario.objects.create_user(
+            username='themeuser',
+            email='theme@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+        pref = UserPreference(user=user, theme='invalid_theme')
+        with self.assertRaises(ValidationError):
+            pref.full_clean()
+
+    def test_font_size_choices_are_validated(self):
+        """Invalid font_size choice at model level raises error."""
+        user = Usuario.objects.create_user(
+            username='fontuser',
+            email='font@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+        pref = UserPreference(user=user, font_size='huge')
+        with self.assertRaises(ValidationError):
+            pref.full_clean()
+
+
+# ──────────────────────────────────────────────
+# Configuración de Usuario: Preferences API (Phase 2 — PR 1)
+# ──────────────────────────────────────────────
+
+class TestUserPreferenceIntegration(APITestCase):
+    """GET/PATCH /api/auth/me/preferences/ integration tests."""
+
+    def setUp(self):
+        self.user = Usuario.objects.create_user(
+            username='prefapi',
+            email='prefapi@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+        self.client.force_authenticate(user=self.user)
+
+    def test_get_defaults_creates_preferences(self):
+        """GET returns default preferences (auto-creates if missing)."""
+        response = self.client.get('/api/auth/me/preferences/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['theme'], 'dark')
+        self.assertEqual(response.data['font_size'], 'normal')
+
+    def test_partial_update_theme(self):
+        """PATCH only theme returns 200 with updated theme, font_size unchanged."""
+        # First create prefs via GET
+        self.client.get('/api/auth/me/preferences/')
+        response = self.client.patch('/api/auth/me/preferences/', {'theme': 'light'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['theme'], 'light')
+        self.assertEqual(response.data['font_size'], 'normal')
+
+    def test_partial_update_font_size(self):
+        """PATCH only font_size returns 200 with updated font_size, theme unchanged."""
+        self.client.get('/api/auth/me/preferences/')
+        response = self.client.patch('/api/auth/me/preferences/', {'font_size': 'large'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['font_size'], 'large')
+        self.assertEqual(response.data['theme'], 'dark')
+
+    def test_full_update(self):
+        """PATCH both fields returns 200 with both updated."""
+        self.client.get('/api/auth/me/preferences/')
+        response = self.client.patch('/api/auth/me/preferences/', {
+            'theme': 'light',
+            'font_size': 'large',
+        })
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['theme'], 'light')
+        self.assertEqual(response.data['font_size'], 'large')
+
+    def test_invalid_theme_value_returns_400(self):
+        """PATCH with invalid theme returns 400."""
+        self.client.get('/api/auth/me/preferences/')
+        response = self.client.patch('/api/auth/me/preferences/', {'theme': 'neon'})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('theme', response.data)
+
+    def test_invalid_font_size_value_returns_400(self):
+        """PATCH with invalid font_size returns 400."""
+        self.client.get('/api/auth/me/preferences/')
+        response = self.client.patch('/api/auth/me/preferences/', {'font_size': 'huge'})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('font_size', response.data)
+
+    def test_unauthenticated_get_returns_401(self):
+        """GET without token returns 401."""
+        self.client.force_authenticate(user=None)
+        response = self.client.get('/api/auth/me/preferences/')
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_unauthenticated_patch_returns_401(self):
+        """PATCH without token returns 401."""
+        self.client.force_authenticate(user=None)
+        response = self.client.patch('/api/auth/me/preferences/', {'theme': 'light'})
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)

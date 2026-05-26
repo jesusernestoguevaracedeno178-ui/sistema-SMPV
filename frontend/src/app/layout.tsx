@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
+import { ThemeProvider } from "@/lib/config/theme-context";
 import { FleetStatusProvider } from "@/lib/dashboard/fleet-status-context";
 
 const geistSans = Geist({
@@ -30,9 +31,11 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AuthProvider>
-          <FleetStatusProvider>
-            {children}
-          </FleetStatusProvider>
+          <ThemeProvider>
+            <FleetStatusProvider>
+              {children}
+            </FleetStatusProvider>
+          </ThemeProvider>
         </AuthProvider>
       </body>
     </html>

@@ -4,6 +4,7 @@ from core.views import (
     UserListView,
     UserDeleteView,
     UserMeView,
+    UserPreferenceView,
     ChangePasswordView,
     DirectorResetPasswordView,
     TokenRefreshView,
@@ -18,5 +19,6 @@ urlpatterns = [
     path('users/<int:id>/', UserDeleteView.as_view(), name='user-delete'),
     path('users/<int:id>/reset-password/', DirectorResetPasswordView.as_view(), name='user-reset-password'),
     path('me/', UserMeView.as_view(), name='me'),
+    path('me/preferences/', UserPreferenceView.as_view(), name='me-preferences'),
     path('me/change-password/', ChangePasswordView.as_view(), name='change-password'),
 ]

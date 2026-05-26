@@ -8,3 +8,9 @@ export interface ApiError {
   status: number;
   detail?: string;
 }
+
+/** User preferences for theme and font size. */
+export interface UserPreferences {
+  theme: "dark" | "light";
+  font_size: "small" | "normal" | "large";
+}

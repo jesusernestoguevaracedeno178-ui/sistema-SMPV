@@ -5,6 +5,29 @@
   --background-alt: #0a1628;
   --foreground: #f1f5f9;
   --muted-foreground: #94a3b8;
+  --font-size-base: 1rem;
+}
+
+/* ── Dark Theme (explicit) ──────────────────────── */
+
+[data-theme="dark"] {
+  --background: #0f172a;
+  --background-alt: #0a1628;
+  --foreground: #f1f5f9;
+  --muted-foreground: #94a3b8;
+}
+
+/* ── Light Theme ───────────────────────────────── */
+
+[data-theme="light"] {
+  --background: #f8fafc;
+  --background-alt: #f1f5f9;
+  --foreground: #0f172a;
+  --muted-foreground: #64748b;
+  --glass-bg: rgba(0, 0, 0, 0.03);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --glass-hover-border: rgba(0, 0, 0, 0.12);
+  --glass-focus-ring: rgba(59, 130, 246, 0.3);
 }
 
 @theme inline {
@@ -28,6 +51,10 @@
   /* Glow */
   --glow-blue: 0 0 20px rgba(59, 130, 246, 0.15);
   --glow-blue-lg: 0 0 40px rgba(59, 130, 246, 0.25);
+}
+
+html {
+  font-size: var(--font-size-base);
 }
 
 body {

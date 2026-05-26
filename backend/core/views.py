@@ -6,15 +6,32 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.exceptions import ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from core.models import Usuario
+from core.models import Usuario, UserPreference
 from core.serializers import (
     LoginSerializer,
     UserCreateSerializer,
     UserMeSerializer,
+    UserMeUpdateSerializer,
+    UserPreferenceSerializer,
     ChangePasswordSerializer,
     DirectorResetPasswordSerializer,
 )
 from core.permissions import IsDirector
+
+
+class EconomicoListView(APIView):
+    """GET: List all users with rol=economico for dropdown selectors.
+
+    Any authenticated user can access this endpoint.
+    Returns flat JSON array with id, username, first_name, last_name.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        economicos = Usuario.objects.filter(
+            rol=Usuario.Rol.ECONOMICO,
+        ).order_by('id').values('id', 'username', 'first_name', 'last_name')
+        return Response(list(economicos), status=status.HTTP_200_OK)
 
 
 def _extract_error_message(detail):
@@ -108,11 +125,43 @@ class UserDeleteView(APIView):
 
 
 class UserMeView(APIView):
-    """GET: Return current authenticated user profile."""
+    """GET/PATCH: Return/update current authenticated user profile."""
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         serializer = UserMeSerializer(request.user)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def patch(self, request):
+        serializer = UserMeUpdateSerializer(
+            request.user, data=request.data, partial=True
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        output = UserMeSerializer(request.user).data
+        return Response(output, status=status.HTTP_200_OK)
+
+
+class UserPreferenceView(APIView):
+    """GET/PATCH: Retrieve or update current user's preferences."""
+    permission_classes = [IsAuthenticated]
+
+    def _get_or_create_prefs(self, user):
+        prefs, created = UserPreference.objects.get_or_create(user=user)
+        return prefs
+
+    def get(self, request):
+        prefs = self._get_or_create_prefs(request.user)
+        serializer = UserPreferenceSerializer(prefs)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def patch(self, request):
+        prefs = self._get_or_create_prefs(request.user)
+        serializer = UserPreferenceSerializer(
+            prefs, data=request.data, partial=True
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 

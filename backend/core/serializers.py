@@ -2,7 +2,7 @@ import re
 from django.contrib.auth import authenticate
 from django.utils.translation import gettext as _
 from rest_framework import serializers
-from core.models import Usuario
+from core.models import Usuario, UserPreference
 from core.validators import StrongPasswordValidator
 
 
@@ -107,3 +107,52 @@ class DirectorResetPasswordSerializer(serializers.Serializer):
     def save(self, user):
         user.set_password(self.validated_data['new_password'])
         user.save()
+
+
+class UserMeUpdateSerializer(serializers.ModelSerializer):
+    """Serializer for PATCH /api/auth/me/ — email-only writable.
+
+    Allows changing the user's email. The view returns the full
+    profile via ``UserMeSerializer`` on success.
+    """
+
+    class Meta:
+        model = Usuario
+        fields = ('email',)
+
+    def validate_email(self, value):
+        if not value or not value.strip():
+            raise serializers.ValidationError(_('Email is required.'))
+        # DRF's EmailField already validates format, but we add uniqueness check
+        user = self.instance
+        if Usuario.objects.filter(email=value).exclude(pk=user.pk).exists():
+            raise serializers.ValidationError(
+                _('A user with this email already exists.')
+            )
+        return value
+
+
+class UserPreferenceSerializer(serializers.ModelSerializer):
+    """Serializer for GET/PATCH /api/auth/me/preferences/."""
+
+    class Meta:
+        model = UserPreference
+        fields = ('theme', 'font_size')
+
+    def validate_theme(self, value):
+        valid_choices = [c[0] for c in UserPreference.ThemeChoices.choices]
+        if value not in valid_choices:
+            raise serializers.ValidationError(
+                _('Invalid theme. Must be one of: %(valid)s.') %
+                {'valid': ', '.join(valid_choices)}
+            )
+        return value
+
+    def validate_font_size(self, value):
+        valid_choices = [c[0] for c in UserPreference.FontSizeChoices.choices]
+        if value not in valid_choices:
+            raise serializers.ValidationError(
+                _('Invalid font_size. Must be one of: %(valid)s.') %
+                {'valid': ', '.join(valid_choices)}
+            )
+        return value

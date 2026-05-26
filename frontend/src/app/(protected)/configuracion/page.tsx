@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Shell } from "@/components/dashboard/shell";
 import { ProfileTab } from "@/components/configuracion/profile-tab";
+import { AppearanceTab } from "@/components/configuracion/appearance-tab";
 import { useAuth } from "@/lib/auth/context";
 import type { NavItem } from "@/components/dashboard/sidebar";
 
@@ -21,6 +22,7 @@ const navItems: NavItem[] = [
 
 const TABS = [
   { id: "profile", label: "Perfil" },
+  { id: "apariencia", label: "Apariencia" },
   { id: "vehicle-limits", label: "Límites de vehículos" },
 ] as const;
 
@@ -73,6 +75,7 @@ export default function ConfiguracionPage() {
 
       {/* Tab content */}
       {activeTab === "profile" && <ProfileTab />}
+      {activeTab === "apariencia" && <AppearanceTab />}
       {activeTab === "vehicle-limits" && <PlaceholderTab />}
     </Shell>
   );
