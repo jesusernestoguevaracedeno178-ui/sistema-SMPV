@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Shell } from "@/components/dashboard/shell";
 import { useAuth } from "@/lib/auth/context";
 import { fetchAverias, updateAveriaStatus } from "@/lib/averias/api";
 import { AveriaHeader } from "@/components/averias/averia-header";
 import { AveriaTable } from "@/components/averias/averia-table";
+import { useDebounce } from "@/lib/hooks/useDebounce";
 import type { Averia, AveriaStatus, NivelUrgencia } from "@/lib/averias/types";
 import type { NavItem } from "@/components/dashboard/sidebar";
 
@@ -59,10 +60,11 @@ export default function ReportesAveriasPage() {
   const token = tokens?.access ?? null;
 
   const [averias, setAverias] = useState<Averia[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
+  const initialLoadDone = useRef(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<AveriaStatus | "todos">(
@@ -73,14 +75,20 @@ export default function ReportesAveriasPage() {
   );
   const [page, setPage] = useState(1);
 
+  const debouncedQuery = useDebounce(searchQuery, 300);
+
   const loadAverias = useCallback(() => {
     if (!token) return;
-    setLoading(true);
+
+    if (!initialLoadDone.current) {
+      setInitialLoading(true);
+    }
     setError(null);
+
     fetchAverias({
       token,
       page,
-      search: searchQuery || undefined,
+      search: debouncedQuery || undefined,
       estado: statusFilter === "todos" ? undefined : statusFilter,
       nivel_urgencia: urgenciaFilter === "todos" ? undefined : urgenciaFilter,
     })
@@ -88,13 +96,15 @@ export default function ReportesAveriasPage() {
         setAverias(data.averias);
         setTotalCount(data.totalCount);
         setTotalPages(data.totalPages);
-        setLoading(false);
+        initialLoadDone.current = true;
+        setInitialLoading(false);
       })
       .catch((err: Error) => {
         setError(err);
-        setLoading(false);
+        initialLoadDone.current = true;
+        setInitialLoading(false);
       });
-  }, [token, page, searchQuery, statusFilter, urgenciaFilter]);
+  }, [token, page, debouncedQuery, statusFilter, urgenciaFilter]);
 
   useEffect(() => {
     loadAverias();
@@ -142,7 +152,7 @@ export default function ReportesAveriasPage() {
 
       <AveriaTable
         averias={averias}
-        loading={loading && !error}
+        loading={initialLoading && !error}
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}

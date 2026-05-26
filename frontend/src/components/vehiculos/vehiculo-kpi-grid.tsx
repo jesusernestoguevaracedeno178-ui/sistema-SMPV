@@ -5,7 +5,7 @@ import type { VehicleKpi } from "@/lib/vehiculos/types";
 
 export interface VehiculoKpiGridProps {
   kpi?: VehicleKpi;
-  loading: boolean;
+  initialLoading: boolean;
 }
 
 function SkeletonCard() {
@@ -69,8 +69,8 @@ const cardConfig: {
   },
 ];
 
-export function VehiculoKpiGrid({ kpi, loading }: VehiculoKpiGridProps) {
-  if (loading) {
+export function VehiculoKpiGrid({ kpi, initialLoading }: VehiculoKpiGridProps) {
+  if (initialLoading) {
     return (
       <section className="mb-8">
         <h2 className="text-lg font-semibold text-text-primary mb-4">

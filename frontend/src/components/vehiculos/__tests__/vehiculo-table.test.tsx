@@ -64,7 +64,7 @@ const mockVehicles: Vehicle[] = [
 
 const defaultProps = {
   vehicles: mockVehicles,
-  loading: false,
+  initialLoading: false,
   sort: null as { key: string; direction: "asc" | "desc" } | null,
   onSort: vi.fn(),
   page: 1,
@@ -213,17 +213,17 @@ describe("VehiculoTable", () => {
   });
 
   // RQ-TABLE-08: Loading state
-  it("renders skeleton rows when loading (RQ-TABLE-08)", () => {
+  it("renders skeleton rows when initialLoading (RQ-TABLE-08)", () => {
     const { container } = render(
-      <VehiculoTable {...defaultProps} loading={true} />,
+      <VehiculoTable {...defaultProps} initialLoading={true} />,
     );
 
     const skeletons = container.querySelectorAll(".skeleton");
     expect(skeletons.length).toBeGreaterThanOrEqual(3);
   });
 
-  it("does not render vehicle data when loading", () => {
-    render(<VehiculoTable {...defaultProps} loading={true} />);
+  it("does not render vehicle data when initialLoading", () => {
+    render(<VehiculoTable {...defaultProps} initialLoading={true} />);
 
     expect(screen.queryByText("AA001AA")).not.toBeInTheDocument();
   });
@@ -237,9 +237,9 @@ describe("VehiculoTable", () => {
     ).toBeInTheDocument();
   });
 
-  it("does not render empty state when loading", () => {
+  it("does not render empty state when initialLoading", () => {
     render(
-      <VehiculoTable {...defaultProps} vehicles={[]} loading={true} />,
+      <VehiculoTable {...defaultProps} vehicles={[]} initialLoading={true} />,
     );
 
     expect(

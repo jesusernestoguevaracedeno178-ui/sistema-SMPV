@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, Loader } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth/context";
@@ -12,6 +12,7 @@ export interface VehiculoHeaderProps {
   onSearchChange: (value: string) => void;
   statusFilter: VehicleStatus | "todos";
   onStatusFilterChange: (value: VehicleStatus | "todos") => void;
+  searching?: boolean;
 }
 
 const STATUS_OPTIONS: { value: VehicleStatus | "todos"; label: string }[] = [
@@ -26,6 +27,7 @@ export function VehiculoHeader({
   onSearchChange,
   statusFilter,
   onStatusFilterChange,
+  searching = false,
 }: VehiculoHeaderProps) {
   const { user } = useAuth();
   const canCreate = user?.rol === "director" || user?.rol === "operador";
@@ -60,6 +62,13 @@ export function VehiculoHeader({
               onChange={(e) => onSearchChange(e.target.value)}
               aria-label="Buscar vehículos"
               leftIcon={<Search className="h-4 w-4" />}
+              rightIcon={
+                searching ? (
+                  <span data-testid="searching-indicator">
+                    <Loader className="h-4 w-4 animate-spin text-blue-300/70" />
+                  </span>
+                ) : undefined
+              }
             />
           </div>
 

@@ -123,4 +123,21 @@ describe("VehiculoHeader", () => {
     const select = screen.getByRole("combobox", { name: /estado/i });
     expect(select).toHaveValue("en_taller");
   });
+
+  it("shows a subtle spinner indicator when searching is true", () => {
+    render(<VehiculoHeader {...defaultProps} searching={true} />);
+
+    // Should render a loader/spinner element (the search icon or a separate spinner)
+    const searchInput = screen.getByPlaceholderText(/buscar por placa o modelo/i);
+    expect(searchInput).toBeInTheDocument();
+    // The input should have a searching-related data-testid or the parent should
+    const loaderContainer = screen.getByTestId("searching-indicator");
+    expect(loaderContainer).toBeInTheDocument();
+  });
+
+  it("does not show searching indicator when searching is false/undefined", () => {
+    render(<VehiculoHeader {...defaultProps} searching={false} />);
+
+    expect(screen.queryByTestId("searching-indicator")).not.toBeInTheDocument();
+  });
 });

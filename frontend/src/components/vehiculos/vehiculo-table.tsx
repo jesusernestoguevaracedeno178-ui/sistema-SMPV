@@ -17,7 +17,7 @@ import type { Vehicle } from "@/lib/vehiculos/types";
 
 export interface VehiculoTableProps {
   vehicles: Vehicle[];
-  loading: boolean;
+  initialLoading: boolean;
   sort: { key: string; direction: "asc" | "desc" } | null;
   onSort: (key: string) => void;
   page: number;
@@ -211,7 +211,7 @@ function VehicleCard({
 
 export function VehiculoTable({
   vehicles,
-  loading,
+  initialLoading,
   sort,
   onSort,
   page,
@@ -230,7 +230,7 @@ export function VehiculoTable({
     return () => mql.removeEventListener("change", handler);
   }, []);
 
-  if (loading) {
+  if (initialLoading) {
     return (
       <section className="mb-8">
         <div className="overflow-x-auto">

@@ -14,7 +14,7 @@ const mockKpi: VehicleKpi = {
 
 describe("VehiculoKpiGrid", () => {
   it("renders exactly 6 KPI cards with correct labels", () => {
-    render(<VehiculoKpiGrid kpi={mockKpi} loading={false} />);
+    render(<VehiculoKpiGrid kpi={mockKpi} initialLoading={false} />);
 
     expect(screen.getByText("Vehículos Activos")).toBeInTheDocument();
     expect(screen.getByText("En Mantenimiento")).toBeInTheDocument();
@@ -25,7 +25,7 @@ describe("VehiculoKpiGrid", () => {
   });
 
   it("renders correct values for each KPI card", () => {
-    render(<VehiculoKpiGrid kpi={mockKpi} loading={false} />);
+    render(<VehiculoKpiGrid kpi={mockKpi} initialLoading={false} />);
 
     expect(screen.getByText("18")).toBeInTheDocument();
     expect(screen.getByText("8")).toBeInTheDocument();
@@ -35,24 +35,24 @@ describe("VehiculoKpiGrid", () => {
     expect(screen.getByText("5")).toBeInTheDocument();
   });
 
-  it("renders 6 skeleton cards when loading is true", () => {
+  it("renders 6 skeleton cards when initialLoading is true", () => {
     const { container } = render(
-      <VehiculoKpiGrid kpi={mockKpi} loading={true} />,
+      <VehiculoKpiGrid kpi={mockKpi} initialLoading={true} />,
     );
 
     const skeletons = container.querySelectorAll(".skeleton");
     expect(skeletons.length).toBeGreaterThanOrEqual(6);
   });
 
-  it("does not render real KPI data when loading", () => {
-    render(<VehiculoKpiGrid kpi={mockKpi} loading={true} />);
+  it("does not render real KPI data when initialLoading", () => {
+    render(<VehiculoKpiGrid kpi={mockKpi} initialLoading={true} />);
 
     expect(screen.queryByText("18")).not.toBeInTheDocument();
     expect(screen.queryByText("Vehículos Activos")).not.toBeInTheDocument();
   });
 
   it("renders zeros when no kpi data is provided (null resilience)", () => {
-    render(<VehiculoKpiGrid kpi={undefined} loading={false} />);
+    render(<VehiculoKpiGrid kpi={undefined} initialLoading={false} />);
 
     const zeros = screen.getAllByText("0");
     expect(zeros.length).toBe(6);
@@ -62,7 +62,7 @@ describe("VehiculoKpiGrid", () => {
 
   it("renders the grid with data-testid", () => {
     const { container } = render(
-      <VehiculoKpiGrid kpi={mockKpi} loading={false} />,
+      <VehiculoKpiGrid kpi={mockKpi} initialLoading={false} />,
     );
 
     const grid = container.querySelector("[data-testid='vehiculo-kpi-grid']");
@@ -70,7 +70,7 @@ describe("VehiculoKpiGrid", () => {
   });
 
   it("renders section title", () => {
-    render(<VehiculoKpiGrid kpi={mockKpi} loading={false} />);
+    render(<VehiculoKpiGrid kpi={mockKpi} initialLoading={false} />);
     expect(screen.getByText("Resumen de Flota")).toBeInTheDocument();
   });
 });

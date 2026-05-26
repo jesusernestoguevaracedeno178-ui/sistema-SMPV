@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Shell } from "@/components/dashboard/shell";
@@ -11,6 +11,8 @@ import { VehiculoDetailModal } from "@/components/vehiculos/vehiculo-detail-moda
 import { useAuth } from "@/lib/auth/context";
 import { canManage } from "@/components/auth/route-guard";
 import { fetchVehiculos, fetchVehiculosKpi } from "@/lib/vehiculos/api";
+import { computeFleetKpi } from "@/lib/vehiculos/kpi-utils";
+import { useDebounce } from "@/lib/hooks/useDebounce";
 import type { Vehicle, VehicleKpi, VehicleStatus } from "@/lib/vehiculos/types";
 import type { NavItem } from "@/components/dashboard/sidebar";
 
@@ -84,10 +86,12 @@ export default function VehiculosPage() {
 
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [kpi, setKpi] = useState<VehicleKpi | undefined>(undefined);
-  const [loading, setLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [searching, setSearching] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
+  const initialLoadDone = useRef(false);
 
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
 
@@ -96,32 +100,47 @@ export default function VehiculosPage() {
   const [sort, setSort] = useState<{ key: string; direction: "asc" | "desc" } | null>(null);
   const [page, setPage] = useState(1);
 
+  const debouncedQuery = useDebounce(searchQuery, 300);
+
   const loadVehiculos = useCallback(() => {
     if (!token) return;
-    setLoading(true);
+
+    const isInitial = !initialLoadDone.current;
+    if (isInitial) {
+      setInitialLoading(true);
+    } else {
+      setSearching(true);
+    }
     setError(null);
 
     Promise.all([
       fetchVehiculos({
         token,
         page,
-        search: searchQuery || undefined,
+        search: debouncedQuery || undefined,
         estado: statusFilter,
       }),
-      fetchVehiculosKpi(token).catch(() => null), // non-critical; null = fall back to page KPI
+      fetchVehiculosKpi(token).catch((err) => {
+        console.warn("[KPI] Fleet endpoint unavailable, falling back to page-level KPI:", err);
+        return null;
+      }),
     ])
       .then(([vehiculosData, fleetKpi]) => {
         setVehicles(vehiculosData.vehicles);
-        setKpi(fleetKpi ?? vehiculosData.kpi);
+        setKpi(fleetKpi ?? computeFleetKpi(vehiculosData.vehicles));
         setTotalCount(vehiculosData.totalCount);
         setTotalPages(vehiculosData.totalPages);
-        setLoading(false);
+        initialLoadDone.current = true;
+        setInitialLoading(false);
+        setSearching(false);
       })
       .catch((err: Error) => {
         setError(err);
-        setLoading(false);
+        initialLoadDone.current = true;
+        setInitialLoading(false);
+        setSearching(false);
       });
-  }, [token, page, searchQuery, statusFilter]);
+  }, [token, page, debouncedQuery, statusFilter]);
 
   // Re-fetch when token, page, search, or status filter changes
   useEffect(() => {
@@ -163,13 +182,14 @@ export default function VehiculosPage() {
         onSearchChange={setSearchQuery}
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
+        searching={searching}
       />
 
-      <VehiculoKpiGrid kpi={kpi} loading={loading && !error} />
+      <VehiculoKpiGrid kpi={kpi} initialLoading={initialLoading && !error} />
 
       <VehiculoTable
         vehicles={sortedVehicles}
-        loading={loading && !error}
+        initialLoading={initialLoading && !error}
         sort={sort}
         onSort={handleSort}
         page={page}
