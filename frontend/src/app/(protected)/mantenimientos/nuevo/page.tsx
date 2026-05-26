@@ -32,7 +32,7 @@ const navItems: NavItem[] = [
 function ErrorBanner({ message }: { message: string }) {
   return (
     <div
-      className="mb-6 flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3
+      className="mb-6 flex items-center gap-3 rounded-xl border border-border bg-bg-elevated px-4 py-3
         text-sm text-red-400"
     >
       <AlertTriangle className="h-5 w-5 shrink-0" />
@@ -187,10 +187,10 @@ export default function NuevoInformePage() {
       activeItem="/mantenimientos"
     >
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white">
+        <h1 className="text-2xl font-bold text-text-primary">
           Nuevo Informe de Mantenimiento
         </h1>
-        <p className="text-sm text-white/50 mt-1">
+        <p className="text-sm text-text-muted mt-1">
           Crea un informe de mantenimiento a partir de una alerta preventiva
           pendiente.
         </p>
@@ -210,18 +210,18 @@ export default function NuevoInformePage() {
 
       <form
         onSubmit={handleSubmit}
-        className="max-w-2xl space-y-6 rounded-xl border border-white/5 bg-white/[0.02] p-6"
+        className="max-w-2xl space-y-6 rounded-xl border border-border-subtle bg-bg-elevated p-6"
       >
         {/* Alerta select */}
         <div className="space-y-2">
           <label
             htmlFor="alerta"
-            className="block text-sm font-medium text-white/70"
+            className="block text-sm font-medium text-text-muted"
           >
             Alerta Preventiva
           </label>
           {loadingAlertas ? (
-            <div className="flex items-center gap-2 text-sm text-white/40">
+            <div className="flex items-center gap-2 text-sm text-text-dim">
               <Loader2 className="h-4 w-4 animate-spin" />
               Cargando alertas...
             </div>
@@ -233,9 +233,9 @@ export default function NuevoInformePage() {
               onChange={(e) => setAlertaId(e.target.value)}
               required
               disabled={submitting || submitSuccess}
-              className="w-full rounded-xl bg-white/5 backdrop-blur-xl border border-white/10 text-white px-4 py-3 text-sm
+              className="w-full rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary px-4 py-3 text-sm
                 focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
-                hover:border-white/20 transition-all duration-300
+                hover:border-border transition-all duration-300
                 disabled:opacity-50 disabled:cursor-not-allowed
                 [&>option]:bg-[#0d111f] [&>option]:text-white"
             >
@@ -253,7 +253,7 @@ export default function NuevoInformePage() {
         <div className="space-y-2">
           <label
             htmlFor="fecha"
-            className="block text-sm font-medium text-white/70"
+            className="block text-sm font-medium text-text-muted"
           >
             Fecha de Mantenimiento
           </label>
@@ -265,9 +265,9 @@ export default function NuevoInformePage() {
             onChange={(e) => setFechaMantenimiento(e.target.value)}
             required
             disabled={submitting || submitSuccess}
-            className="w-full rounded-xl bg-white/5 backdrop-blur-xl border border-white/10 text-white px-4 py-3 text-sm
+            className="w-full rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary px-4 py-3 text-sm
               focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
-              hover:border-white/20 transition-all duration-300
+              hover:border-border transition-all duration-300
               disabled:opacity-50 disabled:cursor-not-allowed
               [color-scheme:dark]"
           />
@@ -277,7 +277,7 @@ export default function NuevoInformePage() {
         <div className="space-y-2">
           <label
             htmlFor="observaciones"
-            className="block text-sm font-medium text-white/70"
+            className="block text-sm font-medium text-text-muted"
           >
             Observaciones
           </label>
@@ -289,29 +289,29 @@ export default function NuevoInformePage() {
             rows={4}
             disabled={submitting || submitSuccess}
             placeholder="Detalle del trabajo realizado..."
-            className="w-full rounded-xl bg-white/5 backdrop-blur-xl border border-white/10 text-white px-4 py-3 text-sm
+            className="w-full rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary px-4 py-3 text-sm
               focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
-              hover:border-white/20 transition-all duration-300 resize-y
-              placeholder:text-white/20
+              hover:border-border transition-all duration-300 resize-y
+              placeholder:text-text-dim
               disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </div>
 
         {/* Solicitud de Extracción */}
-        <div className="space-y-4 rounded-xl border border-white/5 bg-white/[0.02] p-4">
+        <div className="space-y-4 rounded-xl border border-border-subtle bg-bg-elevated p-4">
           <div className="flex items-center gap-2">
             <div className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            <h2 className="text-sm font-semibold text-white/80">
+            <h2 className="text-sm font-semibold text-text-primary">
               Solicitud de Extracción
             </h2>
           </div>
 
-          <p className="text-xs text-white/40">
+          <p className="text-xs text-text-dim">
             Opcional: solicitar piezas del depósito junto con este informe.
           </p>
 
           {loadingPiezas ? (
-            <div className="flex items-center gap-2 text-sm text-white/40">
+            <div className="flex items-center gap-2 text-sm text-text-dim">
               <Loader2 className="h-4 w-4 animate-spin" />
               Cargando piezas...
             </div>
@@ -321,7 +321,7 @@ export default function NuevoInformePage() {
               <div className="flex-1 space-y-1.5 min-w-[200px]">
                 <label
                   htmlFor="pieza"
-                  className="block text-xs font-medium text-white/60"
+                  className="block text-xs font-medium text-text-muted"
                 >
                   Pieza
                 </label>
@@ -331,9 +331,9 @@ export default function NuevoInformePage() {
                   value={selectedPiezaId}
                   onChange={(e) => setSelectedPiezaId(e.target.value)}
                   disabled={submitting || submitSuccess}
-                  className="w-full rounded-xl bg-white/5 backdrop-blur-xl border border-white/10 text-white px-3 py-2.5 text-sm
+                  className="w-full rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary px-3 py-2.5 text-sm
                     focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
-                    hover:border-white/20 transition-all duration-300
+                    hover:border-border transition-all duration-300
                     disabled:opacity-50 disabled:cursor-not-allowed
                     [&>option]:bg-[#0d111f] [&>option]:text-white"
                 >
@@ -350,7 +350,7 @@ export default function NuevoInformePage() {
               <div className="w-28 space-y-1.5">
                 <label
                   htmlFor="cantidad"
-                  className="block text-xs font-medium text-white/60"
+                  className="block text-xs font-medium text-text-muted"
                 >
                   Cantidad solicitada
                 </label>
@@ -362,9 +362,9 @@ export default function NuevoInformePage() {
                   value={cantidadSolicitada}
                   onChange={(e) => setCantidadSolicitada(e.target.value)}
                   disabled={submitting || submitSuccess}
-                  className="w-full rounded-xl bg-white/5 backdrop-blur-xl border border-white/10 text-white px-3 py-2.5 text-sm
+                  className="w-full rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary px-3 py-2.5 text-sm
                     focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
-                    hover:border-white/20 transition-all duration-300
+                    hover:border-border transition-all duration-300
                     disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
@@ -389,7 +389,7 @@ export default function NuevoInformePage() {
           {/* Selected items list */}
           {solicitudItems.length > 0 && (
             <div className="space-y-2 pt-2">
-              <p className="text-xs font-medium text-white/50">
+              <p className="text-xs font-medium text-text-muted">
                 Piezas solicitadas ({solicitudItems.length})
               </p>
               <div className="space-y-2">
@@ -398,13 +398,13 @@ export default function NuevoInformePage() {
                   return (
                     <div
                       key={item.pieza_id}
-                      className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2"
+                      className="flex items-center justify-between rounded-lg bg-bg-elevated px-3 py-2"
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm text-white/80 truncate">
+                        <p className="text-sm text-text-primary truncate">
                           {item.descripcion}
                         </p>
-                        <p className="text-xs text-white/40">
+                        <p className="text-xs text-text-dim">
                           Cant: {item.cantidad_solicitada}
                           {pieza && (
                             <span className="ml-2">
@@ -458,7 +458,7 @@ export default function NuevoInformePage() {
             onClick={() => router.push("/mantenimientos")}
             disabled={submitting}
             className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium
-              text-white/60 hover:text-white bg-white/5 hover:bg-white/10 transition-all
+              text-text-muted hover:text-text-primary bg-bg-elevated hover:bg-bg-hover transition-all
               disabled:opacity-30 disabled:cursor-not-allowed"
           >
             Cancelar

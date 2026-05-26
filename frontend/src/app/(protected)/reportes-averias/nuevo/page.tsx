@@ -137,13 +137,13 @@ export default function NuevoReporteAveriaPage() {
         <button
           type="button"
           onClick={() => router.push("/reportes-averias")}
-          className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white mb-6 transition-all"
+          className="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text-primary mb-6 transition-all"
         >
           <ArrowLeft className="w-4 h-4" />
           Volver a reportes de avería
         </button>
 
-        <h1 className="text-2xl font-bold text-white mb-8">
+        <h1 className="text-2xl font-bold text-text-primary mb-8">
           Reportar Avería
         </h1>
 
@@ -159,7 +159,7 @@ export default function NuevoReporteAveriaPage() {
 
         {error && (
           <div
-            className="mb-6 flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10
+            className="mb-6 flex items-center gap-3 rounded-xl border border-border bg-bg-elevated
               px-4 py-3 text-sm text-red-400"
           >
             <AlertTriangle className="h-5 w-5 shrink-0" />

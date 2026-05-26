@@ -36,7 +36,7 @@ function ErrorBanner({
 }) {
   return (
     <div
-      className="mb-6 flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3
+      className="mb-6 flex items-center gap-3 rounded-xl border border-border bg-bg-elevated px-4 py-3
         text-sm text-red-400"
     >
       <AlertTriangle className="h-5 w-5 shrink-0" />

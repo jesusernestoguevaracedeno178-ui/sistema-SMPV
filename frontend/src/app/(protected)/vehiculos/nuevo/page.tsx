@@ -168,8 +168,8 @@ export default function NuevoVehiculoPage() {
       <div className="min-h-[calc(100vh-4rem)] pb-8">
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-white">Registrar Nuevo Vehículo</h1>
-          <p className="text-sm text-white/50 mt-1">
+          <h1 className="text-2xl font-bold text-text-primary">Registrar Nuevo Vehículo</h1>
+          <p className="text-sm text-text-muted mt-1">
             Complete el formulario para registrar un nuevo vehículo en el sistema
           </p>
         </div>
@@ -186,7 +186,7 @@ export default function NuevoVehiculoPage() {
         )}
 
         {error && (
-          <div className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/20">
+          <div className="mb-6 p-4 rounded-xl bg-bg-elevated border border-border">
             <div className="flex items-center gap-3">
               <span className="w-5 h-5 text-rose-400 flex-shrink-0">⚠</span>
               <p className="text-sm text-rose-200">{error}</p>
@@ -197,7 +197,7 @@ export default function NuevoVehiculoPage() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <label className="block text-sm font-medium text-white mb-2">
+              <label className="block text-sm font-medium text-text-primary mb-2">
                 Matrícula *
               </label>
               <Input
@@ -212,7 +212,7 @@ export default function NuevoVehiculoPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white mb-2">
+              <label className="block text-sm font-medium text-text-primary mb-2">
                 Marca
               </label>
               <Input
@@ -226,7 +226,7 @@ export default function NuevoVehiculoPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white mb-2">
+              <label className="block text-sm font-medium text-text-primary mb-2">
                 Modelo
               </label>
               <Input
@@ -242,7 +242,7 @@ export default function NuevoVehiculoPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <label className="block text-sm font-medium text-white mb-2">
+              <label className="block text-sm font-medium text-text-primary mb-2">
                 Año
               </label>
               <Input
@@ -259,7 +259,7 @@ export default function NuevoVehiculoPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white mb-2">
+              <label className="block text-sm font-medium text-text-primary mb-2">
                 Tipo
               </label>
               <Select
@@ -277,7 +277,7 @@ export default function NuevoVehiculoPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white mb-2">
+              <label className="block text-sm font-medium text-text-primary mb-2">
                 Estado *
               </label>
               <Select
@@ -296,7 +296,7 @@ export default function NuevoVehiculoPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <label className="block text-sm font-medium text-white mb-2">
+              <label className="block text-sm font-medium text-text-primary mb-2">
                 Kilometraje Actual
               </label>
               <Input
@@ -312,7 +312,7 @@ export default function NuevoVehiculoPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white mb-2">
+              <label className="block text-sm font-medium text-text-primary mb-2">
                 Consumo Combustible (L/100km)
               </label>
               <Input
@@ -329,7 +329,7 @@ export default function NuevoVehiculoPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white mb-2">
+              <label className="block text-sm font-medium text-text-primary mb-2">
                 Operador Asignado *
               </label>
               <Select

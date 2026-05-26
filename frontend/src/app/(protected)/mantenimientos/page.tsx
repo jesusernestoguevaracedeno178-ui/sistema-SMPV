@@ -39,7 +39,7 @@ function ErrorBanner({
 }) {
   return (
     <div
-      className="mb-6 flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3
+      className="mb-6 flex items-center gap-3 rounded-xl border border-border bg-bg-elevated px-4 py-3
         text-sm text-red-400"
     >
       <AlertTriangle className="h-5 w-5 shrink-0" />
@@ -68,9 +68,9 @@ function SolicitudDetailSection({
     ESTADO_LABELS[solicitud.estado as SolicitudEstado] || solicitud.estado;
 
   return (
-    <div className="mb-8 rounded-xl border border-white/5 bg-white/[0.02] p-5">
+    <div className="mb-8 rounded-xl border border-border-subtle bg-bg-elevated p-5">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-white">
+        <h2 className="text-lg font-semibold text-text-primary">
           Solicitud de extracción #{solicitud.id}
         </h2>
         <span
@@ -82,46 +82,46 @@ function SolicitudDetailSection({
 
       <div className="grid grid-cols-2 gap-4 text-sm">
         <div>
-          <p className="text-white/40 text-xs uppercase tracking-wider mb-1">
+          <p className="text-text-dim text-xs uppercase tracking-wider mb-1">
             Fecha de solicitud
           </p>
-          <p className="text-white/70">{solicitud.fecha_solicitud}</p>
+          <p className="text-text-primary">{solicitud.fecha_solicitud}</p>
         </div>
         <div>
-          <p className="text-white/40 text-xs uppercase tracking-wider mb-1">
+          <p className="text-text-dim text-xs uppercase tracking-wider mb-1">
             Estado
           </p>
-          <p className="text-white/70">{solicitudLabel}</p>
+          <p className="text-text-primary">{solicitudLabel}</p>
         </div>
       </div>
 
       {solicitud.aprobacion && (
         <>
-          <hr className="border-white/5 my-4" />
-          <h3 className="text-sm font-medium text-white mb-3">Aprobación</h3>
+          <hr className="border-border-subtle my-4" />
+          <h3 className="text-sm font-medium text-text-primary mb-3">Aprobación</h3>
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <p className="text-white/40 text-xs uppercase tracking-wider mb-1">
+              <p className="text-text-dim text-xs uppercase tracking-wider mb-1">
                 Director
               </p>
-              <p className="text-white/70">
+              <p className="text-text-primary">
                 {solicitud.aprobacion.director_nombre}
               </p>
             </div>
             <div>
-              <p className="text-white/40 text-xs uppercase tracking-wider mb-1">
+              <p className="text-text-dim text-xs uppercase tracking-wider mb-1">
                 Fecha de decisión
               </p>
-              <p className="text-white/70">
+              <p className="text-text-primary">
                 {solicitud.aprobacion.fecha_decision}
               </p>
             </div>
             {solicitud.aprobacion.observaciones && (
               <div className="col-span-2">
-                <p className="text-white/40 text-xs uppercase tracking-wider mb-1">
+                <p className="text-text-dim text-xs uppercase tracking-wider mb-1">
                   Observaciones
                 </p>
-                <p className="text-white/70">
+                <p className="text-text-primary">
                   {solicitud.aprobacion.observaciones}
                 </p>
               </div>
@@ -181,10 +181,10 @@ export default function MantenimientosPage() {
       <div className="mb-8">
         <div className="flex items-start justify-between">
           <div className="mb-6">
-            <h1 className="text-2xl font-bold text-white">
+            <h1 className="text-2xl font-bold text-text-primary">
               Informes de Mantenimiento
             </h1>
-            <p className="text-sm text-white/50 mt-1">
+            <p className="text-sm text-text-muted mt-1">
               Gestiona los informes de mantenimiento generados a partir de
               alertas preventivas.
             </p>
