@@ -28,9 +28,11 @@ vi.mock("@/lib/auth/context", () => ({
 // Mock the config API
 const mockFetchMe = vi.fn();
 const mockChangePassword = vi.fn();
+const mockUpdateEmail = vi.fn();
 vi.mock("@/lib/config/api", () => ({
   fetchMe: (...args: unknown[]) => mockFetchMe(...args),
   changePassword: (...args: unknown[]) => mockChangePassword(...args),
+  updateEmail: (...args: unknown[]) => mockUpdateEmail(...args),
 }));
 
 const mockUserProfile = {
@@ -112,11 +114,11 @@ describe("ProfileTab", () => {
     );
     await userEvent.type(
       screen.getByLabelText(/nueva contraseña/i),
-      "newPass123",
+      "N3wStr0ng!",
     );
     await userEvent.type(
       screen.getByLabelText(/confirmar contraseña/i),
-      "differentPass",
+      "different!",
     );
 
     // Submit
@@ -154,11 +156,11 @@ describe("ProfileTab", () => {
     );
     await userEvent.type(
       screen.getByLabelText(/nueva contraseña/i),
-      "newPass123",
+      "N3wStr0ng!",
     );
     await userEvent.type(
       screen.getByLabelText(/confirmar contraseña/i),
-      "newPass123",
+      "N3wStr0ng!",
     );
 
     // Submit
@@ -170,7 +172,7 @@ describe("ProfileTab", () => {
       expect(mockChangePassword).toHaveBeenCalledWith(
         expect.any(String),
         "currentPass1",
-        "newPass123",
+        "N3wStr0ng!",
       );
     });
 
@@ -204,11 +206,11 @@ describe("ProfileTab", () => {
     );
     await userEvent.type(
       screen.getByLabelText(/nueva contraseña/i),
-      "newPass123",
+      "N3wStr0ng!",
     );
     await userEvent.type(
       screen.getByLabelText(/confirmar contraseña/i),
-      "newPass123",
+      "N3wStr0ng!",
     );
 
     // Submit
@@ -242,11 +244,11 @@ describe("ProfileTab", () => {
     );
     await userEvent.type(
       screen.getByLabelText(/nueva contraseña/i),
-      "newPass123",
+      "N3wStr0ng!",
     );
     await userEvent.type(
       screen.getByLabelText(/confirmar contraseña/i),
-      "newPass123",
+      "N3wStr0ng!",
     );
     await userEvent.click(
       screen.getByRole("button", { name: /guardar/i }),
@@ -275,11 +277,11 @@ describe("ProfileTab", () => {
     );
     await userEvent.type(
       screen.getByLabelText(/nueva contraseña/i),
-      "newPass123",
+      "N3wStr0ng!",
     );
     await userEvent.type(
       screen.getByLabelText(/confirmar contraseña/i),
-      "newPass123",
+      "N3wStr0ng!",
     );
 
     const submitButton = screen.getByRole("button", { name: /guardar/i });
@@ -321,5 +323,203 @@ describe("ProfileTab", () => {
 
     expect(await screen.findByText("jperez")).toBeInTheDocument();
     expect(mockFetchMe).toHaveBeenCalledTimes(2);
+  });
+
+  // ─── Email Inline Edit ────────────────────────────────────────────
+
+  it("shows edit button next to email in read mode", async () => {
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez@muni.gob.ar");
+
+    expect(
+      screen.getByRole("button", { name: /editar correo/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("switches to edit mode with input and save/cancel when edit is clicked", async () => {
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez@muni.gob.ar");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar correo/i }),
+    );
+
+    // Input should show with current email pre-filled
+    const input = screen.getByLabelText(/nuevo correo electrónico/i);
+    expect(input).toBeInTheDocument();
+    expect(input).toHaveValue("jperez@muni.gob.ar");
+
+    // Save and cancel buttons should appear
+    expect(
+      screen.getByRole("button", { name: /guardar correo/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /cancelar edición/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("calls updateEmail with new address and updates display on success", async () => {
+    const updatedProfile = { ...mockUserProfile, email: "nuevo@example.com" };
+    mockUpdateEmail.mockResolvedValue(updatedProfile);
+
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez@muni.gob.ar");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar correo/i }),
+    );
+
+    const input = screen.getByLabelText(/nuevo correo electrónico/i);
+    await userEvent.clear(input);
+    await userEvent.type(input, "nuevo@example.com");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /guardar correo/i }),
+    );
+
+    await waitFor(() => {
+      expect(mockUpdateEmail).toHaveBeenCalledWith(
+        expect.any(String),
+        "nuevo@example.com",
+      );
+    });
+
+    // Should show new email and success message
+    expect(await screen.findByText("nuevo@example.com")).toBeInTheDocument();
+    expect(
+      screen.getByText(/correo actualizado/i),
+    ).toBeInTheDocument();
+
+    // Should exit edit mode
+    expect(
+      screen.getByRole("button", { name: /editar correo/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows client-side validation error for invalid email format", async () => {
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez@muni.gob.ar");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar correo/i }),
+    );
+
+    const input = screen.getByLabelText(/nuevo correo electrónico/i);
+    await userEvent.clear(input);
+    await userEvent.type(input, "not-an-email");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /guardar correo/i }),
+    );
+
+    // Client-side error — no API call
+    expect(
+      screen.getByText(/correo electrónico inválido/i),
+    ).toBeInTheDocument();
+    expect(mockUpdateEmail).not.toHaveBeenCalled();
+  });
+
+  it("shows validation error for empty email", async () => {
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez@muni.gob.ar");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar correo/i }),
+    );
+
+    const input = screen.getByLabelText(/nuevo correo electrónico/i);
+    await userEvent.clear(input);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /guardar correo/i }),
+    );
+
+    expect(
+      screen.getByText(/el correo no puede estar vacío/i),
+    ).toBeInTheDocument();
+    expect(mockUpdateEmail).not.toHaveBeenCalled();
+  });
+
+  it("shows API error inline when updateEmail returns duplicate error", async () => {
+    mockUpdateEmail.mockRejectedValue({
+      message: "A user with this email already exists.",
+      status: 400,
+    });
+
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez@muni.gob.ar");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar correo/i }),
+    );
+
+    const input = screen.getByLabelText(/nuevo correo electrónico/i);
+    await userEvent.clear(input);
+    await userEvent.type(input, "exists@example.com");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /guardar correo/i }),
+    );
+
+    expect(
+      await screen.findByText("A user with this email already exists."),
+    ).toBeInTheDocument();
+  });
+
+  it("restores original email on cancel", async () => {
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez@muni.gob.ar");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar correo/i }),
+    );
+
+    const input = screen.getByLabelText(/nuevo correo electrónico/i);
+    await userEvent.clear(input);
+    await userEvent.type(input, "will-be-discarded@example.com");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /cancelar edición/i }),
+    );
+
+    // Original email should still be displayed
+    expect(screen.getByText("jperez@muni.gob.ar")).toBeInTheDocument();
+    // Edit button should be back
+    expect(
+      screen.getByRole("button", { name: /editar correo/i }),
+    ).toBeInTheDocument();
+    // API should NOT have been called
+    expect(mockUpdateEmail).not.toHaveBeenCalled();
+  });
+
+  it("disables save button while email update is in progress", async () => {
+    // Never resolve — keep pending
+    mockUpdateEmail.mockReturnValue(new Promise(() => {}));
+
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez@muni.gob.ar");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar correo/i }),
+    );
+
+    const input = screen.getByLabelText(/nuevo correo electrónico/i);
+    await userEvent.clear(input);
+    await userEvent.type(input, "nuevo@example.com");
+
+    const saveButton = screen.getByRole("button", { name: /guardar correo/i });
+    await userEvent.click(saveButton);
+
+    await waitFor(() => {
+      expect(saveButton).toBeDisabled();
+    });
   });
 });

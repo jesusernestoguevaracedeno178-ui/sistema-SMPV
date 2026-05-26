@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { loginSchema } from "../schema";
+import { loginSchema, userCreateSchema, changePasswordSchema } from "../schema";
 
 describe("loginSchema", () => {
   describe("valid input", () => {
@@ -94,5 +94,85 @@ describe("loginSchema", () => {
       const result = loginSchema.safeParse({});
       expect(result.success).toBe(false);
     });
+  });
+});
+
+describe("userCreateSchema", () => {
+  it("accepts valid user data with strong password", () => {
+    const result = userCreateSchema.safeParse({
+      username: "operador1",
+      email: "op1@example.com",
+      password: "SecureP@ss1",
+      rol: "operador",
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects weak password with error at path ['password']", () => {
+    const result = userCreateSchema.safeParse({
+      username: "operador1",
+      email: "op1@example.com",
+      password: "weak",
+      rol: "operador",
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const pathIssues = result.error.issues.filter(
+        (i) => i.path?.[0] === "password"
+      );
+      expect(pathIssues.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("rejects strong password that also fails min-length (login schema) but only requires min(1)", () => {
+    // userCreateSchema only requires min(1), so very short should still fail
+    const result = userCreateSchema.safeParse({
+      username: "operador1",
+      email: "op1@example.com",
+      password: "",
+      rol: "operador",
+    });
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("changePasswordSchema", () => {
+  it("accepts when new password is strong and matches confirm", () => {
+    const result = changePasswordSchema.safeParse({
+      currentPassword: "CurrentP@ss1",
+      newPassword: "NewStr0ng!",
+      confirmPassword: "NewStr0ng!",
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects weak newPassword with error at path ['newPassword']", () => {
+    const result = changePasswordSchema.safeParse({
+      currentPassword: "CurrentP@ss1",
+      newPassword: "weak",
+      confirmPassword: "weak",
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const pathIssues = result.error.issues.filter(
+        (i) => i.path?.[0] === "newPassword"
+      );
+      expect(pathIssues.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("rejects mismatched passwords with error at path ['confirmPassword']", () => {
+    const result = changePasswordSchema.safeParse({
+      currentPassword: "CurrentP@ss1",
+      newPassword: "NewStr0ng!",
+      confirmPassword: "Different!",
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const pathIssues = result.error.issues.filter(
+        (i) => i.path?.[0] === "confirmPassword"
+      );
+      expect(pathIssues.length).toBeGreaterThan(0);
+    }
   });
 });

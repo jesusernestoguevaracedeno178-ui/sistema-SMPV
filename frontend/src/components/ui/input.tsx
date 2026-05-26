@@ -13,7 +13,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const inputId = id || `input-${label.toLowerCase().replace(/\s+/g, "-")}`;
 
     const baseStyles =
-      "rounded-xl px-4 py-3 text-sm transition-all duration-200 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed";
+      "w-full rounded-xl px-4 py-3 text-sm transition-all duration-200 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed";
 
     const variantStyles = {
       default: `
@@ -50,7 +50,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             id={inputId}
-            className={`${baseStyles} ${variantStyles[variant]} ${leftIcon ? "pl-10" : ""} ${rightIcon ? "pr-10" : ""} ${className}`}
+            className={`${baseStyles} ${variantStyles[variant]} ${leftIcon ? "pl-10" : ""} ${rightIcon ? "pr-10" : ""} ${leftIcon && !rightIcon ? "pr-10" : ""} ${className}`}
             {...props}
           />
           {rightIcon && (

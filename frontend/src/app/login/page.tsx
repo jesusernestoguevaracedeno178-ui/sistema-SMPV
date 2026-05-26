@@ -8,6 +8,7 @@ import { loginSchema } from "@/lib/auth/schema";
 import { useAuth } from "@/lib/auth/context";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator";
 
 function LoginForm() {
   const router = useRouter();
@@ -231,6 +232,7 @@ function LoginForm() {
                       </button>
                     }
                   />
+                  <PasswordStrengthIndicator password={password} />
                 </motion.div>
 
                 <motion.div variants={itemVariants}>

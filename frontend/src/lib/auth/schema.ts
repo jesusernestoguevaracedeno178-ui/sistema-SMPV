@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { passwordStrength } from "./password-strength";
 
 export const loginSchema = z.object({
   username: z
@@ -12,4 +13,28 @@ export const loginSchema = z.object({
     .max(128, { error: "La contraseña debe tener como máximo 128 caracteres" }),
 });
 
+export const userCreateSchema = z.object({
+  username: z.string().min(1, { error: "El nombre de usuario es requerido" }),
+  email: z.string().min(1, { error: "El email es requerido" }),
+  password: z.string().min(1, { error: "La contraseña es requerida" }),
+  rol: z.string(),
+}).refine(
+  (data) => !data.password || passwordStrength(data.password).valid,
+  { message: "La contraseña no cumple con los requisitos de seguridad", path: ["password"] }
+);
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(1, { error: "La nueva contraseña es requerida" }),
+  confirmPassword: z.string().min(1),
+}).refine(
+  (data) => data.newPassword === data.confirmPassword,
+  { message: "Las contraseñas no coinciden", path: ["confirmPassword"] }
+).refine(
+  (data) => !data.newPassword || passwordStrength(data.newPassword).valid,
+  { message: "La contraseña no cumple con los requisitos de seguridad", path: ["newPassword"] }
+);
+
 export type LoginInput = z.infer<typeof loginSchema>;
+export type UserCreateInput = z.infer<typeof userCreateSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

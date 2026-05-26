@@ -3,8 +3,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/context";
-import { fetchMe, changePassword } from "@/lib/config/api";
+import { fetchMe, changePassword, updateEmail } from "@/lib/config/api";
 import type { UserProfile } from "@/lib/config/types";
+import { changePasswordSchema } from "@/lib/auth/schema";
+import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator";
 
 export function ProfileTab() {
   const { tokens } = useAuth();
@@ -15,6 +17,13 @@ export function ProfileTab() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
+
+  // Email edit state
+  const [emailEditMode, setEmailEditMode] = useState(false);
+  const [emailDraft, setEmailDraft] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [emailSuccess, setEmailSuccess] = useState<string | null>(null);
+  const [emailSubmitting, setEmailSubmitting] = useState(false);
 
   // Password form state
   const [showForm, setShowForm] = useState(false);
@@ -64,9 +73,14 @@ export function ProfileTab() {
     setPasswordError(null);
     setSuccessMessage(null);
 
-    // Client-side match validation
-    if (newPassword !== confirmPassword) {
-      setPasswordError("Las contraseñas no coinciden");
+    // Client-side validation via schema
+    const parsed = changePasswordSchema.safeParse({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    });
+    if (!parsed.success) {
+      setPasswordError(parsed.error.issues[0]?.message || "Error de validación");
       return;
     }
 
@@ -88,6 +102,48 @@ export function ProfileTab() {
       setPasswordError(apiErr.message || "Error al cambiar contraseña");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  // ─── Email Inline Edit ───────────────────────────────────────────
+
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  async function handleEmailSave() {
+    setEmailError(null);
+    setEmailSuccess(null);
+
+    // Client-side validation
+    const trimmed = emailDraft.trim();
+
+    if (!trimmed) {
+      setEmailError("El correo no puede estar vacío");
+      return;
+    }
+
+    if (!EMAIL_REGEX.test(trimmed)) {
+      setEmailError("Correo electrónico inválido");
+      return;
+    }
+
+    if (!token) return;
+    setEmailSubmitting(true);
+
+    try {
+      const updatedUser = await updateEmail(token, trimmed);
+      setUser(updatedUser);
+      setEmailSuccess("Correo actualizado exitosamente");
+      setEmailEditMode(false);
+      setEmailDraft("");
+    } catch (err: unknown) {
+      const apiErr = err as { message?: string; status?: number };
+      if (apiErr.status === 401 || apiErr.status === 403) {
+        router.push("/login");
+        return;
+      }
+      setEmailError(apiErr.message || "Error al actualizar correo");
+    } finally {
+      setEmailSubmitting(false);
     }
   }
 
@@ -130,7 +186,28 @@ export function ProfileTab() {
         </h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Usuario" value={user?.username ?? ""} />
-          <Field label="Correo electrónico" value={user?.email ?? ""} />
+          <EmailField
+            email={user?.email ?? ""}
+            isEditing={emailEditMode}
+            draft={emailDraft}
+            error={emailError}
+            success={emailSuccess}
+            submitting={emailSubmitting}
+            onEdit={() => {
+              setEmailDraft(user?.email ?? "");
+              setEmailEditMode(true);
+              setEmailError(null);
+              setEmailSuccess(null);
+            }}
+            onDraftChange={setEmailDraft}
+            onSave={handleEmailSave}
+            onCancel={() => {
+              setEmailEditMode(false);
+              setEmailDraft("");
+              setEmailError(null);
+              setEmailSuccess(null);
+            }}
+          />
           <Field label="Rol" value={user?.rol_display ?? "N/A"} />
         </div>
       </div>
@@ -167,13 +244,16 @@ export function ProfileTab() {
                 onChange={setCurrentPassword}
                 required
               />
-              <FormField
-                label="Nueva contraseña"
-                type="password"
-                value={newPassword}
-                onChange={setNewPassword}
-                required
-              />
+              <div>
+                <FormField
+                  label="Nueva contraseña"
+                  type="password"
+                  value={newPassword}
+                  onChange={setNewPassword}
+                  required
+                />
+                <PasswordStrengthIndicator password={newPassword} />
+              </div>
               <FormField
                 label="Confirmar contraseña"
                 type="password"
@@ -220,6 +300,91 @@ function Field({ label, value }: { label: string; value: string }) {
     <div>
       <p className="mb-0.5 text-xs font-medium text-white/40">{label}</p>
       <p className="text-sm text-white/90">{value}</p>
+    </div>
+  );
+}
+
+function EmailField({
+  email,
+  isEditing,
+  draft,
+  error,
+  success,
+  submitting,
+  onEdit,
+  onDraftChange,
+  onSave,
+  onCancel,
+}: {
+  email: string;
+  isEditing: boolean;
+  draft: string;
+  error: string | null;
+  success: string | null;
+  submitting: boolean;
+  onEdit: () => void;
+  onDraftChange: (value: string) => void;
+  onSave: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div>
+      <p className="mb-0.5 text-xs font-medium text-white/40">Correo electrónico</p>
+
+      {isEditing ? (
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <input
+              type="email"
+              value={draft}
+              onChange={(e) => onDraftChange(e.target.value)}
+              className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/90 placeholder-white/30 outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/30 transition-colors"
+              aria-label="Nuevo correo electrónico"
+            />
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={submitting}
+              className="rounded-lg bg-cyan-600 px-3 py-2 text-xs font-medium text-white hover:bg-cyan-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+              aria-label="Guardar correo"
+            >
+              {submitting ? "Guardando..." : "Guardar"}
+            </button>
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={submitting}
+              className="rounded-lg bg-white/10 px-3 py-2 text-xs font-medium text-white/70 hover:bg-white/20 transition-colors disabled:opacity-50 whitespace-nowrap"
+              aria-label="Cancelar edición"
+            >
+              Cancelar
+            </button>
+          </div>
+
+          {error && (
+            <p className="text-xs text-rose-400" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <p className="text-sm text-white/90">{email}</p>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-medium text-white/60 hover:bg-white/20 hover:text-white/80 transition-colors"
+            aria-label="Editar correo"
+          >
+            Editar
+          </button>
+          {success && (
+            <p className="text-xs text-emerald-400" role="status">
+              {success}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

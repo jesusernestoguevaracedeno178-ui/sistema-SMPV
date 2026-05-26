@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Input } from "../input";
+import { User } from "lucide-react";
 
 describe("Input", () => {
   it("renders with label and placeholder", () => {
@@ -52,5 +53,15 @@ describe("Input", () => {
   it("shows premium label color when variant is premium", () => {
     render(<Input label="Premium" variant="premium" />);
     expect(screen.getByText("Premium")).toHaveClass("text-blue-100");
+  });
+
+  it("applies pr-10 when leftIcon is present without rightIcon", () => {
+    const { container } = render(
+      <Input label="Usuario" leftIcon={<User className="h-4 w-4" />} />
+    );
+    const input = container.querySelector("input");
+    expect(input).toBeTruthy();
+    expect(input!.className).toContain("pl-10");
+    expect(input!.className).toContain("pr-10");
   });
 });

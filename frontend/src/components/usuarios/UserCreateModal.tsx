@@ -4,6 +4,8 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { createUser } from "@/lib/usuarios/api";
 import type { CreateUserPayload } from "@/lib/usuarios/types";
+import { userCreateSchema } from "@/lib/auth/schema";
+import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator";
 
 export interface UserCreateModalProps {
   open: boolean;
@@ -32,17 +34,15 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
     e.preventDefault();
     setError(null);
 
-    // Client-side validation
-    if (!username.trim()) {
-      setError("El nombre de usuario es requerido");
-      return;
-    }
-    if (!email.trim()) {
-      setError("El email es requerido");
-      return;
-    }
-    if (!password) {
-      setError("La contraseña es requerida");
+    // Client-side validation via schema
+    const parsed = userCreateSchema.safeParse({
+      username: username.trim(),
+      email: email.trim(),
+      password,
+      rol,
+    });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message || "Error de validación");
       return;
     }
 
@@ -195,6 +195,7 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
                 disabled:opacity-50 transition-all"
               placeholder="••••••••"
             />
+            <PasswordStrengthIndicator password={password} />
           </div>
 
           {/* Actions */}
