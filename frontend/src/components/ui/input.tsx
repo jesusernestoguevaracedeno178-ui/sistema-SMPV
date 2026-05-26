@@ -24,11 +24,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         ${error ? "border-red-500 focus:ring-red-500" : "border-gray-300 dark:border-gray-600"}
       `,
       premium: `
-        bg-white/5 backdrop-blur-xl
-        border border-white/10
-        text-white placeholder:text-blue-200/50
+        bg-bg-elevated backdrop-blur-xl
+        border border-border
+        text-text-primary placeholder:text-text-dim
         focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/30
-        hover:border-white/20
+        hover:border-border
         ${error ? "border-red-400/70 focus:ring-red-500/50" : ""}
       `,
     };
@@ -37,13 +37,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor={inputId}
-          className={`text-sm font-medium ${variant === "premium" ? "text-blue-100" : "text-foreground"}`}
+          className={`text-sm font-medium ${variant === "premium" ? "text-text-muted" : "text-foreground"}`}
         >
           {label}
         </label>
         <div className="relative">
           {leftIcon && (
-            <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-blue-300/50">
+            <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-dim">
               {leftIcon}
             </div>
           )}
@@ -54,7 +54,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {rightIcon && (
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-300/50 transition-colors hover:text-blue-300 pointer-events-none">
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-text-dim transition-colors hover:text-blue-300 pointer-events-none">
               <div className="pointer-events-auto">
                 {rightIcon}
               </div>

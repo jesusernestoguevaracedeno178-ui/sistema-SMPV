@@ -92,7 +92,7 @@ function LoginForm() {
     <div className="flex min-h-screen">
       {/* ===== LEFT PANEL — Brand ===== */}
       <motion.div
-        className="hidden md:flex md:w-[55%] relative overflow-hidden bg-[#f8f9fc]"
+        className="hidden md:flex md:w-[55%] relative overflow-hidden bg-bg-elevated"
         initial={{ opacity: 0, x: -60 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.7, ease: "easeOut" }}
@@ -112,10 +112,10 @@ function LoginForm() {
             <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-2xl bg-blue-600 shadow-lg shadow-blue-500/25">
               <Car className="h-12 w-12 text-white" />
             </div>
-            <h1 className="text-5xl font-bold tracking-tight text-gray-900">
+            <h1 className="text-5xl font-bold tracking-tight text-text-primary">
               SMPV
             </h1>
-            <p className="mt-3 text-center text-sm font-medium uppercase tracking-[0.2em] text-gray-500">
+            <p className="mt-3 text-center text-sm font-medium uppercase tracking-[0.2em] text-text-muted">
               Sistema de Mantenimiento
               <br />
               Preventivo de Vehículos
@@ -124,7 +124,7 @@ function LoginForm() {
         </div>
 
         {/* Footer left */}
-        <div className="absolute bottom-6 left-8 z-10 flex items-center gap-2 text-xs text-gray-400">
+        <div className="absolute bottom-6 left-8 z-10 flex items-center gap-2 text-xs text-text-dim">
           <Shield className="h-3.5 w-3.5" />
           <span>Seguridad • Eficiencia • Prevención</span>
         </div>
@@ -143,7 +143,7 @@ function LoginForm() {
       >
         {/* Car silhouette background */}
         <div className="absolute inset-0 flex items-center justify-center opacity-[0.04]">
-          <Car className="h-[500px] w-[500px] text-white" />
+          <Car className="h-[500px] w-[500px] text-text-primary" />
         </div>
 
         {/* Overlay blur */}
@@ -154,10 +154,10 @@ function LoginForm() {
           {/* Mobile header (visible only on small screens) */}
           <div className="mb-10 flex flex-col items-center md:hidden">
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 shadow-lg shadow-blue-500/25">
-              <Car className="h-8 w-8 text-white" />
+              <Car className="h-8 w-8 text-text-primary" />
             </div>
-            <h1 className="text-3xl font-bold text-white">SMPV</h1>
-            <p className="mt-1 text-center text-xs font-medium uppercase tracking-[0.15em] text-blue-200/60">
+            <h1 className="text-3xl font-bold text-text-primary">SMPV</h1>
+            <p className="mt-1 text-center text-xs font-medium uppercase tracking-[0.15em] text-text-muted">
               Sistema de Mantenimiento Preventivo de Vehículos
             </p>
           </div>
@@ -171,8 +171,8 @@ function LoginForm() {
             {/* Glassmorphism card */}
             <div className="rounded-2xl border border-border bg-bg-elevated p-8 backdrop-blur-xl">
               <motion.div variants={itemVariants} className="mb-6 text-center">
-                <h2 className="text-2xl font-bold text-white">Iniciar Sesión</h2>
-                <p className="mt-1 text-sm text-blue-200/60">
+                <h2 className="text-2xl font-bold text-text-primary">Iniciar Sesión</h2>
+                <p className="mt-1 text-sm text-text-muted">
                   Ingresá tus credenciales para continuar
                 </p>
               </motion.div>
@@ -181,7 +181,7 @@ function LoginForm() {
                 {error && (
                   <motion.div
                     variants={itemVariants}
-                    className="rounded-xl border border-border bg-bg-elevated px-4 py-3 text-sm text-red-300 backdrop-blur-sm"
+                    className="rounded-xl border border-border bg-bg-elevated px-4 py-3 text-sm text-red-400 backdrop-blur-sm"
                     role="alert"
                   >
                     {error}
@@ -252,7 +252,7 @@ function LoginForm() {
         </div>
 
         {/* Footer right */}
-        <div className="absolute bottom-6 right-8 z-10 text-xs text-blue-200/40">
+        <div className="absolute bottom-6 right-8 z-10 text-xs text-text-dim">
           © {new Date().getFullYear()} SMPV. Todos los derechos reservados.
         </div>
       </motion.div>

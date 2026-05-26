@@ -52,7 +52,7 @@ describe("Input", () => {
 
   it("shows premium label color when variant is premium", () => {
     render(<Input label="Premium" variant="premium" />);
-    expect(screen.getByText("Premium")).toHaveClass("text-blue-100");
+    expect(screen.getByText("Premium")).toHaveClass("text-text-muted");
   });
 
   it("applies pr-10 when leftIcon is present without rightIcon", () => {
