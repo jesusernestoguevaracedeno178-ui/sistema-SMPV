@@ -39,8 +39,8 @@ export function VehiculoHeader({
     <header className="mb-8">
       {/* Title + Description */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">Gestión de Vehículos</h1>
-        <p className="text-sm text-white/50 mt-1">
+        <h1 className="text-2xl font-bold text-text-primary">Gestión de Vehículos</h1>
+        <p className="text-sm text-text-muted mt-1">
           Gestiona tu flota de vehículos, revisa su estado, mantenimiento y
           disponibilidad.
         </p>
@@ -71,9 +71,9 @@ export function VehiculoHeader({
                 e.target.value as VehicleStatus | "todos",
               )
             }
-            className="rounded-xl bg-white/5 backdrop-blur-xl border border-white/10 text-white px-4 py-3 text-sm
+            className="rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary px-4 py-3 text-sm
               focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
-              hover:border-white/20 transition-all duration-300
+              hover:border-border transition-all duration-300
               [&>option]:bg-[#0d111f] [&>option]:text-white"
           >
             {STATUS_OPTIONS.map((opt) => (

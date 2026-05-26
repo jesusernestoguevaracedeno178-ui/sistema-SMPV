@@ -155,7 +155,6 @@ describe("InformeTable — solicitud column", () => {
 
     const mdash = screen.getByText("—");
     expect(mdash).toBeInTheDocument();
-    expect(mdash.className).toContain("text-white/20");
   });
 
   it("shows em dash for each row when multiple informes lack solicitud", () => {

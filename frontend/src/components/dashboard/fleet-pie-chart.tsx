@@ -34,9 +34,9 @@ export function FleetPieChart({ data, loading }: FleetPieChartProps) {
   if (!data || data.length === 0) {
     return (
       <div className="glass-card p-5">
-        <h3 className="text-sm font-medium text-white/50 mb-4">Distribución de Flota</h3>
+        <h3 className="text-sm font-medium text-text-muted mb-4">Distribución de Flota</h3>
         <div className="h-48 flex items-center justify-center">
-          <p className="text-white/30 text-sm">Sin datos disponibles</p>
+          <p className="text-text-dim text-sm">Sin datos disponibles</p>
         </div>
       </div>
     );
@@ -44,7 +44,7 @@ export function FleetPieChart({ data, loading }: FleetPieChartProps) {
 
   return (
     <div className="glass-card p-5">
-      <h3 className="text-sm font-medium text-white/50 mb-4">Distribución de Flota</h3>
+      <h3 className="text-sm font-medium text-text-muted mb-4">Distribución de Flota</h3>
       <ResponsiveContainer width="100%" height={240}>
         <PieChart>
           <Pie
@@ -65,15 +65,15 @@ export function FleetPieChart({ data, loading }: FleetPieChartProps) {
           </Pie>
           <Tooltip
             contentStyle={{
-              background: "rgba(11, 15, 26, 0.95)",
-              border: "1px solid rgba(255,255,255,0.1)",
+              background: "var(--bg-elevated)",
+              border: "1px solid var(--border)",
               borderRadius: "8px",
-              color: "#fff",
+              color: "var(--text-primary)",
               fontSize: "12px",
             }}
           />
           <Legend
-            wrapperStyle={{ fontSize: "12px", color: "rgba(255, 255, 255, 0.5)" }}
+            wrapperStyle={{ fontSize: "12px", color: "var(--text-muted)" }}
           />
         </PieChart>
       </ResponsiveContainer>

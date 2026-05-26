@@ -24,7 +24,7 @@ const typeConfig: Record<string, { label: string; dotClass: string; badgeClass: 
 
 function SkeletonRow() {
   return (
-    <div className="flex items-center gap-3 py-3 border-b border-white/5 last:border-0">
+    <div className="flex items-center gap-3 py-3 border-b border-border-subtle last:border-0">
       <div className="skeleton h-8 w-8 rounded-full" />
       <div className="space-y-1.5 flex-1">
         <div className="skeleton h-3 w-3/4" />
@@ -39,7 +39,7 @@ export function ActivityTable({ activities, loading }: ActivityTableProps) {
   if (loading) {
     return (
       <section className="mb-8">
-        <h2 className="text-lg font-semibold text-white/80 mb-4">Actividad Reciente</h2>
+            <h2 className="text-lg font-semibold text-text-primary mb-4">Actividad Reciente</h2>
         <div className="glass-card p-4">
           <SkeletonRow />
           <SkeletonRow />
@@ -54,20 +54,20 @@ export function ActivityTable({ activities, loading }: ActivityTableProps) {
   if (!activities || activities.length === 0) {
     return (
       <section className="mb-8">
-        <h2 className="text-lg font-semibold text-white/80 mb-4">Actividad Reciente</h2>
+        <h2 className="text-lg font-semibold text-text-primary mb-4">Actividad Reciente</h2>
       <div className="glass-card overflow-x-auto">
         <table className="w-full min-w-[300px]">
           <thead>
-            <tr className="border-b border-white/5">
-              <th className="text-left text-xs font-medium text-white/40 px-4 py-3 whitespace-nowrap">Actividad</th>
-              <th className="text-left text-xs font-medium text-white/40 px-4 py-3 whitespace-nowrap">Vehículo</th>
-              <th className="text-left text-xs font-medium text-white/40 px-4 py-3 whitespace-nowrap">Fecha</th>
-              <th className="text-left text-xs font-medium text-white/40 px-4 py-3 whitespace-nowrap">Estado</th>
+            <tr className="border-b border-border-subtle">
+              <th className="text-left text-xs font-medium text-text-dim px-4 py-3 whitespace-nowrap">Actividad</th>
+              <th className="text-left text-xs font-medium text-text-dim px-4 py-3 whitespace-nowrap">Vehículo</th>
+              <th className="text-left text-xs font-medium text-text-dim px-4 py-3 whitespace-nowrap">Fecha</th>
+              <th className="text-left text-xs font-medium text-text-dim px-4 py-3 whitespace-nowrap">Estado</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td colSpan={4} className="px-4 py-6 text-center text-white/30 text-sm">
+              <td colSpan={4} className="px-4 py-6 text-center text-text-dim text-sm">
                 Sin actividad reciente
               </td>
             </tr>
@@ -82,15 +82,15 @@ export function ActivityTable({ activities, loading }: ActivityTableProps) {
 
   return (
     <section className="mb-8">
-      <h2 className="text-lg font-semibold text-white/80 mb-4">Actividad Reciente</h2>
+      <h2 className="text-lg font-semibold text-text-primary mb-4">Actividad Reciente</h2>
       <div className="glass-card overflow-x-auto">
         <table className="w-full min-w-[300px]">
           <thead>
-            <tr className="border-b border-white/5">
-              <th className="text-left text-xs font-medium text-white/40 px-4 py-3 whitespace-nowrap">Actividad</th>
-              <th className="text-left text-xs font-medium text-white/40 px-4 py-3 whitespace-nowrap">Vehículo</th>
-              <th className="text-left text-xs font-medium text-white/40 px-4 py-3 whitespace-nowrap">Fecha</th>
-              <th className="text-left text-xs font-medium text-white/40 px-4 py-3 whitespace-nowrap">Estado</th>
+            <tr className="border-b border-border-subtle">
+              <th className="text-left text-xs font-medium text-text-dim px-4 py-3 whitespace-nowrap">Actividad</th>
+              <th className="text-left text-xs font-medium text-text-dim px-4 py-3 whitespace-nowrap">Vehículo</th>
+              <th className="text-left text-xs font-medium text-text-dim px-4 py-3 whitespace-nowrap">Fecha</th>
+              <th className="text-left text-xs font-medium text-text-dim px-4 py-3 whitespace-nowrap">Estado</th>
             </tr>
           </thead>
           <tbody>
@@ -99,21 +99,21 @@ export function ActivityTable({ activities, loading }: ActivityTableProps) {
               return (
                 <tr
                   key={activity.id}
-                  className={`border-b border-white/5 last:border-0 ${index % 2 === 1 ? "bg-white/[0.02]" : ""}`}
+                  className={`border-b border-border-subtle last:border-0 ${index % 2 === 1 ? "bg-white/[0.02]" : ""}`}
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <span className={`w-2 h-2 rounded-full ${typeInfo.dotClass}`} />
                       <div>
-                        <span className="text-sm text-white/70 block">{activity.description}</span>
-                        <span className="text-[10px] text-white/30">{typeInfo.label}</span>
+                        <span className="text-sm text-text-primary block">{activity.description}</span>
+                        <span className="text-[10px] text-text-dim">{typeInfo.label}</span>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-white/50">
+                  <td className="px-4 py-3 text-sm text-text-muted">
                     #{activity.vehicleId}
                   </td>
-                  <td className="px-4 py-3 text-sm text-white/50">
+                  <td className="px-4 py-3 text-sm text-text-muted">
                     {formatDate(activity.timestamp)}
                   </td>
                   <td className="px-4 py-3">

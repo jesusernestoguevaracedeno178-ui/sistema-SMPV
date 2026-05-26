@@ -33,7 +33,7 @@ const actions = [
 export function QuickActions() {
   return (
     <section className="mb-8">
-      <h2 className="text-lg font-semibold text-white/80 mb-4">Acciones Rápidas</h2>
+      <h2 className="text-lg font-semibold text-text-primary mb-4">Acciones Rápidas</h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {actions.map((action) => {
           const Icon = action.icon;
@@ -41,12 +41,12 @@ export function QuickActions() {
             <Link
               key={action.label}
               href={action.href}
-              className={`glass-card p-4 flex items-center gap-3 bg-gradient-to-br ${action.gradient} border ${action.hoverGlow} hover:border-white/30 transition-all duration-300 group`}
+              className={`glass-card p-4 flex items-center gap-3 bg-gradient-to-br ${action.gradient} border ${action.hoverGlow} hover:border-border transition-all duration-300 group`}
             >
-              <div className={`p-2.5 rounded-lg bg-white/5 ${action.iconColor}`}>
+              <div className={`p-2.5 rounded-lg bg-bg-elevated ${action.iconColor}`}>
                 <Icon className="w-5 h-5" />
               </div>
-              <span className="text-sm font-medium text-white/70 group-hover:text-white transition-colors">
+              <span className="text-sm font-medium text-text-muted group-hover:text-text-primary transition-colors">
                 {action.label}
               </span>
             </Link>

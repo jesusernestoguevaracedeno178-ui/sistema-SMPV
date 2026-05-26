@@ -27,7 +27,7 @@ export function KpiCardsGrid({ kpi, loading }: KpiCardsGridProps) {
   if (loading) {
     return (
       <section className="mb-8">
-        <h2 className="text-lg font-semibold text-white/80 mb-4">Indicadores Clave</h2>
+        <h2 className="text-lg font-semibold text-text-primary mb-4">Indicadores Clave</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" data-testid="kpi-grid-loading">
           <SkeletonCard />
           <SkeletonCard />
@@ -77,7 +77,7 @@ export function KpiCardsGrid({ kpi, loading }: KpiCardsGridProps) {
 
   return (
     <section className="mb-8">
-      <h2 className="text-lg font-semibold text-white/80 mb-4">Indicadores Clave</h2>
+      <h2 className="text-lg font-semibold text-text-primary mb-4">Indicadores Clave</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" data-testid="kpi-grid">
         {cards.map((card) => (
           <KpiCard key={card.label} {...card} />

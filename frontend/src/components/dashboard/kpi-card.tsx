@@ -84,14 +84,14 @@ export function KpiCard({ label, value, icon, color, suffix, trend, sparkline }:
   return (
     <div
       data-testid={`kpi-card-${label.toLowerCase().replace(/\s+/g, "-")}`}
-      className={`glass-card p-5 ${colors.border} ${colors.glow} hover:border-white/20 transition-all duration-300`}
+      className={`glass-card p-5 ${colors.border} ${colors.glow} hover:border-border transition-all duration-300`}
     >
       <div className="flex items-start justify-between mb-4">
         <div className="space-y-1 flex-1 min-w-0">
-          <p className="text-sm text-white/50 font-medium truncate">{label}</p>
-          <p className="text-3xl font-bold text-white tabular-nums">
+          <p className="text-sm text-text-muted font-medium truncate">{label}</p>
+          <p className="text-3xl font-bold text-text-primary tabular-nums">
             {value.toLocaleString()}
-            {suffix && <span className="text-lg text-white/40 ml-0.5">{suffix}</span>}
+            {suffix && <span className="text-lg text-text-dim ml-0.5">{suffix}</span>}
           </p>
         </div>
         <div className={`p-2.5 rounded-lg ${colors.iconBg}`}>

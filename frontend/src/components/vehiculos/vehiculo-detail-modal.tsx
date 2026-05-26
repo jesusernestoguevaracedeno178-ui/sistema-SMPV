@@ -38,13 +38,13 @@ function ProgressBar({ value, max, label }: { value: number; max: number | null;
 
   return (
     <div className="space-y-1">
-      <div className="flex justify-between text-xs text-white/60">
+      <div className="flex justify-between text-xs text-text-muted">
         <span>{label}</span>
         <span>
           {value.toFixed(1)} / {effectiveMax.toFixed(1)}
         </span>
       </div>
-      <div className="h-2 w-full rounded-full bg-white/5 overflow-hidden">
+      <div className="h-2 w-full rounded-full bg-bg-elevated overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-500 ${
             isExceeded ? "bg-rose-500" : "bg-blue-500"
@@ -67,7 +67,7 @@ function ProgressBar({ value, max, label }: { value: number; max: number | null;
 
 function MonthlySummarySkeleton() {
   return (
-    <div className="space-y-3 p-4 rounded-xl bg-white/[0.02] border border-white/5">
+    <div className="space-y-3 p-4 rounded-xl bg-bg-elevated border border-border-subtle">
       <div className="skeleton h-4 w-32 rounded" />
       <div className="skeleton h-2 w-full rounded" />
       <div className="skeleton h-2 w-full rounded" />
@@ -204,20 +204,20 @@ export function VehiculoDetailModal({
       aria-label={`Detalle de ${vehicle.plate}`}
     >
       <div
-        className="w-full max-w-2xl h-full overflow-y-auto border-l border-white/10 bg-[#0a0f1e] shadow-2xl"
+        className="w-full max-w-2xl h-full overflow-y-auto border-l border-border bg-background shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Header ─────────────────────────────────────────────── */}
-        <div className="sticky top-0 z-10 bg-[#0a0f1e] border-b border-white/5 px-6 py-4 flex items-center justify-between">
+        <div className="sticky top-0 z-10 bg-background border-b border-border-subtle px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2 rounded-lg bg-white/5">
-              <Truck className="w-5 h-5 text-white/40" />
+            <div className="p-2 rounded-lg bg-bg-elevated">
+              <Truck className="w-5 h-5 text-text-dim" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-lg font-semibold text-white truncate">
+              <h2 className="text-lg font-semibold text-text-primary truncate">
                 {vehicle.brand} {vehicle.model}
               </h2>
-              <p className="text-sm text-white/50">{vehicle.plate}</p>
+              <p className="text-sm text-text-muted">{vehicle.plate}</p>
             </div>
             {consumo && (
               <ConsumoAlertBadge
@@ -233,7 +233,7 @@ export function VehiculoDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-white transition-all flex-shrink-0"
+            className="p-1.5 rounded-lg hover:bg-bg-hover text-text-dim hover:text-text-primary transition-all flex-shrink-0"
             aria-label="Cerrar"
           >
             <X className="w-5 h-5" />
@@ -246,15 +246,15 @@ export function VehiculoDetailModal({
 
           {/* ── Monthly Summary ─────────────────────────────────── */}
           <section data-testid="monthly-summary-section">
-            <h2 className="text-lg font-semibold text-white/80 mb-4">
+            <h2 className="text-lg font-semibold text-text-primary mb-4">
               Resumen Mensual
             </h2>
 
             {consumoLoading ? (
               <MonthlySummarySkeleton />
             ) : consumo ? (
-              <div className="space-y-4 p-4 rounded-xl bg-white/[0.02] border border-white/5">
-                <div className="flex items-center gap-2 text-sm text-white/60 mb-2">
+              <div className="space-y-4 p-4 rounded-xl bg-bg-elevated border border-border-subtle">
+                <div className="flex items-center gap-2 text-sm text-text-muted mb-2">
                   <Calendar className="w-4 h-4" />
                   <span>{consumo.year_month}</span>
                 </div>
@@ -271,20 +271,20 @@ export function VehiculoDetailModal({
                 />
 
                 <div className="grid grid-cols-2 gap-3 pt-2">
-                  <div className="flex items-center gap-2 text-sm text-white/70">
+                  <div className="flex items-center gap-2 text-sm text-text-primary">
                     <Fuel className="w-4 h-4 text-blue-400" />
                     <span>{consumo.combustible_total.toFixed(1)} L</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-white/70">
+                  <div className="flex items-center gap-2 text-sm text-text-primary">
                     <Gauge className="w-4 h-4 text-blue-400" />
                     <span>{consumo.km_total.toLocaleString()} km</span>
                   </div>
                 </div>
 
                 {/* ── Limits editor ──────────────────────────────── */}
-                <div className="border-t border-white/5 pt-4 mt-2">
+                <div className="border-t border-border-subtle pt-4 mt-2">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-medium text-white/40 uppercase tracking-wider">
+                    <span className="text-xs font-medium text-text-dim uppercase tracking-wider">
                       Límites mensuales
                     </span>
                     <button
@@ -327,14 +327,14 @@ export function VehiculoDetailModal({
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-3 text-sm">
-                      <div className="text-white/60">
-                        <span className="block text-xs text-white/40">Combustible</span>
+                      <div className="text-text-muted">
+                        <span className="block text-xs text-text-dim">Combustible</span>
                         {limitesLoading
                           ? "—"
                           : `${limites?.max_combustible_mensual.toFixed(1) ?? "—"} L`}
                       </div>
-                      <div className="text-white/60">
-                        <span className="block text-xs text-white/40">Kilometraje</span>
+                      <div className="text-text-muted">
+                        <span className="block text-xs text-text-dim">Kilometraje</span>
                         {limitesLoading
                           ? "—"
                           : `${limites?.max_kilometraje_mensual.toLocaleString() ?? "—"} km`}
@@ -344,8 +344,8 @@ export function VehiculoDetailModal({
                 </div>
               </div>
             ) : (
-              <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5">
-                <p className="text-sm text-white/50">
+              <div className="p-4 rounded-xl bg-bg-elevated border border-border-subtle">
+                <p className="text-sm text-text-muted">
                   No hay datos de consumo para el mes actual.
                 </p>
               </div>

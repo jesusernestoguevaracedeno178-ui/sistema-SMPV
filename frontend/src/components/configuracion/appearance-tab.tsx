@@ -19,8 +19,8 @@ export function AppearanceTab() {
   return (
     <div className="space-y-6">
       {/* Theme Card */}
-      <div className="rounded-xl border border-white/10 bg-white/5 p-6">
-        <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white/50">
+      <div className="rounded-xl border border-border bg-bg-elevated p-6">
+        <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-text-muted">
           Tema
         </h3>
 
@@ -31,7 +31,7 @@ export function AppearanceTab() {
             className={`flex items-center gap-3 rounded-xl border px-5 py-4 transition-colors ${
               theme === "dark"
                 ? "border-cyan-500/50 bg-cyan-500/10 text-cyan-400"
-                : "border-white/10 text-white/60 hover:border-white/20 hover:text-white/80"
+                : "border-border text-text-muted hover:border-border hover:text-text-primary"
             }`}
           >
             <Moon className="h-5 w-5" />
@@ -43,7 +43,7 @@ export function AppearanceTab() {
             className={`flex items-center gap-3 rounded-xl border px-5 py-4 transition-colors ${
               theme === "light"
                 ? "border-cyan-500/50 bg-cyan-500/10 text-cyan-400"
-                : "border-white/10 text-white/60 hover:border-white/20 hover:text-white/80"
+                : "border-border text-text-muted hover:border-border hover:text-text-primary"
             }`}
           >
             <Sun className="h-5 w-5" />
@@ -53,8 +53,8 @@ export function AppearanceTab() {
       </div>
 
       {/* Font-size Card */}
-      <div className="rounded-xl border border-white/10 bg-white/5 p-6">
-        <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white/50">
+      <div className="rounded-xl border border-border bg-bg-elevated p-6">
+        <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-text-muted">
           Tamaño de fuente
         </h3>
 
@@ -67,7 +67,7 @@ export function AppearanceTab() {
               className={`flex flex-col items-center gap-2 rounded-xl border px-6 py-4 transition-colors ${
                 fontSize === option.id
                   ? "border-cyan-500/50 bg-cyan-500/10 text-cyan-400"
-                  : "border-white/10 text-white/60 hover:border-white/20 hover:text-white/80"
+                : "border-border text-text-muted hover:border-border hover:text-text-primary"
               }`}
             >
               <span

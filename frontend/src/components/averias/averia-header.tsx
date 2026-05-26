@@ -53,10 +53,10 @@ export function AveriaHeader({
   return (
     <header className="mb-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">
+        <h1 className="text-2xl font-bold text-text-primary">
           Reportes de Averías
         </h1>
-        <p className="text-sm text-white/50 mt-1">
+        <p className="text-sm text-text-muted mt-1">
           Gestiona los reportes de averías de la flota, realiza seguimiento y
           actualiza su estado.
         </p>
@@ -83,9 +83,9 @@ export function AveriaHeader({
             onChange={(e) =>
               onStatusFilterChange(e.target.value as AveriaStatus | "todos")
             }
-            className="rounded-xl bg-white/5 backdrop-blur-xl border border-white/10 text-white px-4 py-3 text-sm
+            className="rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary px-4 py-3 text-sm
               focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
-              hover:border-white/20 transition-all duration-300
+              hover:border-border transition-all duration-300
               [&>option]:bg-[#0d111f] [&>option]:text-white"
           >
             {STATUS_OPTIONS.map((opt) => (
@@ -101,9 +101,9 @@ export function AveriaHeader({
             onChange={(e) =>
               onUrgenciaFilterChange(e.target.value as NivelUrgencia | "todos")
             }
-            className="rounded-xl bg-white/5 backdrop-blur-xl border border-white/10 text-white px-4 py-3 text-sm
+            className="rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary px-4 py-3 text-sm
               focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
-              hover:border-white/20 transition-all duration-300
+              hover:border-border transition-all duration-300
               [&>option]:bg-[#0d111f] [&>option]:text-white"
           >
             {URGENCIA_OPTIONS.map((opt) => (

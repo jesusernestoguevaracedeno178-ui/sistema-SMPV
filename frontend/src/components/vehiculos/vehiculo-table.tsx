@@ -98,7 +98,7 @@ function SortIcon({
 
 function SkeletonRow() {
   return (
-    <tr className="border-b border-white/5">
+    <tr className="border-b border-border-subtle">
       {COLUMNS.map((col) => (
         <td key={col.key} className="px-3 py-3">
           <div className="skeleton h-4 w-full rounded" />
@@ -140,12 +140,12 @@ function VehicleCard({
     <div className="glass-card p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-white/5">
-            <Truck className="w-5 h-5 text-white/40" />
+          <div className="p-2 rounded-lg bg-bg-elevated">
+            <Truck className="w-5 h-5 text-text-dim" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-white">{vehicle.plate}</p>
-            <p className="text-xs text-white/50">
+            <p className="text-sm font-semibold text-text-primary">{vehicle.plate}</p>
+            <p className="text-xs text-text-muted">
               {vehicle.brand} {vehicle.model}
             </p>
           </div>
@@ -154,7 +154,7 @@ function VehicleCard({
           <button
             type="button"
             onClick={() => onView?.(vehicle)}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-blue-400 transition-all"
+            className="p-1.5 rounded-lg hover:bg-bg-hover text-text-dim hover:text-blue-400 transition-all"
             aria-label={`Ver ${vehicle.plate}`}
           >
             <Eye className="w-4 h-4" />
@@ -163,7 +163,7 @@ function VehicleCard({
             <button
               type="button"
               onClick={() => onEdit(vehicle)}
-              className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-amber-400 transition-all"
+              className="p-1.5 rounded-lg hover:bg-bg-hover text-text-dim hover:text-amber-400 transition-all"
               aria-label={`Editar ${vehicle.plate}`}
             >
               <Pencil className="w-4 h-4" />
@@ -179,28 +179,28 @@ function VehicleCard({
 
       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
         <div>
-          <span className="text-white/40">Año: </span>
-          <span className="text-white/70">{vehicle.year}</span>
+          <span className="text-text-dim">Año: </span>
+          <span className="text-text-primary">{vehicle.year}</span>
         </div>
         <div>
-          <span className="text-white/40">Tipo: </span>
-          <span className="text-white/70">
+          <span className="text-text-dim">Tipo: </span>
+          <span className="text-text-primary">
             {TYPE_LABELS[vehicle.type] || vehicle.type}
           </span>
         </div>
         <div>
-          <span className="text-white/40">Consumo: </span>
-          <span className="text-white/70">
+          <span className="text-text-dim">Consumo: </span>
+          <span className="text-text-primary">
             {vehicle.fuelConsumption.toLocaleString()} L/100km
           </span>
         </div>
         <div>
-          <span className="text-white/40">ID: </span>
-          <span className="text-white/70">{vehicle.id}</span>
+          <span className="text-text-dim">ID: </span>
+          <span className="text-text-primary">{vehicle.id}</span>
         </div>
         <div className="col-span-2">
-          <span className="text-white/40">Próximo mantenimiento: </span>
-          <span className="text-white/70">
+          <span className="text-text-dim">Próximo mantenimiento: </span>
+          <span className="text-text-primary">
             {formatDate(vehicle.nextMaintenance)}
           </span>
         </div>
@@ -236,11 +236,11 @@ export function VehiculoTable({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/5">
+              <tr className="border-b border-border-subtle">
                 {COLUMNS.map((col) => (
                   <th
                     key={col.key}
-                    className={`px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider ${col.className || ""}`}
+                    className={`px-3 py-3 text-left text-xs font-medium text-text-dim uppercase tracking-wider ${col.className || ""}`}
                   >
                     {col.label}
                   </th>
@@ -262,11 +262,11 @@ export function VehiculoTable({
     return (
       <section className="mb-8">
         <div className="glass-card p-12 flex flex-col items-center justify-center text-center">
-          <Truck className="w-12 h-12 text-white/10 mb-4" />
-          <p className="text-lg font-medium text-white/50">
+          <Truck className="w-12 h-12 text-text-dim mb-4" />
+          <p className="text-lg font-medium text-text-muted">
             No hay vehículos registrados
           </p>
-          <p className="text-sm text-white/30 mt-1">
+          <p className="text-sm text-text-dim mt-1">
             Comienza registrando un nuevo vehículo en la flota.
           </p>
         </div>
@@ -278,14 +278,14 @@ export function VehiculoTable({
     <section className="mb-8">
       {/* Desktop Table */}
       {!isMobile && (
-        <div className="overflow-x-auto rounded-xl border border-white/5">
+        <div className="overflow-x-auto rounded-xl border border-border-subtle">
           <table className="w-full text-sm" data-testid="vehiculo-table-desktop">
             <thead>
-              <tr className="border-b border-white/5 bg-white/[0.02]">
+              <tr className="border-b border-border-subtle bg-bg-elevated">
                 {COLUMNS.map((col) => (
                   <th
                     key={col.key}
-                    className={`px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider ${
+                    className={`px-3 py-3 text-left text-xs font-medium text-text-dim uppercase tracking-wider ${
                       col.className || ""
                     } ${col.sortable ? "cursor-pointer select-none group" : ""}`}
                     onClick={() => col.sortable && onSort(col.key)}
@@ -306,21 +306,21 @@ export function VehiculoTable({
               {vehicles.map((vehicle) => (
                 <tr
                   key={vehicle.id}
-                  className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
+                  className="border-b border-border-subtle hover:bg-bg-elevated transition-colors"
                 >
                   <td className="px-3 py-3">
-                    <div className="p-1.5 rounded-lg bg-white/5 w-fit">
-                      <Truck className="w-4 h-4 text-white/30" />
+                    <div className="p-1.5 rounded-lg bg-bg-elevated w-fit">
+                      <Truck className="w-4 h-4 text-text-dim" />
                     </div>
                   </td>
-                  <td className="px-3 py-3 text-white/60">{vehicle.id}</td>
-                  <td className="px-3 py-3 font-medium text-white">
+                  <td className="px-3 py-3 text-text-muted">{vehicle.id}</td>
+                  <td className="px-3 py-3 font-medium text-text-primary">
                     {vehicle.plate}
                   </td>
-                  <td className="px-3 py-3 text-white/70">{vehicle.brand}</td>
-                  <td className="px-3 py-3 text-white/70">{vehicle.model}</td>
-                  <td className="px-3 py-3 text-white/70">{vehicle.year}</td>
-                  <td className="px-3 py-3 text-white/70">
+                  <td className="px-3 py-3 text-text-primary">{vehicle.brand}</td>
+                  <td className="px-3 py-3 text-text-primary">{vehicle.model}</td>
+                  <td className="px-3 py-3 text-text-primary">{vehicle.year}</td>
+                  <td className="px-3 py-3 text-text-primary">
                     {TYPE_LABELS[vehicle.type] || vehicle.type}
                   </td>
                   <td className="px-3 py-3">
@@ -329,13 +329,13 @@ export function VehiculoTable({
                   <td className="px-3 py-3">
                     <DisponibilidadBadge disponible={vehicle.availability} />
                   </td>
-                  <td className="px-3 py-3 text-white/60 text-xs">
+                  <td className="px-3 py-3 text-text-muted text-xs">
                     {formatDate(vehicle.lastMaintenanceDate)}
                   </td>
-                  <td className="px-3 py-3 text-white/60 text-xs">
+                  <td className="px-3 py-3 text-text-muted text-xs">
                     {formatDate(vehicle.nextMaintenance)}
                   </td>
-                  <td className="px-3 py-3 text-white/70">
+                  <td className="px-3 py-3 text-text-primary">
                     {vehicle.fuelConsumption.toLocaleString()}
                   </td>
                   <td className="px-3 py-3">
@@ -343,7 +343,7 @@ export function VehiculoTable({
                       <button
                         type="button"
                         onClick={() => onView?.(vehicle)}
-                        className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-blue-400 transition-all"
+                        className="p-1.5 rounded-lg hover:bg-bg-hover text-text-dim hover:text-blue-400 transition-all"
                         aria-label={`Ver ${vehicle.plate}`}
                       >
                         <Eye className="w-4 h-4" />
@@ -352,7 +352,7 @@ export function VehiculoTable({
                         <button
                           type="button"
                           onClick={() => onEdit(vehicle)}
-                          className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-amber-400 transition-all"
+                          className="p-1.5 rounded-lg hover:bg-bg-hover text-text-dim hover:text-amber-400 transition-all"
                           aria-label={`Editar ${vehicle.plate}`}
                         >
                           <Pencil className="w-4 h-4" />
@@ -386,7 +386,7 @@ export function VehiculoTable({
 
       {/* Pagination */}
       <div className="flex items-center justify-between mt-4 px-1">
-        <p className="text-sm text-white/40">
+        <p className="text-sm text-text-dim">
           Página {page} de {totalPages}
         </p>
         <div className="flex items-center gap-2">
@@ -394,9 +394,9 @@ export function VehiculoTable({
             type="button"
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
-              bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
-              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-text-muted
+              bg-bg-elevated rounded-lg hover:bg-bg-hover hover:text-text-primary
+              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-bg-elevated disabled:hover:text-text-muted
               transition-all"
             aria-label="Anterior"
           >
@@ -407,9 +407,9 @@ export function VehiculoTable({
             type="button"
             onClick={() => onPageChange(page + 1)}
             disabled={page >= totalPages}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
-              bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
-              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-text-muted
+              bg-bg-elevated rounded-lg hover:bg-bg-hover hover:text-text-primary
+              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-bg-elevated disabled:hover:text-text-muted
               transition-all"
             aria-label="Siguiente"
           >

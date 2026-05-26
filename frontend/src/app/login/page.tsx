@@ -134,7 +134,7 @@ function LoginForm() {
       <motion.div
         className="relative flex w-full md:w-[45%] overflow-hidden"
         style={{
-          background: "linear-gradient(135deg, #0a1628, #1a2a4a, #0d2137)",
+          background: "var(--header-bg)",
           clipPath: "polygon(8% 0, 100% 0, 100% 100%, 0 100%)",
         }}
         initial={{ opacity: 0, x: 60 }}
@@ -169,7 +169,7 @@ function LoginForm() {
             animate="visible"
           >
             {/* Glassmorphism card */}
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
+            <div className="rounded-2xl border border-border bg-bg-elevated p-8 backdrop-blur-xl">
               <motion.div variants={itemVariants} className="mb-6 text-center">
                 <h2 className="text-2xl font-bold text-white">Iniciar Sesión</h2>
                 <p className="mt-1 text-sm text-blue-200/60">
@@ -181,7 +181,7 @@ function LoginForm() {
                 {error && (
                   <motion.div
                     variants={itemVariants}
-                    className="rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-300 backdrop-blur-sm"
+                    className="rounded-xl border border-border bg-bg-elevated px-4 py-3 text-sm text-red-300 backdrop-blur-sm"
                     role="alert"
                   >
                     {error}
@@ -264,7 +264,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#0a1628]">
+        <div className="flex min-h-screen items-center justify-center bg-background">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-500 border-t-transparent" />
         </div>
       }

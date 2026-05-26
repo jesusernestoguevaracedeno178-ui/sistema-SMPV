@@ -32,7 +32,7 @@ const COLUMNS: ColumnDef[] = [
 
 function SkeletonRow() {
   return (
-    <tr className="border-b border-white/5">
+    <tr className="border-b border-border-subtle">
       {COLUMNS.map((col) => (
         <td key={col.key} className="px-3 py-3">
           <div className="skeleton h-4 w-full rounded" />
@@ -57,11 +57,11 @@ export function InformeTable({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/5">
+              <tr className="border-b border-border-subtle">
                 {COLUMNS.map((col) => (
                   <th
                     key={col.key}
-                    className={`px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider ${col.className || ""}`}
+                    className={`px-3 py-3 text-left text-xs font-medium text-text-dim uppercase tracking-wider ${col.className || ""}`}
                   >
                     {col.label}
                   </th>
@@ -83,11 +83,11 @@ export function InformeTable({
     return (
       <section className="mb-8">
         <div className="glass-card p-12 flex flex-col items-center justify-center text-center">
-          <FileText className="w-12 h-12 text-white/10 mb-4" />
-          <p className="text-lg font-medium text-white/50">
+          <FileText className="w-12 h-12 text-text-dim mb-4" />
+          <p className="text-lg font-medium text-text-muted">
             No hay informes de mantenimiento
           </p>
-          <p className="text-sm text-white/30 mt-1">
+          <p className="text-sm text-text-dim mt-1">
             Los informes de mantenimiento aparecerán aquí una vez que sean
             creados desde una alerta preventiva.
           </p>
@@ -98,14 +98,14 @@ export function InformeTable({
 
   return (
     <section className="mb-8">
-      <div className="overflow-x-auto rounded-xl border border-white/5">
+      <div className="overflow-x-auto rounded-xl border border-border-subtle">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/5 bg-white/[0.02]">
+            <tr className="border-b border-border-subtle bg-bg-elevated">
               {COLUMNS.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider ${col.className || ""}`}
+                  className={`px-3 py-3 text-left text-xs font-medium text-text-dim uppercase tracking-wider ${col.className || ""}`}
                 >
                   {col.label}
                 </th>
@@ -117,23 +117,23 @@ export function InformeTable({
               <tr
                 key={informe.id}
                 onClick={() => onRowSelect?.(informe.id)}
-                className={`border-b border-white/5 hover:bg-white/[0.02] transition-colors ${
-                  selectedId === informe.id ? "bg-white/[0.04]" : ""
+                className={`border-b border-border-subtle hover:bg-bg-elevated transition-colors ${
+                  selectedId === informe.id ? "bg-bg-elevated" : ""
                 }`}
                 style={onRowSelect ? { cursor: "pointer" } : undefined}
               >
-                <td className="px-3 py-3 text-white/60 font-mono">
+                <td className="px-3 py-3 text-text-muted font-mono">
                   #{informe.id}
                 </td>
                 <td className="px-3 py-3">
-                  <span className="text-white/70 font-mono text-xs">
+                  <span className="text-text-primary font-mono text-xs">
                     #{informe.alerta_preventiva}
                   </span>
                 </td>
-                <td className="px-3 py-3 text-white/70 max-w-xs truncate">
+                <td className="px-3 py-3 text-text-primary max-w-xs truncate">
                   {informe.observaciones || "—"}
                 </td>
-                <td className="px-3 py-3 text-white/70">
+                <td className="px-3 py-3 text-text-primary">
                   {informe.fecha_mantenimiento}
                 </td>
                 <td className="px-3 py-3">
@@ -146,11 +146,11 @@ export function InformeTable({
                       {ESTADO_LABELS[informe.solicitud_extraccion.estado as SolicitudEstado] || informe.solicitud_extraccion.estado}
                     </span>
                   ) : (
-                    <span className="text-white/20">—</span>
+                    <span className="text-text-dim">—</span>
                   )}
                 </td>
                 <td className="px-3 py-3">
-                  <div className="text-white font-medium">
+                  <div className="text-text-primary font-medium">
                     {informe.tecnico.username}
                   </div>
                 </td>
@@ -161,7 +161,7 @@ export function InformeTable({
       </div>
 
       <div className="flex items-center justify-between mt-4 px-1">
-        <p className="text-sm text-white/40">
+        <p className="text-sm text-text-dim">
           Página {page} de {totalPages}
         </p>
         <div className="flex items-center gap-2">
@@ -169,9 +169,9 @@ export function InformeTable({
             type="button"
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
-              bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
-              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-text-muted
+              bg-bg-elevated rounded-lg hover:bg-bg-hover hover:text-text-primary
+              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-bg-elevated disabled:hover:text-text-muted
               transition-all"
             aria-label="Anterior"
           >
@@ -182,9 +182,9 @@ export function InformeTable({
             type="button"
             onClick={() => onPageChange(page + 1)}
             disabled={page >= totalPages}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
-              bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
-              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-text-muted
+              bg-bg-elevated rounded-lg hover:bg-bg-hover hover:text-text-primary
+              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-bg-elevated disabled:hover:text-text-muted
               transition-all"
             aria-label="Siguiente"
           >

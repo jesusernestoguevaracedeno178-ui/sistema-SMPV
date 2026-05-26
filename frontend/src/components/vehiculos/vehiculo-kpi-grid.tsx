@@ -73,7 +73,7 @@ export function VehiculoKpiGrid({ kpi, loading }: VehiculoKpiGridProps) {
   if (loading) {
     return (
       <section className="mb-8">
-        <h2 className="text-lg font-semibold text-white/80 mb-4">
+        <h2 className="text-lg font-semibold text-text-primary mb-4">
           Resumen de Flota
         </h2>
         <div
@@ -102,7 +102,7 @@ export function VehiculoKpiGrid({ kpi, loading }: VehiculoKpiGridProps) {
 
   return (
     <section className="mb-8">
-      <h2 className="text-lg font-semibold text-white/80 mb-4">
+      <h2 className="text-lg font-semibold text-text-primary mb-4">
         Resumen de Flota
       </h2>
       <div

@@ -92,7 +92,7 @@ export function RegistroDiarioForm({
 
   return (
     <section className="mb-8" data-testid="registro-diario-form">
-      <h2 className="text-lg font-semibold text-white/80 mb-4">
+      <h2 className="text-lg font-semibold text-text-primary mb-4">
         Registrar Lectura Diaria
       </h2>
 

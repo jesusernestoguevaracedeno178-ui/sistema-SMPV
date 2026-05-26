@@ -64,7 +64,7 @@ function formatDate(iso: string): string {
 
 function SkeletonRow() {
   return (
-    <tr className="border-b border-white/5">
+    <tr className="border-b border-border-subtle">
       {COLUMNS.map((col) => (
         <td key={col.key} className="px-3 py-3">
           <div className="skeleton h-4 w-full rounded" />
@@ -98,11 +98,11 @@ export function AveriaTable({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/5">
+              <tr className="border-b border-border-subtle">
                 {COLUMNS.map((col) => (
                   <th
                     key={col.key}
-                    className={`px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider ${col.className || ""}`}
+                    className={`px-3 py-3 text-left text-xs font-medium text-text-dim uppercase tracking-wider ${col.className || ""}`}
                   >
                     {col.label}
                   </th>
@@ -124,11 +124,11 @@ export function AveriaTable({
     return (
       <section className="mb-8">
         <div className="glass-card p-12 flex flex-col items-center justify-center text-center">
-          <AlertTriangle className="w-12 h-12 text-white/10 mb-4" />
-          <p className="text-lg font-medium text-white/50">
+          <AlertTriangle className="w-12 h-12 text-text-dim mb-4" />
+          <p className="text-lg font-medium text-text-muted">
             No hay reportes de avería
           </p>
-          <p className="text-sm text-white/30 mt-1">
+          <p className="text-sm text-text-dim mt-1">
             Los reportes de avería aparecerán aquí una vez que sean
             registrados.
           </p>
@@ -140,14 +140,14 @@ export function AveriaTable({
   return (
     <section className="mb-8">
       {!isMobile && (
-        <div className="overflow-x-auto rounded-xl border border-white/5">
+        <div className="overflow-x-auto rounded-xl border border-border-subtle">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/5 bg-white/[0.02]">
+              <tr className="border-b border-border-subtle bg-bg-elevated">
                 {COLUMNS.map((col) => (
                   <th
                     key={col.key}
-                    className={`px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider ${col.className || ""}`}
+                    className={`px-3 py-3 text-left text-xs font-medium text-text-dim uppercase tracking-wider ${col.className || ""}`}
                   >
                     {col.label}
                   </th>
@@ -160,14 +160,14 @@ export function AveriaTable({
                 return (
                   <tr
                     key={averia.id}
-                    className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
+                    className="border-b border-border-subtle hover:bg-bg-elevated transition-colors"
                   >
-                    <td className="px-3 py-3 text-white/60">{averia.id}</td>
+                    <td className="px-3 py-3 text-text-muted">{averia.id}</td>
                     <td className="px-3 py-3">
-                      <div className="font-medium text-white">
+                      <div className="font-medium text-text-primary">
                         {averia.vehiculo_matricula}
                       </div>
-                      <div className="text-xs text-white/40">
+                      <div className="text-xs text-text-dim">
                         {averia.vehiculo_modelo}
                       </div>
                     </td>
@@ -177,13 +177,13 @@ export function AveriaTable({
                     <td className="px-3 py-3">
                       <EstadoBadge estado={averia.estado} />
                     </td>
-                    <td className="px-3 py-3 text-white/70 max-w-xs truncate">
+                    <td className="px-3 py-3 text-text-primary max-w-xs truncate">
                       {averia.descripcion || "—"}
                     </td>
-                    <td className="px-3 py-3 text-white/60 text-xs whitespace-nowrap">
+                    <td className="px-3 py-3 text-text-muted text-xs whitespace-nowrap">
                       {formatDate(averia.fecha_reporte)}
                     </td>
-                    <td className="px-3 py-3 text-white/60">
+                    <td className="px-3 py-3 text-text-muted">
                       {averia.creado_por_nombre || "—"}
                     </td>
                     <td className="px-3 py-3">
@@ -215,14 +215,14 @@ export function AveriaTable({
               <div key={averia.id} className="glass-card p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-white/5">
-                      <AlertTriangle className="w-5 h-5 text-white/40" />
+                    <div className="p-2 rounded-lg bg-bg-elevated">
+                      <AlertTriangle className="w-5 h-5 text-text-dim" />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-white">
+                      <p className="text-sm font-semibold text-text-primary">
                         {averia.vehiculo_matricula}
                       </p>
-                      <p className="text-xs text-white/50">
+                      <p className="text-xs text-text-muted">
                         {averia.vehiculo_modelo}
                       </p>
                     </div>
@@ -247,25 +247,25 @@ export function AveriaTable({
 
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                   <div>
-                    <span className="text-white/40">ID: </span>
-                    <span className="text-white/70">{averia.id}</span>
+                    <span className="text-text-dim">ID: </span>
+                    <span className="text-text-primary">{averia.id}</span>
                   </div>
                   <div>
-                    <span className="text-white/40">Reportó: </span>
-                    <span className="text-white/70">
+                    <span className="text-text-dim">Reportó: </span>
+                    <span className="text-text-primary">
                       {averia.creado_por_nombre || "—"}
                     </span>
                   </div>
                   <div className="col-span-2">
-                    <span className="text-white/40">Fecha: </span>
-                    <span className="text-white/70">
+                    <span className="text-text-dim">Fecha: </span>
+                    <span className="text-text-primary">
                       {formatDate(averia.fecha_reporte)}
                     </span>
                   </div>
                   {averia.descripcion && (
                     <div className="col-span-2">
-                      <span className="text-white/40">Descripción: </span>
-                      <span className="text-white/70">
+                      <span className="text-text-dim">Descripción: </span>
+                      <span className="text-text-primary">
                         {averia.descripcion}
                       </span>
                     </div>
@@ -278,7 +278,7 @@ export function AveriaTable({
       )}
 
       <div className="flex items-center justify-between mt-4 px-1">
-        <p className="text-sm text-white/40">
+        <p className="text-sm text-text-dim">
           Página {page} de {totalPages}
         </p>
         <div className="flex items-center gap-2">
@@ -286,9 +286,9 @@ export function AveriaTable({
             type="button"
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
-              bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
-              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-text-muted
+              bg-bg-elevated rounded-lg hover:bg-bg-hover hover:text-text-primary
+              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-bg-elevated disabled:hover:text-text-muted
               transition-all"
             aria-label="Anterior"
           >
@@ -299,9 +299,9 @@ export function AveriaTable({
             type="button"
             onClick={() => onPageChange(page + 1)}
             disabled={page >= totalPages}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
-              bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
-              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-text-muted
+              bg-bg-elevated rounded-lg hover:bg-bg-hover hover:text-text-primary
+              disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-bg-elevated disabled:hover:text-text-muted
               transition-all"
             aria-label="Siguiente"
           >

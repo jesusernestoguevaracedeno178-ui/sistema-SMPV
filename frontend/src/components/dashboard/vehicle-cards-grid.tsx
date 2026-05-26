@@ -30,7 +30,7 @@ export function VehicleCardsGrid({ vehicles, loading }: VehicleCardsGridProps) {
   if (loading) {
     return (
       <section className="mb-8" data-testid="vehicle-grid-loading">
-        <h2 className="text-lg font-semibold text-white/80 mb-4">Vehículos</h2>
+        <h2 className="text-lg font-semibold text-text-primary mb-4">Vehículos</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <SkeletonVehicleCard />
           <SkeletonVehicleCard />
@@ -43,9 +43,9 @@ export function VehicleCardsGrid({ vehicles, loading }: VehicleCardsGridProps) {
   if (!vehicles || vehicles.length === 0) {
     return (
       <section className="mb-8">
-        <h2 className="text-lg font-semibold text-white/80 mb-4">Vehículos</h2>
+        <h2 className="text-lg font-semibold text-text-primary mb-4">Vehículos</h2>
         <div className="glass-card p-8 text-center">
-          <p className="text-white/30 text-sm">No hay vehículos registrados</p>
+          <p className="text-text-dim text-sm">No hay vehículos registrados</p>
         </div>
       </section>
     );
@@ -55,8 +55,8 @@ export function VehicleCardsGrid({ vehicles, loading }: VehicleCardsGridProps) {
 
   return (
     <section className="mb-8">
-      <h2 className="text-lg font-semibold text-white/80 mb-4">Vehículos</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="vehicle-grid">
+        <h2 className="text-lg font-semibold text-text-primary mb-4">Vehículos</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="vehicle-grid">
         {displayVehicles.map((vehicle) => (
           <VehicleCard key={vehicle.id} vehicle={vehicle} />
         ))}

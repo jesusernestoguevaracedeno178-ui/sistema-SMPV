@@ -163,7 +163,7 @@ export function ProfileTab() {
 
   if (fetchError) {
     return (
-      <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-6">
+      <div className="rounded-xl border border-border bg-bg-elevated p-6">
         <p className="text-sm text-rose-200">{fetchError}</p>
         <button
           onClick={loadProfile}
@@ -180,8 +180,8 @@ export function ProfileTab() {
   return (
     <div className="space-y-6">
       {/* User Profile Card */}
-      <div className="rounded-xl border border-white/10 bg-white/5 p-6">
-        <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white/50">
+      <div className="rounded-xl border border-border bg-bg-elevated p-6">
+        <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-text-muted">
           Información de usuario
         </h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -213,15 +213,15 @@ export function ProfileTab() {
       </div>
 
       {/* Password Change Section */}
-      <div className="rounded-xl border border-white/10 bg-white/5 p-6">
+      <div className="rounded-xl border border-border bg-bg-elevated p-6">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-white/50">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-text-muted">
             Contraseña
           </h3>
           {!showForm && (
             <button
               onClick={handleToggleForm}
-              className="rounded-lg bg-white/10 px-4 py-2 text-xs font-medium text-white/80 hover:bg-white/20 transition-colors"
+              className="rounded-lg bg-bg-hover px-4 py-2 text-xs font-medium text-text-primary hover:bg-bg-hover transition-colors"
             >
               Cambiar contraseña
             </button>
@@ -281,7 +281,7 @@ export function ProfileTab() {
                 type="button"
                 onClick={handleCancelForm}
                 disabled={submitting}
-                className="rounded-lg bg-white/10 px-4 py-2 text-xs font-medium text-white/70 hover:bg-white/20 transition-colors disabled:opacity-50"
+                className="rounded-lg bg-bg-hover px-4 py-2 text-xs font-medium text-text-muted hover:bg-bg-hover transition-colors disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -298,8 +298,8 @@ export function ProfileTab() {
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="mb-0.5 text-xs font-medium text-white/40">{label}</p>
-      <p className="text-sm text-white/90">{value}</p>
+      <p className="mb-0.5 text-xs font-medium text-text-dim">{label}</p>
+      <p className="text-sm text-text-primary">{value}</p>
     </div>
   );
 }
@@ -329,7 +329,7 @@ function EmailField({
 }) {
   return (
     <div>
-      <p className="mb-0.5 text-xs font-medium text-white/40">Correo electrónico</p>
+      <p className="mb-0.5 text-xs font-medium text-text-dim">Correo electrónico</p>
 
       {isEditing ? (
         <div className="space-y-2">
@@ -338,7 +338,7 @@ function EmailField({
               type="email"
               value={draft}
               onChange={(e) => onDraftChange(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/90 placeholder-white/30 outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/30 transition-colors"
+              className="w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary placeholder-text-dim outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/30 transition-colors"
               aria-label="Nuevo correo electrónico"
             />
             <button
@@ -354,7 +354,7 @@ function EmailField({
               type="button"
               onClick={onCancel}
               disabled={submitting}
-              className="rounded-lg bg-white/10 px-3 py-2 text-xs font-medium text-white/70 hover:bg-white/20 transition-colors disabled:opacity-50 whitespace-nowrap"
+              className="rounded-lg bg-bg-hover px-3 py-2 text-xs font-medium text-text-muted hover:bg-bg-hover transition-colors disabled:opacity-50 whitespace-nowrap"
               aria-label="Cancelar edición"
             >
               Cancelar
@@ -369,11 +369,11 @@ function EmailField({
         </div>
       ) : (
         <div className="flex items-center gap-2">
-          <p className="text-sm text-white/90">{email}</p>
+          <p className="text-sm text-text-primary">{email}</p>
           <button
             type="button"
             onClick={onEdit}
-            className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-medium text-white/60 hover:bg-white/20 hover:text-white/80 transition-colors"
+            className="rounded-lg bg-bg-hover px-2.5 py-1 text-xs font-medium text-text-muted hover:bg-bg-hover hover:text-text-primary transition-colors"
             aria-label="Editar correo"
           >
             Editar
@@ -404,7 +404,7 @@ function FormField({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-white/60">
+      <label className="mb-1 block text-xs font-medium text-text-dim">
         {label}
       </label>
       <input
@@ -412,7 +412,7 @@ function FormField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required={required}
-        className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/90 placeholder-white/30 outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/30 transition-colors"
+        className="w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary placeholder-text-dim outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/30 transition-colors"
         aria-label={label}
       />
     </div>

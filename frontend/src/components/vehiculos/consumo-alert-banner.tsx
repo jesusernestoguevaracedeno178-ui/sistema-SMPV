@@ -17,8 +17,8 @@ export function ConsumoAlerta({ consumo }: ConsumoAlertaProps) {
       data-exceeded={isExceeded}
       className={`mb-6 p-4 rounded-xl border backdrop-blur-sm flex items-center gap-3 ${
         isExceeded
-          ? "bg-rose-500/10 border-rose-500/20"
-          : "bg-emerald-500/10 border-emerald-500/20"
+          ? "bg-bg-elevated border-border"
+          : "bg-bg-elevated border-border"
       }`}
     >
       {isExceeded ? (
@@ -59,7 +59,7 @@ export function ConsumoAlerta({ consumo }: ConsumoAlertaProps) {
         >
           {consumo.liters_per_km.toFixed(3)} L/km
         </p>
-        <p className="text-xs text-white/40">
+        <p className="text-xs text-text-dim">
           {consumo.km_difference.toLocaleString()} km recorridos
         </p>
       </div>

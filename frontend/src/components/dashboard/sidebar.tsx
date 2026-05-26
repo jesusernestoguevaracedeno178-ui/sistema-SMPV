@@ -74,11 +74,11 @@ function NavItemLink({
 function FleetStatusCardSkeleton() {
   return (
     <div className="glass-card mx-3 mb-4 p-3">
-      <p className="text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">
-        Flota en sitio
-      </p>
-      <div className="flex items-center gap-3">
-        <div className="skeleton h-20 w-20 rounded-full flex-shrink-0" />
+        <p className="text-xs font-medium text-text-muted mb-2 uppercase tracking-wider">
+          Flota en sitio
+        </p>
+        <div className="flex items-center gap-3">
+          <div className="skeleton h-20 w-20 rounded-full flex-shrink-0" />
         <div className="flex flex-col gap-2 flex-1">
           <div className="skeleton h-3 w-16 rounded" />
           <div className="skeleton h-3 w-20 rounded" />
@@ -108,7 +108,7 @@ function FleetStatusCard({
 
   return (
     <div className="glass-card mx-3 mb-4 p-3">
-      <p className="text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">
+      <p className="text-xs font-medium text-text-muted mb-2 uppercase tracking-wider">
         Flota en sitio
       </p>
       <div className="flex items-center gap-3">
@@ -162,8 +162,8 @@ function FleetStatusCard({
                 className="h-2 w-2 rounded-full flex-shrink-0"
                 style={{ backgroundColor: item.color }}
               />
-              <span className="text-xs text-white/60 flex-1">{item.label}</span>
-              <span className="text-xs text-white/80 font-medium">{item.count}</span>
+              <span className="text-xs text-text-muted flex-1">{item.label}</span>
+              <span className="text-xs text-text-primary font-medium">{item.count}</span>
             </div>
           ))}
         </div>
@@ -189,16 +189,16 @@ export function Sidebar({
     <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
       {/* Logo */}
       {!collapsed && (
-        <div className="flex flex-col items-start px-5 pt-6 pb-6 border-b border-white/5">
+        <div className="flex flex-col items-start px-5 pt-6 pb-6 border-b border-border-subtle">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-              <Truck className="h-5 w-5 text-white" />
+              <Truck className="h-5 w-5 text-text-primary" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-white tracking-tight">
+              <h1 className="text-lg font-bold text-text-primary tracking-tight">
                 MUNI FLOTA
               </h1>
-              <p className="text-[10px] text-white/40 leading-tight max-w-[180px]">
+              <p className="text-[10px] text-text-dim leading-tight max-w-[180px]">
                 Sistema de Mantenimiento Preventivo Municipal
               </p>
             </div>

@@ -32,7 +32,7 @@ function formatDate(iso: string): string {
 
 function SkeletonRow() {
   return (
-    <tr className="border-b border-white/5">
+    <tr className="border-b border-border-subtle">
       {COLUMNS.map((col) => (
         <td key={col.key} className="px-3 py-3">
           <div className="skeleton h-4 w-full rounded" />
@@ -52,17 +52,17 @@ export function RegistroDiarioList({
   if (loading) {
     return (
       <section className="mb-8" data-testid="registro-diario-list">
-        <h2 className="text-lg font-semibold text-white/80 mb-4">
+        <h2 className="text-lg font-semibold text-text-primary mb-4">
           Registros Diarios
         </h2>
-        <div className="overflow-x-auto rounded-xl border border-white/5">
+        <div className="overflow-x-auto rounded-xl border border-border-subtle">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/5 bg-white/[0.02]">
+              <tr className="border-b border-border-subtle bg-bg-elevated">
                 {COLUMNS.map((col) => (
                   <th
                     key={col.key}
-                    className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider"
+                    className="px-3 py-3 text-left text-xs font-medium text-text-dim uppercase tracking-wider"
                   >
                     {col.label}
                   </th>
@@ -82,29 +82,29 @@ export function RegistroDiarioList({
 
   return (
     <section className="mb-8" data-testid="registro-diario-list">
-      <h2 className="text-lg font-semibold text-white/80 mb-4">
+      <h2 className="text-lg font-semibold text-text-primary mb-4">
         Registros Diarios
       </h2>
 
       {records.length === 0 ? (
         <div className="glass-card p-12 flex flex-col items-center justify-center text-center">
-          <ClipboardList className="w-12 h-12 text-white/10 mb-4" />
-          <p className="text-lg font-medium text-white/50">
+          <ClipboardList className="w-12 h-12 text-text-dim mb-4" />
+          <p className="text-lg font-medium text-text-muted">
             No hay registros diarios
           </p>
-          <p className="text-sm text-white/30 mt-1">
+          <p className="text-sm text-text-dim mt-1">
             Registra la primera lectura de kilometraje y combustible.
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-white/5">
+        <div className="overflow-x-auto rounded-xl border border-border-subtle">
           <table className="w-full text-sm" data-testid="daily-records-table">
             <thead>
-              <tr className="border-b border-white/5 bg-white/[0.02]">
+              <tr className="border-b border-border-subtle bg-bg-elevated">
                 {COLUMNS.map((col) => (
                   <th
                     key={col.key}
-                    className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider"
+                    className="px-3 py-3 text-left text-xs font-medium text-text-dim uppercase tracking-wider"
                   >
                     {col.label}
                   </th>
@@ -115,18 +115,18 @@ export function RegistroDiarioList({
               {records.map((record) => (
                 <tr
                   key={record.id}
-                  className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
+                  className="border-b border-border-subtle hover:bg-bg-elevated transition-colors"
                 >
-                  <td className="px-3 py-3 text-white/70">
+                  <td className="px-3 py-3 text-text-primary">
                     {formatDate(record.fecha)}
                   </td>
-                  <td className="px-3 py-3 font-medium text-white">
+                  <td className="px-3 py-3 font-medium text-text-primary">
                     {record.km_lectura.toLocaleString()}
                   </td>
-                  <td className="px-3 py-3 text-white/70">
+                  <td className="px-3 py-3 text-text-primary">
                     {record.litros_combustible.toLocaleString()} L
                   </td>
-                  <td className="px-3 py-3 text-white/60 text-xs">
+                  <td className="px-3 py-3 text-text-muted text-xs">
                     {record.created_by_name || "—"}
                   </td>
                 </tr>
@@ -139,7 +139,7 @@ export function RegistroDiarioList({
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between mt-4 px-1">
-          <p className="text-sm text-white/40">
+          <p className="text-sm text-text-dim">
             Página {page} de {totalPages}
           </p>
           <div className="flex items-center gap-2">
@@ -147,9 +147,9 @@ export function RegistroDiarioList({
               type="button"
               onClick={() => onPageChange(page - 1)}
               disabled={page <= 1}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
-                bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
-                disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-text-muted
+                bg-bg-elevated rounded-lg hover:bg-bg-hover hover:text-text-primary
+                disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-bg-elevated disabled:hover:text-text-muted
                 transition-all"
               aria-label="Anterior"
             >
@@ -160,9 +160,9 @@ export function RegistroDiarioList({
               type="button"
               onClick={() => onPageChange(page + 1)}
               disabled={page >= totalPages}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
-                bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
-                disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-text-muted
+                bg-bg-elevated rounded-lg hover:bg-bg-hover hover:text-text-primary
+                disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-bg-elevated disabled:hover:text-text-muted
                 transition-all"
               aria-label="Siguiente"
             >

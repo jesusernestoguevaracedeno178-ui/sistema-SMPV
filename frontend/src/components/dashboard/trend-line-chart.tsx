@@ -13,8 +13,8 @@ import {
 
 const CHART_BLUE = "#3b82f6";
 const CHART_ORANGE = "#f97316";
-const CHART_TEXT = "rgba(255, 255, 255, 0.5)";
-const CHART_GRID = "rgba(255, 255, 255, 0.06)";
+const CHART_TEXT = "var(--text-muted)";
+const CHART_GRID = "var(--border-subtle)";
 
 export interface TrendDataPoint {
   month: string;
@@ -40,9 +40,9 @@ export function TrendLineChart({ data, loading }: TrendLineChartProps) {
   if (!data || data.length === 0) {
     return (
       <div className="glass-card p-5">
-        <h3 className="text-sm font-medium text-white/50 mb-4">Tendencia MTBF / MTTR</h3>
+        <h3 className="text-sm font-medium text-text-muted mb-4">Tendencia MTBF / MTTR</h3>
         <div className="h-48 flex items-center justify-center">
-          <p className="text-white/30 text-sm">Sin datos disponibles</p>
+          <p className="text-text-dim text-sm">Sin datos disponibles</p>
         </div>
       </div>
     );
@@ -50,7 +50,7 @@ export function TrendLineChart({ data, loading }: TrendLineChartProps) {
 
   return (
     <div className="glass-card p-5">
-      <h3 className="text-sm font-medium text-white/50 mb-4">Tendencia MTBF / MTTR</h3>
+      <h3 className="text-sm font-medium text-text-muted mb-4">Tendencia MTBF / MTTR</h3>
       <ResponsiveContainer width="100%" height={240}>
         <LineChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
@@ -67,10 +67,10 @@ export function TrendLineChart({ data, loading }: TrendLineChartProps) {
           />
           <Tooltip
             contentStyle={{
-              background: "rgba(11, 15, 26, 0.95)",
-              border: "1px solid rgba(255,255,255,0.1)",
+              background: "var(--bg-elevated)",
+              border: "1px solid var(--border)",
               borderRadius: "8px",
-              color: "#fff",
+              color: "var(--text-primary)",
               fontSize: "12px",
             }}
           />
