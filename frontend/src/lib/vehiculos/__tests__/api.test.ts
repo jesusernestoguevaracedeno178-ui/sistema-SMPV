@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { fetchVehiculos, fetchDailyRecords, createDailyRecord, fetchConsumo, createConsumoDiario, fetchConsumoMensual, fetchLimites, updateLimites } from "../api";
-import type { VehicleKpi, LimiteVehiculo, ConsumoMensual } from "../types";
+import type { LimiteVehiculo, ConsumoMensual } from "../types";
 
 const TOKEN = "test-access-token";
 
@@ -291,7 +291,7 @@ describe("fetchVehiculos", () => {
     expect(result.vehicles).toHaveLength(20);
   });
 
-  it("computes KPI from returned vehicles", async () => {
+  it("no longer returns kpi in fetchVehiculos response", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
@@ -315,36 +315,6 @@ describe("fetchVehiculos", () => {
                   operador_id: 1,
                   operador_nombre: "operador1",
                 },
-                {
-                  id: 2,
-                  matricula: "TLL002",
-                  modelo: "Ranger",
-                  brand: "Ford",
-                  year: 2021,
-                  type: "camioneta",
-                  estado: "en_taller",
-                  kilometraje_actual: 60000,
-                  fuel_consumption: 10.4,
-                  last_maint_date: "2026-01-05",
-                  next_maint_date: "2026-04-05T00:00:00Z",
-                  operador_id: 2,
-                  operador_nombre: "operador2",
-                },
-                {
-                  id: 3,
-                  matricula: "FDS003",
-                  modelo: "Gol",
-                  brand: "Volkswagen",
-                  year: 2018,
-                  type: "sedan",
-                  estado: "fuera_de_servicio",
-                  kilometraje_actual: 80000,
-                  fuel_consumption: 6.7,
-                  last_maint_date: "2025-08-10",
-                  next_maint_date: "2025-11-10T00:00:00Z",
-                  operador_id: 3,
-                  operador_nombre: "operador3",
-                },
               ],
             }),
           ),
@@ -352,23 +322,8 @@ describe("fetchVehiculos", () => {
     );
 
     const result = await fetchVehiculos({ token: TOKEN });
-    const expectedKeys: (keyof VehicleKpi)[] = [
-      "vehiculosActivos",
-      "enMantenimiento",
-      "fueraDeServicio",
-      "disponibilidadOperativa",
-      "consumoPromedio",
-      "proximosMantenimientos",
-    ];
-
-    for (const key of expectedKeys) {
-      expect(result.kpi).toHaveProperty(key);
-      expect(typeof result.kpi[key]).toBe("number");
-    }
-
-    expect(result.kpi.vehiculosActivos).toBe(1);
-    expect(result.kpi.enMantenimiento).toBe(1);
-    expect(result.kpi.fueraDeServicio).toBe(1);
+    // kpi is no longer computed by fetchVehiculos — use dedicated endpoint instead
+    expect(result).not.toHaveProperty("kpi");
   });
 
   it("throws error on non-ok response", async () => {

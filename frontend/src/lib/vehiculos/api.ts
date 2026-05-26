@@ -10,7 +10,6 @@ import type {
   DailyRecordFormData,
   ConsumoDiarioEntry,
 } from "./types";
-import { computeFleetKpi } from "./kpi-utils";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -28,7 +27,6 @@ export interface FetchVehiculosResponse {
   vehicles: Vehicle[];
   totalCount: number;
   totalPages: number;
-  kpi: VehicleKpi;
 }
 
 interface FetchRecordsOptions {
@@ -77,7 +75,7 @@ async function handleError(res: Response, fallback: string): Promise<never> {
 
 /**
  * Fetch paginated, filterable vehicle list from the backend.
- * Also computes fleet KPIs from the returned vehicles.
+ * Fleet KPIs are fetched separately via fetchVehiculosKpi.
  */
 export async function fetchVehiculos(
   params: FetchVehiculosParams,
@@ -105,9 +103,8 @@ export async function fetchVehiculos(
   const vehicles: Vehicle[] = (data.results ?? []).map(mapApiItem);
   const totalCount: number = data.count ?? 0;
   const totalPages: number = Math.ceil(totalCount / 20) || 1;
-  const kpi: VehicleKpi = computeFleetKpi(vehicles);
 
-  return { vehicles, totalCount, totalPages, kpi };
+  return { vehicles, totalCount, totalPages };
 }
 
 // ─── Fleet KPIs (separate endpoint) ─────────────────────────────────────

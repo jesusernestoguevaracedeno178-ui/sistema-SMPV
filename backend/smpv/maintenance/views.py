@@ -1,8 +1,9 @@
 from datetime import timedelta
 
-from django.db.models import Count, OuterRef, Subquery
+from django.db.models import Avg, Count, OuterRef, Q, Subquery
 from django.utils import timezone
 from rest_framework import mixins, viewsets
+from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.pagination import PageNumberPagination
@@ -76,6 +77,41 @@ class VehiculoViewSet(mixins.CreateModelMixin,
                 next_maint_date=Subquery(next_maint_subq),
             ).select_related('operador')
         return qs.order_by('id')
+
+    @action(detail=False, methods=["get"])
+    def kpi(self, request):
+        """Aggregate fleet KPIs: counts by estado, avg fuel, upcoming maintenance."""
+        total = Vehiculo.objects.count()
+
+        estados = Vehiculo.objects.aggregate(
+            vehiculosActivos=Count("pk", filter=Q(estado="activo")),
+            enMantenimiento=Count("pk", filter=Q(estado="en_taller")),
+            fueraDeServicio=Count("pk", filter=Q(estado="fuera_de_servicio")),
+        )
+
+        consumo_avg = Vehiculo.objects.aggregate(avg=Avg("fuelConsumption"))["avg"]
+
+        now = timezone.now()
+        treinta_dias = now + timedelta(days=30)
+        prox_mant = AlertaPreventiva.objects.filter(
+            estado="pendiente",
+            fecha_programada__gte=now,
+            fecha_programada__lte=treinta_dias,
+        ).count()
+
+        disponibilidad = 100.0 if total == 0 else round(
+            (estados["vehiculosActivos"] / total) * 100, 1,
+        )
+        consumo = round(consumo_avg or 0.0, 1)
+
+        return Response({
+            "vehiculosActivos": estados["vehiculosActivos"],
+            "enMantenimiento": estados["enMantenimiento"],
+            "fueraDeServicio": estados["fueraDeServicio"],
+            "disponibilidadOperativa": disponibilidad,
+            "consumoPromedio": consumo,
+            "proximosMantenimientos": prox_mant,
+        })
 
 
 class DashboardView(APIView):
