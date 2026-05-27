@@ -237,7 +237,7 @@ export default function NuevoInformePage() {
                 focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
                 hover:border-border transition-all duration-300
                 disabled:opacity-50 disabled:cursor-not-allowed
-                [&>option]:bg-[#0d111f] [&>option]:text-white"
+                [&>option]:bg-[#0d111f] [&>option]:text-text-primary"
             >
               <option value="">Seleccionar alerta...</option>
               {alertas.map((alerta) => (
@@ -335,7 +335,7 @@ export default function NuevoInformePage() {
                     focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
                     hover:border-border transition-all duration-300
                     disabled:opacity-50 disabled:cursor-not-allowed
-                    [&>option]:bg-[#0d111f] [&>option]:text-white"
+                    [&>option]:bg-[#0d111f] [&>option]:text-text-primary"
                 >
                   <option value="">Seleccionar pieza...</option>
                   {piezas.map((pieza) => (
@@ -378,7 +378,7 @@ export default function NuevoInformePage() {
                 }
                 className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/70 hover:bg-amber-500
                   disabled:bg-amber-500/30 disabled:cursor-not-allowed
-                  px-4 py-2.5 text-sm font-medium text-white transition-all"
+                  px-4 py-2.5 text-sm font-medium text-text-primary transition-all"
               >
                 <Plus className="h-4 w-4" />
                 Agregar
@@ -441,7 +441,7 @@ export default function NuevoInformePage() {
             }
             className="inline-flex items-center gap-2 rounded-xl bg-blue-500/80 hover:bg-blue-500
               disabled:bg-blue-500/30 disabled:cursor-not-allowed
-              px-6 py-2.5 text-sm font-medium text-white transition-all"
+              px-6 py-2.5 text-sm font-medium text-text-primary transition-all"
           >
             {submitting ? (
               <>

@@ -9,7 +9,7 @@ const actions = [
     icon: PlusCircle,
     href: "/vehiculos/nuevo",
     gradient: "from-cyan-500/20 to-blue-500/10 border-cyan-500/20",
-    iconColor: "text-cyan-400",
+    iconColor: "text-accent-cyan",
     hoverGlow: "hover:shadow-[0_0_25px_rgba(6,182,212,0.2)]",
   },
   {

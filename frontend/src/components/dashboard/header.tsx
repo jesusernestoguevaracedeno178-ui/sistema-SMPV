@@ -66,7 +66,7 @@ export function Header({ notificationCount = 3 }: HeaderProps) {
           {notificationCount > 0 && (
             <span
               data-testid="notification-badge"
-              className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] flex items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-text-primary px-1 shadow-lg shadow-red-500/30"
+              className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] flex items-center justify-center rounded-full bg-red-500 text-xs font-bold text-text-primary px-1 shadow-lg shadow-red-500/30"
             >
               {notificationCount > 99 ? "99+" : notificationCount}
             </span>

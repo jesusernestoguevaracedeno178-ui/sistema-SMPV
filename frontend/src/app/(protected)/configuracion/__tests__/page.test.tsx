@@ -99,7 +99,7 @@ describe("ConfiguracionPage", () => {
   it("defaults to Profile tab active", () => {
     renderPage();
     const perfilTab = screen.getByText("Perfil");
-    expect(perfilTab.className).toContain("text-cyan-400");
+    expect(perfilTab.className).toContain("text-accent-cyan");
   });
 
   it("renders profile info in the default Profile tab", async () => {

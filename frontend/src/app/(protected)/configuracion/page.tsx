@@ -64,7 +64,7 @@ export default function ConfiguracionPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
               activeTab === tab.id
-                ? "border-cyan-500 text-cyan-400"
+                ? "border-cyan-500 text-accent-cyan"
                 : "border-transparent text-text-dim hover:text-text-muted"
             }`}
           >

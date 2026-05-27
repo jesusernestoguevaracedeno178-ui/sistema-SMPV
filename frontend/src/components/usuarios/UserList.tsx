@@ -28,7 +28,7 @@ const ROL_COLORS: Record<string, string> = {
 };
 
 function RolBadge({ rol }: { rol: string }) {
-  const colorClass = ROL_COLORS[rol] || "bg-white/5 text-white/60 border-white/10";
+  const colorClass = ROL_COLORS[rol] || "bg-bg-elevated text-text-primary/60 border-border";
   return (
     <span
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${colorClass}`}
@@ -50,33 +50,33 @@ export function UserList({
   if (loading) {
     return (
       <section className="mb-8" data-testid="loading-skeleton">
-        <div className="overflow-x-auto rounded-xl border border-white/5">
+        <div className="overflow-x-auto rounded-xl border border-border-subtle">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/5 bg-white/[0.02]">
-                <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+              <tr className="border-b border-border-subtle bg-bg-elevated">
+                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                   ID
                 </th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                   Nombre
                 </th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                   Email
                 </th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                   Rol
                 </th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                   Estado
                 </th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                   Acciones
                 </th>
               </tr>
             </thead>
             <tbody>
               {Array.from({ length: 3 }).map((_, i) => (
-                <tr key={i} className="border-b border-white/5">
+                <tr key={i} className="border-b border-border-subtle">
                   {Array.from({ length: 6 }).map((_, j) => (
                     <td key={j} className="px-3 py-3">
                       <div className="skeleton h-4 w-full rounded" />
@@ -117,11 +117,11 @@ export function UserList({
     return (
       <section className="mb-8">
         <div className="glass-card p-12 flex flex-col items-center justify-center text-center">
-          <Users className="w-12 h-12 text-white/10 mb-4" />
-          <p className="text-lg font-medium text-white/50">
+          <Users className="w-12 h-12 text-text-dim mb-4" />
+          <p className="text-lg font-medium text-text-muted">
             No hay usuarios registrados
           </p>
-          <p className="text-sm text-white/30 mt-1">
+          <p className="text-sm text-text-dim mt-1">
             Comienza creando un nuevo usuario.
           </p>
         </div>
@@ -133,26 +133,26 @@ export function UserList({
 
   return (
     <section className="mb-8">
-      <div className="overflow-x-auto rounded-xl border border-white/5">
+      <div className="overflow-x-auto rounded-xl border border-border-subtle">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/5 bg-white/[0.02]">
-              <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+            <tr className="border-b border-border-subtle bg-bg-elevated">
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 ID
               </th>
-              <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Nombre
               </th>
-              <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Email
               </th>
-              <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Rol
               </th>
-              <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Estado
               </th>
-              <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Acciones
               </th>
             </tr>
@@ -166,13 +166,13 @@ export function UserList({
               return (
                 <tr
                   key={user.id}
-                  className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
+                  className="border-b border-border-subtle hover:bg-bg-elevated transition-colors"
                 >
-                  <td className="px-3 py-3 text-white/50 text-xs">{user.id}</td>
-                  <td className="px-3 py-3 font-medium text-white">
+                  <td className="px-3 py-3 text-text-muted text-xs">{user.id}</td>
+                  <td className="px-3 py-3 font-medium text-text-primary">
                     {user.full_name}
                   </td>
-                  <td className="px-3 py-3 text-white/70">{user.email}</td>
+                  <td className="px-3 py-3 text-text-primary/70">{user.email}</td>
                   <td className="px-3 py-3">
                     <RolBadge rol={user.rol} />
                   </td>
@@ -197,8 +197,8 @@ export function UserList({
                         }
                         className={`p-1.5 rounded-lg transition-all ${
                           cannotDelete
-                            ? "text-white/10 cursor-not-allowed"
-                            : "text-white/40 hover:text-rose-400 hover:bg-white/5"
+                            ? "text-text-dim cursor-not-allowed"
+                            : "text-text-muted hover:text-rose-400 hover:bg-bg-elevated"
                         }`}
                         aria-label={`Eliminar ${user.full_name}`}
                       >

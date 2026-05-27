@@ -90,10 +90,10 @@ export function PiezaForm({
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white">
+        <h1 className="text-2xl font-bold text-text-primary">
           {isCreate ? "Registrar Nueva Pieza" : "Editar Pieza"}
         </h1>
-        <p className="text-sm text-white/50 mt-1">
+        <p className="text-sm text-text-muted mt-1">
           {isCreate
             ? "Complete el formulario para registrar una nueva pieza o repuesto en el inventario del taller"
             : "Modifique los datos de la pieza o repuesto"}
@@ -149,7 +149,7 @@ export function PiezaForm({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-white mb-2">
+            <label className="block text-sm font-medium text-text-primary mb-2">
               Económico Asignado *
             </label>
             <EconomicoSelect
@@ -163,7 +163,7 @@ export function PiezaForm({
 
         <div className="grid grid-cols-1 gap-4">
           <div>
-            <label className="block text-sm font-medium text-white mb-2">
+            <label className="block text-sm font-medium text-text-primary mb-2">
               Descripción
             </label>
             <textarea
@@ -173,9 +173,9 @@ export function PiezaForm({
               onChange={(e) => setDescripcion(e.target.value)}
               disabled={loading}
               rows={3}
-              className="w-full rounded-xl bg-white/5 backdrop-blur-xl border border-white/10 text-white px-4 py-4 text-sm
+              className="w-full rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary px-4 py-4 text-sm
                 focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
-                hover:border-white/20 transition-all duration-300 placeholder:text-white/30
+                hover:border-border transition-all duration-300 placeholder:text-text-dim
                 disabled:opacity-50 disabled:cursor-not-allowed resize-none"
             />
           </div>

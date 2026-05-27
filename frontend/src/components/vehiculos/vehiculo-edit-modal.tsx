@@ -115,7 +115,7 @@ export function VehiculoEditModal({
           {/* Modal */}
           <motion.div
             key="edit-modal-card"
-            className="relative w-full max-w-lg mx-4 rounded-xl border border-white/10 bg-[#0a0f1e] shadow-2xl overflow-hidden"
+            className="relative w-full max-w-lg mx-4 rounded-xl border border-border bg-[#0a0f1e] shadow-2xl overflow-hidden"
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -124,12 +124,12 @@ export function VehiculoEditModal({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/5">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-white/5">
-                  <Truck className="w-5 h-5 text-white/60" />
+                <div className="p-2 rounded-lg bg-bg-elevated">
+                  <Truck className="w-5 h-5 text-text-primary/60" />
                 </div>
-                <h2 className="text-lg font-semibold text-white">
+                <h2 className="text-lg font-semibold text-text-primary">
                   Editar Vehículo
                 </h2>
               </div>
@@ -137,7 +137,7 @@ export function VehiculoEditModal({
                 type="button"
                 onClick={handleCancel}
                 disabled={saving}
-                className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-white transition-all"
+                className="p-1.5 rounded-lg hover:bg-bg-hover text-text-muted hover:text-text-primary transition-all"
                 aria-label="Cerrar"
               >
                 <X className="w-5 h-5" />

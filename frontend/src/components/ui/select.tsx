@@ -23,12 +23,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           id={selectId}
           className={`
-            w-full rounded-xl bg-white/5 backdrop-blur-xl
-            border border-white/10 text-white px-4 py-4 text-sm
+            w-full rounded-xl bg-bg-elevated backdrop-blur-xl
+            border border-border text-text-primary px-4 py-4 text-sm
             focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
-            hover:border-white/20 transition-all duration-300
+            hover:border-border transition-all duration-300
             disabled:opacity-50 disabled:cursor-not-allowed
-            [&>option]:bg-[#0d111f] [&>option]:text-white
+            [&>option]:bg-[#0d111f] [&>option]:text-text-primary
             ${error ? "border-red-400/70 focus:ring-red-500/50" : ""}
             ${className}
           `}

@@ -10,12 +10,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const isDisabled = disabled || loading;
 
     const variants: Record<string, string> = {
-      primary: "bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500",
+      primary: "bg-blue-600 text-text-primary hover:bg-blue-700 focus:ring-blue-500",
       secondary: "bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 focus:ring-gray-400",
       ghost: "bg-transparent text-foreground hover:bg-gray-100 dark:hover:bg-gray-800 focus:ring-gray-400",
       gradient: `
         bg-gradient-to-r from-blue-600 to-blue-500
-        text-white font-semibold
+        text-text-primary font-semibold
         shadow-lg shadow-blue-500/25
         hover:shadow-xl hover:shadow-blue-500/30 hover:brightness-110
         active:scale-[0.98]

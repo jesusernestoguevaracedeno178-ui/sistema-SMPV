@@ -9,7 +9,7 @@ export function DisponibilidadBadge({ disponible }: DisponibilidadBadgeProps) {
       data-disponible={disponible}
       className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${
         disponible
-          ? "bg-cyan-500/15 text-cyan-400"
+          ? "bg-cyan-500/15 text-accent-cyan"
           : "bg-gray-500/15 text-gray-400"
       }`}
     >

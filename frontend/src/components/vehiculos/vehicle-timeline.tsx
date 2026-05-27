@@ -37,7 +37,7 @@ const TIPO_CONFIG = {
     label: "Combustible",
     badgeClass:
       "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30",
-    iconClass: "text-cyan-400",
+    iconClass: "text-accent-cyan",
     borderClass: "border-l-cyan-500/50",
   },
   averia: {

@@ -30,7 +30,7 @@ export function AppearanceTab() {
             onClick={() => setTheme("dark")}
             className={`flex items-center gap-3 rounded-xl border px-5 py-4 transition-colors ${
               theme === "dark"
-                ? "border-cyan-500/50 bg-cyan-500/10 text-cyan-400"
+                ? "border-cyan-500/50 bg-cyan-500/10 text-accent-cyan"
                 : "border-border text-text-muted hover:border-border hover:text-text-primary"
             }`}
           >
@@ -42,7 +42,7 @@ export function AppearanceTab() {
             onClick={() => setTheme("light")}
             className={`flex items-center gap-3 rounded-xl border px-5 py-4 transition-colors ${
               theme === "light"
-                ? "border-cyan-500/50 bg-cyan-500/10 text-cyan-400"
+                ? "border-cyan-500/50 bg-cyan-500/10 text-accent-cyan"
                 : "border-border text-text-muted hover:border-border hover:text-text-primary"
             }`}
           >
@@ -66,7 +66,7 @@ export function AppearanceTab() {
               onClick={() => setFontSize(option.id)}
               className={`flex flex-col items-center gap-2 rounded-xl border px-6 py-4 transition-colors ${
                 fontSize === option.id
-                  ? "border-cyan-500/50 bg-cyan-500/10 text-cyan-400"
+                  ? "border-cyan-500/50 bg-cyan-500/10 text-accent-cyan"
                 : "border-border text-text-muted hover:border-border hover:text-text-primary"
               }`}
             >

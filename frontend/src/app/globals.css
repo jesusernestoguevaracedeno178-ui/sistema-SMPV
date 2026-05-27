@@ -18,6 +18,10 @@
   --sidebar-bg: linear-gradient(180deg, #0a1628, #0d1f3a);
   --header-bg: linear-gradient(180deg, #0a1628, #0f1f3a);
   --content-bg: linear-gradient(135deg, #0f172a, #0a1628, #0d1f3a);
+
+  /* ── Accent colors ─────────────────────────── */
+  --accent-blue: #60a5fa;
+  --accent-cyan: #22d3ee;
 }
 
 /* ── Dark Theme (explicit) ──────────────────────── */
@@ -39,6 +43,10 @@
   --sidebar-bg: linear-gradient(180deg, #0a1628, #0d1f3a);
   --header-bg: linear-gradient(180deg, #0a1628, #0f1f3a);
   --content-bg: linear-gradient(135deg, #0f172a, #0a1628, #0d1f3a);
+
+  /* ── Accent colors ─────────────────────────── */
+  --accent-blue: #60a5fa;
+  --accent-cyan: #22d3ee;
 }
 
 /* ── Light Theme ───────────────────────────────── */
@@ -64,6 +72,10 @@
   --sidebar-bg: linear-gradient(180deg, #f1f5f9, #e2e8f0);
   --header-bg: linear-gradient(180deg, #f1f5f9, #e2e8f0);
   --content-bg: linear-gradient(135deg, #f8fafc, #f1f5f9, #e2e8f0);
+
+  /* ── Accent colors ─────────────────────────── */
+  --accent-blue: #2563eb;
+  --accent-cyan: #0891b2;
 }
 
 @theme inline {
@@ -96,6 +108,10 @@
   --color-bg-hover: var(--bg-hover);
   --color-border: var(--border);
   --color-border-subtle: var(--border-subtle);
+
+  /* Accent colors */
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-cyan: var(--accent-cyan);
 }
 
 html {
@@ -162,7 +178,7 @@ body {
   margin: 0 8px;
   border-radius: 10px;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   transition: all 0.15s ease;
   text-decoration: none;

@@ -118,7 +118,7 @@ export function UserMenu() {
               </p>
               <span
                 data-testid="user-menu-role"
-                className="inline-block mt-2 px-2 py-0.5 text-[10px] font-medium rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20"
+                className="inline-block mt-2 px-2 py-0.5 text-xs font-medium rounded-full bg-accent-blue/10 text-accent-blue border border-accent-blue/20"
               >
                 {user.rol_display}
               </span>

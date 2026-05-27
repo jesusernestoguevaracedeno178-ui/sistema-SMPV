@@ -272,11 +272,11 @@ export function VehiculoDetailModal({
 
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <div className="flex items-center gap-2 text-sm text-text-primary">
-                    <Fuel className="w-4 h-4 text-blue-400" />
+                    <Fuel className="w-4 h-4 text-accent-blue" />
                     <span>{consumo.combustible_total.toFixed(1)} L</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm text-text-primary">
-                    <Gauge className="w-4 h-4 text-blue-400" />
+                    <Gauge className="w-4 h-4 text-accent-blue" />
                     <span>{consumo.km_total.toLocaleString()} km</span>
                   </div>
                 </div>
@@ -296,7 +296,7 @@ export function VehiculoDetailModal({
                           setEditingLimits(true);
                         }
                       }}
-                      className="text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                      className="text-xs text-accent-blue hover:text-blue-300 transition-colors"
                     >
                       {editingLimits ? "Guardar" : "Editar"}
                     </button>

@@ -198,7 +198,7 @@ export function Sidebar({
               <h1 className="text-lg font-bold text-text-primary tracking-tight">
                 MUNI FLOTA
               </h1>
-              <p className="text-[10px] text-text-dim leading-tight max-w-[180px]">
+              <p className="text-xs text-text-dim leading-tight max-w-[180px]">
                 Sistema de Mantenimiento Preventivo Municipal
               </p>
             </div>

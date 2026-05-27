@@ -88,7 +88,7 @@ function TabBar({
             data-testid={`tab-${tab.key}`}
             className={`px-4 py-2.5 text-sm font-medium transition-colors relative ${
               isActive
-                ? "text-blue-400 border-b-2 border-blue-500"
+                ? "text-accent-blue border-b-2 border-blue-500"
                 : "text-text-muted hover:text-text-secondary"
             }`}
           >

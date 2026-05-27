@@ -192,7 +192,7 @@ export function AveriaTable({
                           type="button"
                           onClick={() => onStatusChange(averia, nextStatus)}
                           className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium
-                            bg-blue-500/10 text-blue-400 rounded-lg hover:bg-blue-500/20
+                            bg-accent-blue/10 text-accent-blue rounded-lg hover:bg-accent-blue/20
                             transition-all"
                         >
                           {STATUS_ACTION_LABEL[averia.estado]}
@@ -232,7 +232,7 @@ export function AveriaTable({
                       type="button"
                       onClick={() => onStatusChange(averia, nextStatus)}
                       className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium
-                        bg-blue-500/10 text-blue-400 rounded-lg hover:bg-blue-500/20
+                        bg-accent-blue/10 text-accent-blue rounded-lg hover:bg-accent-blue/20
                         transition-all"
                     >
                       {STATUS_ACTION_LABEL[averia.estado]}

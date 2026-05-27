@@ -19,7 +19,7 @@ function formatDate(dateStr: string): string {
 const typeConfig: Record<string, { label: string; dotClass: string; badgeClass: string }> = {
   averia: { label: "Avería", dotClass: "bg-red-500", badgeClass: "bg-red-500/15 text-red-400" },
   alerta: { label: "Alerta", dotClass: "bg-amber-500", badgeClass: "bg-amber-500/15 text-amber-400" },
-  informe: { label: "Informe", dotClass: "bg-blue-500", badgeClass: "bg-blue-500/15 text-blue-400" },
+  informe: { label: "Informe", dotClass: "bg-blue-500", badgeClass: "bg-blue-500/15 text-accent-blue" },
 };
 
 function SkeletonRow() {
@@ -99,7 +99,7 @@ export function ActivityTable({ activities, loading }: ActivityTableProps) {
               return (
                 <tr
                   key={activity.id}
-                  className={`border-b border-border-subtle last:border-0 ${index % 2 === 1 ? "bg-white/[0.02]" : ""}`}
+                  className={`border-b border-border-subtle last:border-0 ${index % 2 === 1 ? "bg-bg-elevated" : ""}`}
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">

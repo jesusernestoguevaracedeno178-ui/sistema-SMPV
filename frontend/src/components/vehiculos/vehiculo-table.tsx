@@ -92,9 +92,9 @@ function SortIcon({
     return <ArrowUpDown className="w-3.5 h-3.5 opacity-40 group-hover:opacity-70" />;
   }
   return currentSort.direction === "asc" ? (
-    <ArrowUp className="w-3.5 h-3.5 text-blue-400" />
+    <ArrowUp className="w-3.5 h-3.5 text-accent-blue" />
   ) : (
-    <ArrowDown className="w-3.5 h-3.5 text-blue-400" />
+    <ArrowDown className="w-3.5 h-3.5 text-accent-blue" />
   );
 }
 
@@ -158,7 +158,7 @@ function VehicleCard({
           <button
             type="button"
             onClick={() => onView?.(vehicle)}
-            className="p-1.5 rounded-lg hover:bg-bg-hover text-text-dim hover:text-blue-400 transition-all"
+            className="p-1.5 rounded-lg hover:bg-bg-hover text-text-dim hover:text-accent-blue transition-all"
             aria-label={`Ver ${vehicle.plate}`}
           >
             <Eye className="w-4 h-4" />
@@ -358,7 +358,7 @@ export function VehiculoTable({
                       <button
                         type="button"
                         onClick={() => onView?.(vehicle)}
-                        className="p-1.5 rounded-lg hover:bg-bg-hover text-text-dim hover:text-blue-400 transition-all"
+                        className="p-1.5 rounded-lg hover:bg-bg-hover text-text-dim hover:text-accent-blue transition-all"
                         aria-label={`Ver ${vehicle.plate}`}
                       >
                         <Eye className="w-4 h-4" />

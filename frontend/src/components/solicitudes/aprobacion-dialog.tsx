@@ -73,14 +73,14 @@ export function AprobacionDialog({
       aria-label={`Solicitud #${solicitud.id}`}
     >
       <div
-        className="w-full max-w-lg mx-4 rounded-xl border border-white/10 bg-[#0a0f1e] shadow-2xl"
+        className="w-full max-w-lg mx-4 rounded-xl border border-border bg-[#0a0f1e] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/5">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
           <div className="flex items-center gap-3">
-            <FileText className="w-5 h-5 text-blue-400" />
-            <h2 className="text-lg font-semibold text-white">
+            <FileText className="w-5 h-5 text-accent-blue" />
+            <h2 className="text-lg font-semibold text-text-primary">
               Solicitud #{solicitud.id}
             </h2>
           </div>
@@ -88,7 +88,7 @@ export function AprobacionDialog({
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="p-1 rounded-lg hover:bg-white/10 text-white/40 hover:text-white transition-all"
+            className="p-1 rounded-lg hover:bg-bg-hover text-text-muted hover:text-text-primary transition-all"
             aria-label="Cerrar"
           >
             <X className="w-5 h-5" />
@@ -100,31 +100,31 @@ export function AprobacionDialog({
           {/* Solicitud info */}
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <p className="text-white/40 text-xs uppercase tracking-wider mb-1">
+              <p className="text-text-muted text-xs uppercase tracking-wider mb-1">
                 Vehículo
               </p>
-              <p className="text-white font-medium">
+              <p className="text-text-primary font-medium">
                 {solicitud.vehiculo_dominio}
               </p>
             </div>
             <div>
-              <p className="text-white/40 text-xs uppercase tracking-wider mb-1">
+              <p className="text-text-muted text-xs uppercase tracking-wider mb-1">
                 Técnico
               </p>
-              <p className="text-white font-medium">
+              <p className="text-text-primary font-medium">
                 {solicitud.tecnico_nombre}
               </p>
             </div>
             <div>
-              <p className="text-white/40 text-xs uppercase tracking-wider mb-1">
+              <p className="text-text-muted text-xs uppercase tracking-wider mb-1">
                 Piezas
               </p>
-              <p className="text-white font-medium">
+              <p className="text-text-primary font-medium">
                 {solicitud.piezas_count} piezas
               </p>
             </div>
             <div>
-              <p className="text-white/40 text-xs uppercase tracking-wider mb-1">
+              <p className="text-text-muted text-xs uppercase tracking-wider mb-1">
                 Estado
               </p>
               <EstadoBadge estado={solicitud.estado} />
@@ -132,10 +132,10 @@ export function AprobacionDialog({
           </div>
 
           <div>
-            <p className="text-white/40 text-xs uppercase tracking-wider mb-1">
+            <p className="text-text-muted text-xs uppercase tracking-wider mb-1">
               Fecha de solicitud
             </p>
-            <p className="text-white/70 text-sm">
+            <p className="text-text-primary/70 text-sm">
               {formatDate(solicitud.fecha_solicitud)}
             </p>
           </div>
@@ -144,7 +144,7 @@ export function AprobacionDialog({
           <div>
             <label
               htmlFor="observaciones"
-              className="block text-white/40 text-xs uppercase tracking-wider mb-1"
+              className="block text-text-muted text-xs uppercase tracking-wider mb-1"
             >
               Observaciones
             </label>
@@ -154,9 +154,9 @@ export function AprobacionDialog({
               onChange={handleObservacionesChange}
               placeholder="Observaciones (opcional para aprobar, requeridas para rechazar)"
               rows={3}
-              className="w-full rounded-xl bg-white/5 backdrop-blur-xl border border-white/10 text-white px-4 py-3 text-sm
+              className="w-full rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary px-4 py-3 text-sm
                 focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
-                hover:border-white/20 transition-all duration-300 resize-none placeholder:text-white/30"
+                hover:border-border transition-all duration-300 resize-none placeholder:text-text-dim"
             />
             {rejectError && (
               <p className="text-red-400 text-xs mt-1">
@@ -167,7 +167,7 @@ export function AprobacionDialog({
 
           {/* File upload for approve */}
           <div>
-            <label className="block text-white/40 text-xs uppercase tracking-wider mb-1">
+            <label className="block text-text-muted text-xs uppercase tracking-wider mb-1">
               Documento adjunto (opcional)
             </label>
             <input
@@ -182,8 +182,8 @@ export function AprobacionDialog({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white/60
-                bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-text-primary/60
+                bg-bg-elevated rounded-lg hover:bg-bg-hover hover:text-text-primary
                 disabled:opacity-50 transition-all"
             >
               <Upload className="w-4 h-4" />
@@ -205,13 +205,13 @@ export function AprobacionDialog({
         </div>
 
         {/* Actions */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/5">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-border-subtle">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-white/60 bg-white/5 rounded-lg
-              hover:bg-white/10 hover:text-white disabled:opacity-50 transition-all"
+            className="px-4 py-2 text-sm font-medium text-text-primary/60 bg-bg-elevated rounded-lg
+              hover:bg-bg-hover hover:text-text-primary disabled:opacity-50 transition-all"
           >
             Cancelar
           </button>
@@ -219,7 +219,7 @@ export function AprobacionDialog({
             type="button"
             onClick={handleReject}
             disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-white rounded-lg
+            className="px-4 py-2 text-sm font-medium text-text-primary rounded-lg
               bg-rose-600 hover:bg-rose-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
           >
             Rechazar
@@ -228,7 +228,7 @@ export function AprobacionDialog({
             type="button"
             onClick={handleApprove}
             disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-white rounded-lg
+            className="px-4 py-2 text-sm font-medium text-text-primary rounded-lg
               bg-green-600 hover:bg-green-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
           >
             Aprobar

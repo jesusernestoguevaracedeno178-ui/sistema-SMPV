@@ -98,8 +98,8 @@ function LoginForm() {
         transition={{ duration: 0.7, ease: "easeOut" }}
       >
         {/* Decorative blue shapes */}
-        <div className="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl" />
-        <div className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl" />
+        <div className="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-accent-blue/10 blur-3xl" />
+        <div className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-accent-blue/10 blur-3xl" />
 
         {/* Centered content */}
         <div className="relative z-10 flex h-full w-full flex-col items-center justify-center px-12">
@@ -110,7 +110,7 @@ function LoginForm() {
             transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
           >
             <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-2xl bg-blue-600 shadow-lg shadow-blue-500/25">
-              <Car className="h-12 w-12 text-white" />
+              <Car className="h-12 w-12 text-text-primary" />
             </div>
             <h1 className="text-5xl font-bold tracking-tight text-text-primary">
               SMPV

@@ -31,9 +31,9 @@ const colorConfig: Record<string, { border: string; glow: string; iconBg: string
     border: "border-cyan-500/30",
     glow: "shadow-[0_0_20px_rgba(6,182,212,0.15)]",
     iconBg: "bg-cyan-500/10",
-    iconColor: "text-cyan-400",
-    trendUp: "text-cyan-400",
-    trendDown: "text-cyan-400",
+    iconColor: "text-accent-cyan",
+    trendUp: "text-accent-cyan",
+    trendDown: "text-accent-cyan",
   },
   amber: {
     border: "border-amber-500/30",

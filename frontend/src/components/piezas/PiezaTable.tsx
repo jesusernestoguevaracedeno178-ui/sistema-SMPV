@@ -26,7 +26,7 @@ export interface PiezaTableProps {
 
 function SkeletonRow() {
   return (
-    <tr className="border-b border-white/5">
+    <tr className="border-b border-border-subtle">
       <td className="px-3 py-3">
         <div className="skeleton h-4 w-24 rounded" />
       </td>
@@ -67,25 +67,25 @@ export function PiezaTable({
       <section className="mb-8">
         <div
           data-testid="loading-skeleton"
-          className="overflow-x-auto rounded-xl border border-white/5"
+          className="overflow-x-auto rounded-xl border border-border-subtle"
         >
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/5 bg-white/[0.02]">
-                <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+              <tr className="border-b border-border-subtle bg-bg-elevated">
+                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                   Código
                 </th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                   Descripción
                 </th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                   Stock
                 </th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                   Económico
                 </th>
                 {canManage && (
-                  <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                  <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                     Acciones
                   </th>
                 )}
@@ -105,11 +105,11 @@ export function PiezaTable({
   if (piezas.length === 0) {
     return (
       <div className="glass-card p-12 flex flex-col items-center justify-center text-center">
-        <Package className="w-12 h-12 text-white/10 mb-4" />
-        <p className="text-lg font-medium text-white/50">
+        <Package className="w-12 h-12 text-text-dim mb-4" />
+        <p className="text-lg font-medium text-text-muted">
           No hay piezas registradas
         </p>
-        <p className="text-sm text-white/30 mt-1">
+        <p className="text-sm text-text-dim mt-1">
           Las piezas aparecerán aquí una vez registradas en el sistema.
         </p>
       </div>
@@ -118,24 +118,24 @@ export function PiezaTable({
 
   return (
     <section className="mb-8">
-      <div className="overflow-x-auto rounded-xl border border-white/5">
+      <div className="overflow-x-auto rounded-xl border border-border-subtle">
         <table className="w-full text-sm" data-testid="pieza-table">
           <thead>
-            <tr className="border-b border-white/5 bg-white/[0.02]">
-              <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+            <tr className="border-b border-border-subtle bg-bg-elevated">
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Código
               </th>
-              <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Descripción
               </th>
-              <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Stock
               </th>
-              <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Económico
               </th>
               {canManage && (
-                <th className="px-3 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                   Acciones
                 </th>
               )}
@@ -145,12 +145,12 @@ export function PiezaTable({
             {piezas.map((pieza) => (
               <tr
                 key={pieza.id}
-                className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
+                className="border-b border-border-subtle hover:bg-bg-elevated transition-colors"
               >
-                <td className="px-3 py-3 font-medium text-white">
+                <td className="px-3 py-3 font-medium text-text-primary">
                   {pieza.codigo}
                 </td>
-                <td className="px-3 py-3 text-white/70">
+                <td className="px-3 py-3 text-text-primary/70">
                   {pieza.descripcion}
                 </td>
                 <td className="px-3 py-3">
@@ -173,7 +173,7 @@ export function PiezaTable({
                           type="button"
                           onClick={() => onStockAdjust(pieza, 1)}
                           disabled={actionLoading === pieza.id}
-                          className="p-1 rounded-md hover:bg-white/10 text-white/40 hover:text-emerald-400 transition-all disabled:opacity-30"
+                          className="p-1 rounded-md hover:bg-bg-hover text-text-muted hover:text-emerald-400 transition-all disabled:opacity-30"
                           aria-label={`Aumentar stock de ${pieza.codigo}`}
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -185,7 +185,7 @@ export function PiezaTable({
                             actionLoading === pieza.id ||
                             pieza.cantidadDisponible <= 0
                           }
-                          className="p-1 rounded-md hover:bg-white/10 text-white/40 hover:text-rose-400 transition-all disabled:opacity-30"
+                          className="p-1 rounded-md hover:bg-bg-hover text-text-muted hover:text-rose-400 transition-all disabled:opacity-30"
                           aria-label={`Reducir stock de ${pieza.codigo}`}
                         >
                           <Minus className="w-3.5 h-3.5" />
@@ -199,7 +199,7 @@ export function PiezaTable({
                               min="1"
                               value={adjustValue}
                               onChange={(e) => setAdjustValue(e.target.value)}
-                              className="w-16 rounded-md bg-white/10 border border-white/20 text-white px-2 py-1 text-xs
+                              className="w-16 rounded-md bg-bg-hover border border-border text-text-primary px-2 py-1 text-xs
                                 focus:ring-1 focus:ring-blue-400/60 focus:outline-none"
                               placeholder="+N"
                             />
@@ -213,7 +213,7 @@ export function PiezaTable({
                                 setAdjustValue("1");
                               }}
                               disabled={actionLoading === pieza.id}
-                              className="text-xs text-blue-400 hover:text-blue-300 disabled:opacity-30"
+                              className="text-xs text-accent-blue hover:text-blue-300 disabled:opacity-30"
                             >
                               OK
                             </button>
@@ -223,7 +223,7 @@ export function PiezaTable({
                                 setAdjustingId(null);
                                 setAdjustValue("1");
                               }}
-                              className="text-xs text-white/40 hover:text-white/60"
+                              className="text-xs text-text-muted hover:text-text-primary/60"
                             >
                               X
                             </button>
@@ -235,7 +235,7 @@ export function PiezaTable({
                               setAdjustingId(pieza.id);
                               setAdjustValue("1");
                             }}
-                            className="ml-1 p-1 rounded-md hover:bg-white/10 text-white/30 hover:text-blue-400 transition-all text-xs"
+                            className="ml-1 p-1 rounded-md hover:bg-bg-hover text-text-dim hover:text-accent-blue transition-all text-xs"
                             aria-label={`Ajustar stock de ${pieza.codigo}`}
                           >
                             +N
@@ -245,7 +245,7 @@ export function PiezaTable({
                     )}
                   </div>
                 </td>
-                <td className="px-3 py-3 text-white/70">
+                <td className="px-3 py-3 text-text-primary/70">
                   {pieza.economicoNombre}
                 </td>
                 {canManage && (
@@ -254,7 +254,7 @@ export function PiezaTable({
                       <button
                         type="button"
                         onClick={() => onEdit(pieza)}
-                        className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-amber-400 transition-all"
+                        className="p-1.5 rounded-lg hover:bg-bg-hover text-text-muted hover:text-amber-400 transition-all"
                         aria-label={`Editar ${pieza.codigo}`}
                       >
                         <Pencil className="w-4 h-4" />
@@ -263,11 +263,11 @@ export function PiezaTable({
                         type="button"
                         onClick={() => onDelete(pieza)}
                         disabled={actionLoading === pieza.id}
-                        className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-rose-400 transition-all disabled:opacity-30"
+                        className="p-1.5 rounded-lg hover:bg-bg-hover text-text-muted hover:text-rose-400 transition-all disabled:opacity-30"
                         aria-label={`Eliminar ${pieza.codigo}`}
                       >
                         {actionLoading === pieza.id ? (
-                          <span className="w-4 h-4 text-white/40 text-xs">
+                          <span className="w-4 h-4 text-text-muted text-xs">
                             ...
                           </span>
                         ) : (
@@ -286,7 +286,7 @@ export function PiezaTable({
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between mt-4 px-1">
-          <p className="text-sm text-white/40">
+          <p className="text-sm text-text-muted">
             Página {page} de {totalPages} ({totalCount} piezas)
           </p>
           <div className="flex items-center gap-2">
@@ -294,9 +294,9 @@ export function PiezaTable({
               type="button"
               onClick={() => onPageChange(Math.max(1, page - 1))}
               disabled={page <= 1}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
-                bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
-                disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-text-primary/60
+                bg-bg-elevated rounded-lg hover:bg-bg-hover hover:text-text-primary
+                disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-bg-elevated disabled:hover:text-text-primary/60
                 transition-all"
               aria-label="Anterior"
             >
@@ -306,9 +306,9 @@ export function PiezaTable({
               type="button"
               onClick={() => onPageChange(Math.min(totalPages, page + 1))}
               disabled={page >= totalPages}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white/60
-                bg-white/5 rounded-lg hover:bg-white/10 hover:text-white
-                disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-white/60
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-text-primary/60
+                bg-bg-elevated rounded-lg hover:bg-bg-hover hover:text-text-primary
+                disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-bg-elevated disabled:hover:text-text-primary/60
                 transition-all"
               aria-label="Siguiente"
             >

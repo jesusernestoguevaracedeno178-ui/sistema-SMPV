@@ -86,17 +86,17 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
       aria-label="Nuevo Usuario"
     >
       <div
-        className="w-full max-w-md mx-4 rounded-xl border border-white/10 bg-[#0a0f1e] shadow-2xl"
+        className="w-full max-w-md mx-4 rounded-xl border border-border bg-[#0a0f1e] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/5">
-          <h2 className="text-lg font-semibold text-white">Nuevo Usuario</h2>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
+          <h2 className="text-lg font-semibold text-text-primary">Nuevo Usuario</h2>
           <button
             type="button"
             onClick={handleClose}
             disabled={submitting}
-            className="p-1 rounded-lg hover:bg-white/10 text-white/40 hover:text-white transition-all"
+            className="p-1 rounded-lg hover:bg-bg-hover text-text-muted hover:text-text-primary transition-all"
             aria-label="Cerrar"
           >
             <X className="w-5 h-5" />
@@ -114,7 +114,7 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
           <div>
             <label
               htmlFor="username"
-              className="block text-sm font-medium text-white/70 mb-1.5"
+              className="block text-sm font-medium text-text-primary/70 mb-1.5"
             >
               Nombre de usuario
             </label>
@@ -125,8 +125,8 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
               onChange={(e) => setUsername(e.target.value)}
               disabled={submitting}
               data-testid="input-username"
-              className="w-full px-3 py-2 text-sm text-white bg-white/5 border border-white/10 rounded-lg
-                placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-blue-500/50
+              className="w-full px-3 py-2 text-sm text-text-primary bg-bg-elevated border border-border rounded-lg
+                placeholder:text-text-dim focus:outline-none focus:ring-2 focus:ring-blue-500/50
                 disabled:opacity-50 transition-all"
               placeholder="ej: operador1"
             />
@@ -135,7 +135,7 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
           <div>
             <label
               htmlFor="email"
-              className="block text-sm font-medium text-white/70 mb-1.5"
+              className="block text-sm font-medium text-text-primary/70 mb-1.5"
             >
               Email
             </label>
@@ -146,8 +146,8 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
               onChange={(e) => setEmail(e.target.value)}
               disabled={submitting}
               data-testid="input-email"
-              className="w-full px-3 py-2 text-sm text-white bg-white/5 border border-white/10 rounded-lg
-                placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-blue-500/50
+              className="w-full px-3 py-2 text-sm text-text-primary bg-bg-elevated border border-border rounded-lg
+                placeholder:text-text-dim focus:outline-none focus:ring-2 focus:ring-blue-500/50
                 disabled:opacity-50 transition-all"
               placeholder="ej: operador@example.com"
             />
@@ -156,7 +156,7 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
           <div>
             <label
               htmlFor="rol"
-              className="block text-sm font-medium text-white/70 mb-1.5"
+              className="block text-sm font-medium text-text-primary/70 mb-1.5"
             >
               Rol
             </label>
@@ -166,7 +166,7 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
               onChange={(e) => setRol(e.target.value)}
               disabled={submitting}
               data-testid="select-rol"
-              className="w-full px-3 py-2 text-sm text-white bg-white/5 border border-white/10 rounded-lg
+              className="w-full px-3 py-2 text-sm text-text-primary bg-bg-elevated border border-border rounded-lg
                 focus:outline-none focus:ring-2 focus:ring-blue-500/50
                 disabled:opacity-50 transition-all appearance-none"
             >
@@ -181,7 +181,7 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
           <div>
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-white/70 mb-1.5"
+              className="block text-sm font-medium text-text-primary/70 mb-1.5"
             >
               Contraseña
             </label>
@@ -192,8 +192,8 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
               onChange={(e) => setPassword(e.target.value)}
               disabled={submitting}
               data-testid="input-password"
-              className="w-full px-3 py-2 text-sm text-white bg-white/5 border border-white/10 rounded-lg
-                placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-blue-500/50
+              className="w-full px-3 py-2 text-sm text-text-primary bg-bg-elevated border border-border rounded-lg
+                placeholder:text-text-dim focus:outline-none focus:ring-2 focus:ring-blue-500/50
                 disabled:opacity-50 transition-all"
               placeholder="••••••••"
             />
@@ -206,8 +206,8 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
               type="button"
               onClick={handleClose}
               disabled={submitting}
-              className="px-4 py-2 text-sm font-medium text-white/60 bg-white/5 rounded-lg
-                hover:bg-white/10 hover:text-white disabled:opacity-50 transition-all"
+              className="px-4 py-2 text-sm font-medium text-text-primary/60 bg-bg-elevated rounded-lg
+                hover:bg-bg-hover hover:text-text-primary disabled:opacity-50 transition-all"
             >
               Cancelar
             </button>
@@ -215,7 +215,7 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
               type="submit"
               disabled={submitting}
               data-testid="submit-create"
-              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg
+              className="px-4 py-2 text-sm font-medium text-text-primary bg-blue-600 rounded-lg
                 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
             >
               {submitting ? "Creando..." : "Crear"}

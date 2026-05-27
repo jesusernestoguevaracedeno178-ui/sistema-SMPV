@@ -27,8 +27,8 @@ function ForbiddenPage() {
     <div className="flex min-h-screen items-center justify-center bg-[#050a14]">
       <div className="text-center max-w-md mx-4 p-8 rounded-xl border border-rose-500/20 bg-rose-500/5">
         <ShieldOff className="w-12 h-12 text-rose-400 mx-auto mb-4" />
-        <h1 className="text-xl font-semibold text-white mb-2">Acceso Denegado</h1>
-        <p className="text-sm text-white/60">
+        <h1 className="text-xl font-semibold text-text-primary mb-2">Acceso Denegado</h1>
+        <p className="text-sm text-text-primary/60">
           No tenés permisos para acceder a esta sección.
           Solo los usuarios con rol Director pueden acceder aquí.
         </p>

@@ -86,7 +86,7 @@ function TabBar({
             onClick={() => onChange(tab.key)}
             className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors relative ${
               isActive
-                ? "text-blue-400 border-b-2 border-blue-500"
+                ? "text-accent-blue border-b-2 border-blue-500"
                 : "text-text-muted hover:text-text-secondary"
             }`}
           >
@@ -191,7 +191,7 @@ function CombustiblePanel({ vehicleId, token }: { vehicleId: number; token: stri
           className="p-4 rounded-xl bg-bg-elevated border border-border border-l-4 border-l-cyan-500/50"
         >
           <div className="flex items-center gap-2 mb-1">
-            <Fuel className="w-4 h-4 text-cyan-400" />
+            <Fuel className="w-4 h-4 text-accent-cyan" />
             <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
               Combustible
             </span>

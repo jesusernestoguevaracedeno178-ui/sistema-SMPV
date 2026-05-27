@@ -86,7 +86,7 @@ export function AveriaHeader({
             className="rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary px-4 py-3 text-sm
               focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
               hover:border-border transition-all duration-300
-              [&>option]:bg-[#0d111f] [&>option]:text-white"
+              [&>option]:bg-[#0d111f] [&>option]:text-text-primary"
           >
             {STATUS_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -104,7 +104,7 @@ export function AveriaHeader({
             className="rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary px-4 py-3 text-sm
               focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
               hover:border-border transition-all duration-300
-              [&>option]:bg-[#0d111f] [&>option]:text-white"
+              [&>option]:bg-[#0d111f] [&>option]:text-text-primary"
           >
             {URGENCIA_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>

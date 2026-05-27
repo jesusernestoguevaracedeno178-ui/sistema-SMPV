@@ -194,7 +194,7 @@ export default function MantenimientosPage() {
             <Link
               href="/mantenimientos/nuevo"
               className="inline-flex items-center gap-2 rounded-xl bg-blue-500/80 hover:bg-blue-500
-                px-4 py-2.5 text-sm font-medium text-white transition-all"
+                px-4 py-2.5 text-sm font-medium text-text-primary transition-all"
             >
               <Plus className="h-4 w-4" />
               Nuevo Informe
