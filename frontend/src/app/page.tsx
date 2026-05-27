@@ -112,7 +112,7 @@ function DashboardHome() {
 
       {/* Charts Row */}
       <section className="mb-8">
-        <h2 className="text-lg font-semibold text-white/80 mb-4">Gráficos</h2>
+        <h2 className="text-lg font-semibold text-text-primary/80 mb-4">Gráficos</h2>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2">
             <TrendLineChart data={[]} loading={loading && !error} />
@@ -126,7 +126,7 @@ function DashboardHome() {
 
       {/* Maintenance Bar Chart */}
       <section className="mb-8">
-        <MaintenanceBarChart data={[]} loading={loading && !error} />
+        <MaintenanceBarChart data={data?.consumoMensual ?? []} loading={loading && !error} />
       </section>
 
       {/* Vehicle Cards */}

@@ -36,12 +36,19 @@ export interface VehicleSummary {
   availability?: boolean;
 }
 
+/** Single monthly fuel consumption data point */
+export interface MonthlyConsumption {
+  month: string;
+  consumo: number;
+}
+
 /** Top-level dashboard response from GET /api/dashboard/ */
 export interface DashboardData {
   kpi: KpiData;
   fleetStatus: FleetStatusItem[];
   recentActivity: ActivityItem[];
   vehicles: VehicleSummary[];
+  consumoMensual: MonthlyConsumption[];
 }
 
 /** Error shape thrown by fetchDashboard on non-2xx responses */
