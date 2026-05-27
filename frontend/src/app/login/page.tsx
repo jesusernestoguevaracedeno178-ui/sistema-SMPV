@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Car, Shield, User, Lock, Eye, EyeOff } from "lucide-react";
 import { loginSchema } from "@/lib/auth/schema";
 import { useAuth } from "@/lib/auth/context";
+import { ROLE_RESTRICTED_ROUTES } from "@/components/auth/route-guard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator";
@@ -13,7 +14,7 @@ import { PasswordStrengthIndicator } from "@/components/ui/password-strength-ind
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login, isLoading, error, clearError, isAuthenticated, isValidating } = useAuth();
+  const { login, isLoading, error, clearError, isAuthenticated, isValidating, user } = useAuth();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -25,9 +26,22 @@ function LoginForm() {
   useEffect(() => {
     if (isAuthenticated && !isValidating) {
       const from = searchParams.get("from");
-      router.push(from ? decodeURIComponent(from) : "/");
+      const target = from ? decodeURIComponent(from) : "/";
+
+      // Check if target path is restricted for this user's role
+      let allowed = true;
+      if (target !== "/" && user) {
+        for (const [prefix, allowedRoles] of Object.entries(ROLE_RESTRICTED_ROUTES)) {
+          if (target.startsWith(prefix) && !allowedRoles.includes(user.rol)) {
+            allowed = false;
+            break;
+          }
+        }
+      }
+
+      router.push(allowed ? target : "/");
     }
-  }, [isAuthenticated, isValidating, router, searchParams]);
+  }, [isAuthenticated, isValidating, router, searchParams, user]);
 
   // Clear API error when user starts typing again
   useEffect(() => {
@@ -66,11 +80,7 @@ function LoginForm() {
 
     try {
       await login({ username, password });
-      // Redirect only if auth confirms success
-      if (isAuthenticated) {
-        const from = searchParams.get("from");
-        router.push(from ? decodeURIComponent(from) : "/");
-      }
+      // Redirect is handled by useEffect when isAuthenticated becomes true
     } catch {
       // Error is set in AuthContext
     }

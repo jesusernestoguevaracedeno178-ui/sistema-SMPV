@@ -195,7 +195,7 @@ function DashboardHome() {
       />
 
       {/* Quick Actions */}
-      <QuickActions />
+      <QuickActions userRol={user?.rol} />
     </Shell>
   );
 }

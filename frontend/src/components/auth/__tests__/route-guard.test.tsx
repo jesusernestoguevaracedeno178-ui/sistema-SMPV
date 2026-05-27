@@ -82,7 +82,7 @@ describe("RouteGuard", () => {
       expect(screen.getByText("Protected Content")).toBeInTheDocument();
     });
 
-    it("shows 403 page for non-director on /usuarios route", () => {
+    it("shows 403 page for non-director on /usuarios route with dynamic role name", () => {
       mockPathname.mockReturnValue("/usuarios");
       mockUseAuth.mockReturnValue({
         isAuthenticated: true,
@@ -93,6 +93,7 @@ describe("RouteGuard", () => {
       renderRouteGuard();
 
       expect(screen.getByText("Acceso Denegado")).toBeInTheDocument();
+      expect(screen.getByText(/Director/)).toBeInTheDocument();
       expect(screen.queryByText("Protected Content")).not.toBeInTheDocument();
     });
 
@@ -110,7 +111,7 @@ describe("RouteGuard", () => {
     });
 
     describe("/reportes-averias/nuevo route", () => {
-      it("shows 403 for economico on /reportes-averias/nuevo", () => {
+      it("shows 403 for economico on /reportes-averias/nuevo with dynamic role names", () => {
         mockPathname.mockReturnValue("/reportes-averias/nuevo");
         mockUseAuth.mockReturnValue({
           isAuthenticated: true,
@@ -121,6 +122,9 @@ describe("RouteGuard", () => {
         renderRouteGuard();
 
         expect(screen.getByText("Acceso Denegado")).toBeInTheDocument();
+        expect(screen.getByText(/Operador/)).toBeInTheDocument();
+        expect(screen.getByText(/Técnico/)).toBeInTheDocument();
+        expect(screen.getByText(/Director/)).toBeInTheDocument();
         expect(screen.queryByText("Protected Content")).not.toBeInTheDocument();
       });
 
@@ -148,6 +152,22 @@ describe("RouteGuard", () => {
         renderRouteGuard();
 
         expect(screen.getByText("Protected Content")).toBeInTheDocument();
+      });
+
+      it("shows 403 for tecnico on /vehiculos/nuevo with 2-role message", () => {
+        mockPathname.mockReturnValue("/vehiculos/nuevo");
+        mockUseAuth.mockReturnValue({
+          isAuthenticated: true,
+          isValidating: false,
+          user: { id: 5, rol: "tecnico", full_name: "Tec", username: "tec", email: "t@test.com", first_name: "", last_name: "", rol_display: "Técnico" },
+        });
+
+        renderRouteGuard();
+
+        expect(screen.getByText("Acceso Denegado")).toBeInTheDocument();
+        expect(screen.getByText(/Operador/)).toBeInTheDocument();
+        expect(screen.getByText(/Director/)).toBeInTheDocument();
+        expect(screen.queryByText("Protected Content")).not.toBeInTheDocument();
       });
 
       it("renders children for director on /reportes-averias/nuevo", () => {

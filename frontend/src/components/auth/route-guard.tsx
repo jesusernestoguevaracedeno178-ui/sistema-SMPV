@@ -14,6 +14,13 @@ const ROLE_RESTRICTED_ROUTES: Record<string, string[]> = {
 
 export { ROLE_RESTRICTED_ROUTES };
 
+const ROLE_LABEL_MAP: Record<string, string> = {
+  director: "Director",
+  tecnico: "Técnico",
+  operador: "Operador",
+  economico: "Económico",
+};
+
 export const NAV_ACCESS_CONFIG: Record<string, string[]> = {
   "/usuarios": ["director"],
 };
@@ -29,15 +36,23 @@ export function canManage(
   return allowedRoles.map((r) => r.toLowerCase()).includes(userRol.toLowerCase());
 }
 
-function ForbiddenPage() {
+function formatRoleList(roles: string[]): string {
+  const labels = roles.map((r) => ROLE_LABEL_MAP[r.toLowerCase()] || r);
+  if (labels.length === 1) return labels[0];
+  if (labels.length === 2) return `${labels[0]} o ${labels[1]}`;
+  return `${labels.slice(0, -1).join(", ")} o ${labels[labels.length - 1]}`;
+}
+
+function ForbiddenPage({ allowedRoles }: { allowedRoles: string[] }) {
+  const roleList = formatRoleList(allowedRoles);
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#050a14]">
       <div className="text-center max-w-md mx-4 p-8 rounded-xl border border-rose-500/20 bg-rose-500/5">
         <ShieldOff className="w-12 h-12 text-rose-400 mx-auto mb-4" />
         <h1 className="text-xl font-semibold text-text-primary mb-2">Acceso Denegado</h1>
         <p className="text-sm text-text-primary/60">
-          No tenés permisos para acceder a esta sección.
-          Solo los usuarios con rol Director pueden acceder aquí.
+          No tenés permisos para acceder a esta sección.{" "}
+          Solo los usuarios con rol {roleList} pueden acceder aquí.
         </p>
       </div>
     </div>
@@ -72,7 +87,7 @@ export default function RouteGuard({ children }: { children: React.ReactNode }) 
   for (const [prefix, allowedRoles] of Object.entries(ROLE_RESTRICTED_ROUTES)) {
     if (pathname.startsWith(prefix)) {
       if (!user || !allowedRoles.includes(user.rol)) {
-        return <ForbiddenPage />;
+        return <ForbiddenPage allowedRoles={allowedRoles} />;
       }
       break;
     }

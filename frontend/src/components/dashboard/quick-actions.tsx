@@ -2,6 +2,7 @@
 
 import { PlusCircle, Wrench, BarChart3 } from "lucide-react";
 import Link from "next/link";
+import { ROLE_RESTRICTED_ROUTES, canManage } from "@/components/auth/route-guard";
 
 const actions = [
   {
@@ -30,12 +31,23 @@ const actions = [
   },
 ];
 
-export function QuickActions() {
+export function QuickActions({ userRol }: { userRol?: string }) {
+  const visibleActions = userRol
+    ? actions.filter((action) => {
+        for (const [prefix, allowedRoles] of Object.entries(ROLE_RESTRICTED_ROUTES)) {
+          if (action.href.startsWith(prefix)) {
+            return canManage(userRol, allowedRoles);
+          }
+        }
+        return true; // no restriction for this route
+      })
+    : actions;
+
   return (
     <section className="mb-8">
       <h2 className="text-lg font-semibold text-text-primary mb-4">Acciones Rápidas</h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {actions.map((action) => {
+        {visibleActions.map((action) => {
           const Icon = action.icon;
           return (
             <Link

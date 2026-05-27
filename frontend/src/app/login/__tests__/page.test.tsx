@@ -2,16 +2,18 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import LoginPage from "../page";
 
-// Mock router
+// Mock router — dynamic searchParams per test
 const mockPush = vi.fn();
+let mockSearchParams = new URLSearchParams();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush, back: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => mockSearchParams,
 }));
 
-// Dynamic auth mock
+// Dynamic auth mock — user and isAuthenticated per test
 let mockLogin = vi.fn();
 let mockIsAuthenticated = false;
+let mockUser: { rol: string } | null = null;
 vi.mock("@/lib/auth/context", () => ({
   useAuth: () => ({
     login: (...args: unknown[]) => mockLogin(...args),
@@ -19,6 +21,8 @@ vi.mock("@/lib/auth/context", () => ({
     error: null,
     clearError: vi.fn(),
     isAuthenticated: mockIsAuthenticated,
+    isValidating: false,
+    user: mockUser,
   }),
 }));
 
@@ -57,6 +61,8 @@ describe("LoginPage", () => {
     mockPush.mockClear();
     mockLogin = vi.fn();
     mockIsAuthenticated = false;
+    mockUser = null;
+    mockSearchParams = new URLSearchParams();
   });
 
   it("renders the SMPV branding", () => {
@@ -113,9 +119,10 @@ describe("LoginPage", () => {
   });
 
   describe("form submission redirect guard", () => {
-    it("redirects to / when login succeeds and isAuthenticated is true", async () => {
+    it("redirects to / when login succeeds and isAuthenticated is true (no from param)", async () => {
       mockLogin = vi.fn().mockResolvedValue(undefined);
       mockIsAuthenticated = true;
+      mockUser = { rol: "operador" };
 
       render(<LoginPage />);
       fillAndSubmitForm();
@@ -126,14 +133,15 @@ describe("LoginPage", () => {
       });
     });
 
-    it("does NOT redirect when login succeeds but isAuthenticated is false", async () => {
+    it("does NOT redirect via handleSubmit when login succeeds (redirect is in useEffect only)", async () => {
       mockLogin = vi.fn().mockResolvedValue(undefined);
       mockIsAuthenticated = false;
+      mockUser = null;
 
       render(<LoginPage />);
       fillAndSubmitForm();
 
-      // Give async time to settle — guard should prevent redirect
+      // Give async time to settle — handleSubmit should only call login(), no redirect
       await vi.waitFor(() => {
         expect(mockLogin).toHaveBeenCalled();
       });
@@ -143,6 +151,7 @@ describe("LoginPage", () => {
     it("does NOT redirect when login throws (API error)", async () => {
       mockLogin = vi.fn().mockRejectedValue({ message: "Invalid credentials", status: 401 });
       mockIsAuthenticated = false;
+      mockUser = null;
 
       render(<LoginPage />);
       fillAndSubmitForm();
@@ -152,6 +161,58 @@ describe("LoginPage", () => {
         expect(mockLogin).toHaveBeenCalled();
       });
       expect(mockPush).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("post-login redirect role validation", () => {
+    beforeEach(() => {
+      mockLogin = vi.fn().mockResolvedValue(undefined);
+      mockIsAuthenticated = true;
+    });
+
+    it("redirects TECNICO with from=/usuarios to / (blocked route)", () => {
+      mockUser = { rol: "tecnico" };
+      mockSearchParams = new URLSearchParams("from=/usuarios");
+
+      render(<LoginPage />);
+
+      expect(mockPush).toHaveBeenCalledWith("/");
+    });
+
+    it("redirects TECNICO with from=/mantenimientos/nuevo to /mantenimientos/nuevo (allowed route)", () => {
+      mockUser = { rol: "tecnico" };
+      mockSearchParams = new URLSearchParams("from=/mantenimientos/nuevo");
+
+      render(<LoginPage />);
+
+      expect(mockPush).toHaveBeenCalledWith("/mantenimientos/nuevo");
+    });
+
+    it("redirects DIRECTOR with from=/usuarios to /usuarios (allowed route)", () => {
+      mockUser = { rol: "director" };
+      mockSearchParams = new URLSearchParams("from=/usuarios");
+
+      render(<LoginPage />);
+
+      expect(mockPush).toHaveBeenCalledWith("/usuarios");
+    });
+
+    it("redirects any role with from=/dashboard to /dashboard (no restriction)", () => {
+      mockUser = { rol: "tecnico" };
+      mockSearchParams = new URLSearchParams("from=/dashboard");
+
+      render(<LoginPage />);
+
+      expect(mockPush).toHaveBeenCalledWith("/dashboard");
+    });
+
+    it("redirects to / when no from param is present", () => {
+      mockUser = { rol: "operador" };
+      mockSearchParams = new URLSearchParams();
+
+      render(<LoginPage />);
+
+      expect(mockPush).toHaveBeenCalledWith("/");
     });
   });
 });
