@@ -64,6 +64,7 @@ class AlertaPreventiva(TimeStampedModel):
         MANTENIMIENTO = 'mantenimiento', 'Mantenimiento'
         REVISION = 'revision', 'Revisión'
         CAMBIO_PIEZA = 'cambio_pieza', 'Cambio de Pieza'
+        ALERTA_CONSUMO = 'alerta_consumo', 'Alerta de Consumo'
 
     class Estado(models.TextChoices):
         PENDIENTE = 'pendiente', 'Pendiente'
@@ -116,6 +117,22 @@ class SolicitudExtraccion(TimeStampedModel):
 
     def __str__(self):
         return f'Solicitud #{self.pk} - Informe #{self.informe_mantenimiento.pk}'
+
+
+class SolicitudExtraccionPieza(models.Model):
+    solicitud_extraccion = models.ForeignKey(
+        SolicitudExtraccion, on_delete=models.CASCADE, related_name='piezas_solicitadas',
+    )
+    pieza = models.ForeignKey('Pieza', on_delete=models.CASCADE)
+    cantidad_solicitada = models.PositiveIntegerField()
+
+    class Meta:
+        unique_together = [('solicitud_extraccion', 'pieza')]
+        verbose_name = 'Pieza solicitada'
+        verbose_name_plural = 'Piezas solicitadas'
+
+    def __str__(self):
+        return f'{self.pieza.codigo} x{self.cantidad_solicitada}'
 
 
 class Pieza(TimeStampedModel):

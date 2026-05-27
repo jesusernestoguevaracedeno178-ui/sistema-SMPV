@@ -3,10 +3,12 @@ from rest_framework import serializers
 from core.models import Usuario
 from smpv.maintenance.models import (
     AlertaPreventiva,
+    Aprobacion,
     Averia,
     InformeMantenimiento,
     Pieza,
     RegistroDiario,
+    SolicitudExtraccion,
     Vehiculo,
 )
 
@@ -87,10 +89,15 @@ class DashboardSerializer(serializers.Serializer):
         status = serializers.CharField()
         lastMaintenanceDate = serializers.CharField(source='last_maintenance_date', allow_null=True)
 
+    class ConsumoMensualItem(serializers.Serializer):
+        month = serializers.CharField()
+        consumo = serializers.FloatField(min_value=0)
+
     kpi = KPI()
     fleetStatus = FleetStatusItem(source='fleet_status', many=True)
     recentActivity = ActivityItem(source='recent_activity', many=True)
     vehicles = VehicleItem(many=True)
+    consumoMensual = ConsumoMensualItem(source='consumo_mensual', many=True)
 
 
 # ─── Pieza Serializers ────────────────────────────────────────────────
@@ -281,6 +288,101 @@ class UserBasicSerializer(serializers.ModelSerializer):
         fields = ['id', 'username']
 
 
+# ─── Solicitud Extracción Serializers ──────────────────────────────
+
+
+class AprobacionSerializer(serializers.ModelSerializer):
+    """Nested serializer for Aprobacion dentro de solicitud detail."""
+
+    estado = serializers.CharField(source='decision', read_only=True)
+    director_nombre = serializers.CharField(source='director.username', read_only=True)
+    documento_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Aprobacion
+        fields = [
+            'estado', 'observaciones', 'documento_url',
+            'director_nombre', 'fecha_decision',
+        ]
+
+    def get_documento_url(self, obj):
+        if obj.documento and hasattr(obj.documento, 'url'):
+            return obj.documento.url
+        return None
+
+
+class PiezaSolicitadaSerializer(serializers.Serializer):
+    """Nested pieza within solicitud detail — flattened from SEP."""
+    codigo = serializers.CharField(source='pieza.codigo')
+    descripcion = serializers.CharField(source='pieza.descripcion')
+    cantidad = serializers.IntegerField(source='cantidad_solicitada')
+
+
+class VehiculoSolicitudSerializer(serializers.Serializer):
+    """Nested vehiculo for solicitud detail."""
+    id = serializers.IntegerField()
+    dominio = serializers.CharField(source='matricula')
+    modelo = serializers.CharField()
+
+
+class SolicitudExtraccionListSerializer(serializers.ModelSerializer):
+    """List serializer for SolicitudExtraccion — flat fields only."""
+
+    tecnico_nombre = serializers.CharField(
+        source='informe_mantenimiento.tecnico.username', read_only=True,
+    )
+    vehiculo_dominio = serializers.CharField(
+        source='informe_mantenimiento.alerta_preventiva.vehiculo.matricula',
+        read_only=True,
+    )
+    piezas_count = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = SolicitudExtraccion
+        fields = [
+            'id', 'estado', 'fecha_solicitud',
+            'tecnico_nombre', 'vehiculo_dominio', 'piezas_count',
+        ]
+
+
+class SolicitudExtraccionDetailSerializer(serializers.ModelSerializer):
+    """Detail serializer for SolicitudExtraccion — full nested data."""
+
+    piezas = PiezaSolicitadaSerializer(
+        source='piezas_solicitadas', many=True, read_only=True,
+    )
+    tecnico = UserBasicSerializer(
+        source='informe_mantenimiento.tecnico', read_only=True,
+    )
+    vehiculo = VehiculoSolicitudSerializer(
+        source='informe_mantenimiento.alerta_preventiva.vehiculo',
+        read_only=True,
+    )
+    aprobacion = AprobacionSerializer(read_only=True, allow_null=True)
+
+    class Meta:
+        model = SolicitudExtraccion
+        fields = [
+            'id', 'estado', 'fecha_solicitud',
+            'piezas', 'tecnico', 'vehiculo', 'aprobacion',
+        ]
+
+
+# ─── Informe Mantenimiento Serializers ─────────────────────────────
+
+
+class SolicitudExtraccionInfoSerializer(serializers.ModelSerializer):
+    """Nested serializer for solicitud_extraccion within Informe detail."""
+
+    aprobacion = AprobacionSerializer(read_only=True, allow_null=True)
+
+    class Meta:
+        model = SolicitudExtraccion
+        fields = [
+            'id', 'estado', 'fecha_solicitud', 'aprobacion',
+        ]
+
+
 class InformeMantenimientoSerializer(serializers.ModelSerializer):
     """Read/write serializer for InformeMantenimiento.
 
@@ -292,11 +394,19 @@ class InformeMantenimientoSerializer(serializers.ModelSerializer):
     tecnico = UserBasicSerializer(read_only=True)
     created_by = UserBasicSerializer(read_only=True)
 
+    solicitud_extraccion = serializers.SerializerMethodField(read_only=True)
+
     class Meta:
         model = InformeMantenimiento
         fields = ['id', 'alerta_preventiva', 'tecnico', 'observaciones',
-                  'fecha_mantenimiento', 'created_by']
+                  'fecha_mantenimiento', 'created_by', 'solicitud_extraccion']
         read_only_fields = ['id', 'tecnico', 'created_by']
         extra_kwargs = {
             'alerta_preventiva': {'required': False},
         }
+
+    def get_solicitud_extraccion(self, obj):
+        solicitud = obj.solicitudes_extraccion.first()
+        if solicitud is None:
+            return None
+        return SolicitudExtraccionInfoSerializer(solicitud).data

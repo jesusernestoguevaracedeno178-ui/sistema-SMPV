@@ -1,28 +1,35 @@
 from datetime import datetime, timedelta, timezone as dt_timezone
 
-from django.db.models import Avg, Count, OuterRef, Q, Subquery
+from django.db.models import Avg, Count, OuterRef, Q, Subquery, Sum
+from django.db.models.functions import TruncMonth
 from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.permissions import IsDirector
 from smpv.maintenance.filters import PiezaFilter
 from smpv.maintenance.models import (
     AlertaPreventiva,
+    Aprobacion,
     Averia,
     InformeMantenimiento,
+    LimiteVehiculo,
     Pieza,
     RegistroDiario,
+    SolicitudExtraccion,
     Vehiculo,
 )
 
 from smpv.maintenance.serializers import (
     AlertaPreventivaSerializer,
+    AprobacionSerializer,
     AveriaCreateSerializer,
     AveriaSerializer,
     AveriaUpdateSerializer,
@@ -33,6 +40,8 @@ from smpv.maintenance.serializers import (
     PiezaUpdateSerializer,
     RegistroDiarioCreateSerializer,
     RegistroDiarioReadSerializer,
+    SolicitudExtraccionDetailSerializer,
+    SolicitudExtraccionListSerializer,
     VehiculoSerializer,
     VehiculoWriteSerializer,
 )
@@ -275,6 +284,67 @@ class VehiculoViewSet(mixins.CreateModelMixin,
         serializer = RegistroDiarioReadSerializer(queryset, many=True)
         return Response(serializer.data)
 
+    @action(detail=True, methods=["get"], url_path="consumo-mensual",
+            permission_classes=[IsAuthenticated])
+    def consumo_mensual(self, request, pk=None):
+        """GET /api/vehiculos/{id}/consumo-mensual/ — monthly fuel/ km aggregation.
+
+        Query params: ?year=&month= (defaults to current year/month).
+        Returns year_month, combustible_total, km_total, limits, alerts.
+        """
+        self.get_object()  # 404 if vehicle doesn't exist
+
+        year = request.query_params.get('year')
+        month = request.query_params.get('month')
+        today = timezone.now().date()
+        try:
+            y = int(year) if year else today.year
+            m = int(month) if month else today.month
+        except (ValueError, TypeError):
+            return Response(
+                {"detail": "Invalid year or month query params."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Get or create limits with defaults
+        limite, _ = LimiteVehiculo.objects.get_or_create(vehiculo_id=pk)
+
+        # RegistroDiario entries for the given month
+        entries = RegistroDiario.objects.filter(
+            vehiculo_id=pk, fecha__year=y, fecha__month=m,
+        ).order_by('fecha')
+
+        combustible_total = entries.aggregate(
+            total=Sum('litros_combustible'),
+        )['total'] or 0.0
+
+        km_total = 0
+        entry_list = list(entries)
+        if len(entry_list) >= 2:
+            km_total = entry_list[-1].km_lectura - entry_list[0].km_lectura
+        elif len(entry_list) == 1:
+            km_total = 0  # single entry, no delta
+
+        excede_limite = combustible_total > limite.max_combustible_mensual
+
+        # Alertas scoped to this vehicle and month (by created_at)
+        alertas_qs = AlertaPreventiva.objects.filter(
+            vehiculo_id=pk,
+            tipo_alerta=AlertaPreventiva.TipoAlerta.ALERTA_CONSUMO,
+            created_at__year=y,
+            created_at__month=m,
+        ).values('id', 'tipo_alerta')
+
+        return Response({
+            'year_month': f'{y:04d}-{m:02d}',
+            'combustible_total': float(combustible_total),
+            'km_total': km_total,
+            'limite_combustible': float(limite.max_combustible_mensual),
+            'limite_km': float(limite.max_kilometraje_mensual),
+            'excede_limite': excede_limite,
+            'alertas': list(alertas_qs),
+        })
+
 
 class AveriaViewSet(mixins.CreateModelMixin,
                      mixins.RetrieveModelMixin,
@@ -344,6 +414,43 @@ class AlertaPreventivaViewSet(mixins.RetrieveModelMixin,
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # Extract solicitud_extraccion from request data before serializer
+        solicitud_data = request.data.get('solicitud_extraccion')
+        if solicitud_data is not None:
+            piezas_data = solicitud_data.get('piezas', [])
+            if not piezas_data:
+                return Response(
+                    {"solicitud_extraccion": ["Debe incluir al menos una pieza."]},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            seen_pieza_ids = set()
+            for item in piezas_data:
+                pieza_id = item.get('pieza_id')
+                cantidad = item.get('cantidad_solicitada', 0)
+
+                if not Pieza.objects.filter(id=pieza_id).exists():
+                    return Response(
+                        {"solicitud_extraccion": [
+                            f"La pieza con id {pieza_id} no existe."]},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+                if cantidad <= 0:
+                    return Response(
+                        {"solicitud_extraccion": [
+                            "La cantidad solicitada debe ser mayor a cero."]},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+                if pieza_id in seen_pieza_ids:
+                    return Response(
+                        {"solicitud_extraccion": [
+                            f"La pieza con id {pieza_id} está duplicada."]},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                seen_pieza_ids.add(pieza_id)
+
         serializer = InformeMantenimientoSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -353,6 +460,18 @@ class AlertaPreventivaViewSet(mixins.RetrieveModelMixin,
             tecnico=request.user,
         )
 
+        # Create SolicitudExtraccion + SEP rows after saving informe
+        if solicitud_data is not None:
+            solicitud = SolicitudExtraccion.objects.create(
+                informe_mantenimiento=informe,
+            )
+            for item in solicitud_data['piezas']:
+                SolicitudExtraccionPieza.objects.create(
+                    solicitud_extraccion=solicitud,
+                    pieza_id=item['pieza_id'],
+                    cantidad_solicitada=item['cantidad_solicitada'],
+                )
+
         alerta.estado = AlertaPreventiva.Estado.EN_CURSO
         alerta.save(update_fields=['estado'])
 
@@ -360,6 +479,104 @@ class AlertaPreventivaViewSet(mixins.RetrieveModelMixin,
             InformeMantenimientoSerializer(informe).data,
             status=status.HTTP_201_CREATED,
         )
+
+
+class SolicitudExtraccionViewSet(mixins.ListModelMixin,
+                                  mixins.RetrieveModelMixin,
+                                  viewsets.GenericViewSet):
+    """
+    GET  /api/solicitudes/           — lista paginada y filtrable por estado
+    GET  /api/solicitudes/{id}/      — detalle con piezas, tecnico, vehiculo, aprobacion
+    POST /api/solicitudes/{id}/aprobar/   — aprobar (DIRECTOR only)
+    POST /api/solicitudes/{id}/rechazar/  — rechazar (DIRECTOR only)
+    """
+
+    queryset = SolicitudExtraccion.objects.all()
+    pagination_class = VehiculoPagination
+    permission_classes = [IsAuthenticated]
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['estado']
+
+    def get_serializer_class(self):
+        if self.action == 'list':
+            return SolicitudExtraccionListSerializer
+        return SolicitudExtraccionDetailSerializer
+
+    def get_queryset(self):
+        qs = SolicitudExtraccion.objects.select_related(
+            'informe_mantenimiento__tecnico',
+            'informe_mantenimiento__alerta_preventiva__vehiculo',
+        )
+
+        if self.action == 'list':
+            qs = qs.annotate(
+                piezas_count=Count('piezas_solicitadas'),
+            )
+        elif self.action == 'retrieve':
+            qs = qs.prefetch_related('piezas_solicitadas__pieza')
+
+        return qs.order_by('-created_at')
+
+    @action(
+        detail=True, methods=['post'],
+        permission_classes=[IsAuthenticated, IsDirector],
+        parser_classes=[MultiPartParser, FormParser, JSONParser],
+    )
+    def aprobar(self, request, pk=None):
+        """Approve a pending extraction request."""
+        solicitud = self.get_object()
+
+        if solicitud.estado == SolicitudExtraccion.Estado.APROBADA:
+            return Response(
+                {"detail": "La solicitud ya está aprobada."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        observaciones = request.data.get('observaciones', '')
+        documento = request.FILES.get('documento', None)
+
+        Aprobacion.objects.create(
+            solicitud=solicitud,
+            director=request.user,
+            decision=Aprobacion.Decision.APROBADA,
+            observaciones=observaciones,
+            documento=documento,
+        )
+
+        solicitud.estado = SolicitudExtraccion.Estado.APROBADA
+        solicitud.save(update_fields=['estado'])
+
+        serializer = self.get_serializer(solicitud)
+        return Response(serializer.data)
+
+    @action(
+        detail=True, methods=['post'],
+        permission_classes=[IsAuthenticated, IsDirector],
+    )
+    def rechazar(self, request, pk=None):
+        """Reject a pending extraction request — observaciones required."""
+        solicitud = self.get_object()
+
+        observaciones = request.data.get('observaciones', '')
+
+        if not observaciones or not observaciones.strip():
+            return Response(
+                {"detail": "Las observaciones son requeridas para rechazar."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        Aprobacion.objects.create(
+            solicitud=solicitud,
+            director=request.user,
+            decision=Aprobacion.Decision.RECHAZADA,
+            observaciones=observaciones,
+        )
+
+        solicitud.estado = SolicitudExtraccion.Estado.RECHAZADA
+        solicitud.save(update_fields=['estado'])
+
+        serializer = self.get_serializer(solicitud)
+        return Response(serializer.data)
 
 
 class InformeViewSet(mixins.CreateModelMixin,
@@ -405,6 +622,25 @@ class DashboardView(APIView):
     """Aggregates dashboard KPI, fleet status, recent activity, and vehicle data."""
 
     # Uses default IsAuthenticated permission from REST_FRAMEWORK settings.
+
+    def _get_consumo_mensal_data(self):
+        """Aggregate monthly fuel consumption across all vehicles for the last 12 months."""
+        twelve_months_ago = timezone.now().date() - timedelta(days=365)
+        aggregator = RegistroDiario.objects.filter(
+            fecha__gte=twelve_months_ago,
+        ).annotate(
+            month=TruncMonth('fecha'),
+        ).values('month').annotate(
+            consumo=Sum('litros_combustible'),
+        ).order_by('month')
+
+        return [
+            {
+                'month': item['month'].strftime('%Y-%m'),
+                'consumo': float(item['consumo']),
+            }
+            for item in aggregator
+        ]
 
     def get(self, request):
         # ── KPI Aggregation ──────────────────────────────────────
@@ -504,12 +740,16 @@ class DashboardView(APIView):
                 ),
             })
 
+        # ── Monthly Consumption ───────────────────────────────────
+        consumo_mensual = self._get_consumo_mensal_data()
+
         # ── Serialize and respond ─────────────────────────────────
         serializer = DashboardSerializer(instance={
             'kpi': kpi,
             'fleet_status': fleet_status,
             'recent_activity': recent_activity,
             'vehicles': vehicles,
+            'consumo_mensual': consumo_mensual,
         })
         return Response(serializer.data)
 
