@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useEffect } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -16,6 +17,9 @@ import {
 } from "lucide-react";
 import { useFleetStatus } from "@/lib/dashboard/fleet-status-context";
 import { canManage, NAV_ACCESS_CONFIG } from "@/components/auth/route-guard";
+import { useSidebarStore } from "@/stores/sidebar";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import { AnimatePresence, motion } from "framer-motion";
 
 export interface NavItem {
   label: string;
@@ -179,11 +183,124 @@ export function Sidebar({
   collapsed = false,
   userRol,
 }: SidebarProps) {
+  const isMobile = useIsMobile();
+  const { isOpen, close } = useSidebarStore();
+  const sidebarRef = useRef<HTMLDivElement>(null);
+
   const filteredNavItems = navItems.filter((item) => {
     const restricted = NAV_ACCESS_CONFIG[item.href];
     return !restricted || (userRol && canManage(userRol, restricted));
   });
 
+  // Focus first nav link when sidebar opens on mobile
+  useEffect(() => {
+    if (isMobile && isOpen && sidebarRef.current) {
+      const firstLink = sidebarRef.current.querySelector<HTMLAnchorElement>("a");
+      firstLink?.focus();
+    }
+  }, [isMobile, isOpen]);
+
+  // Escape key closes sidebar on mobile and returns focus to hamburger
+  useEffect(() => {
+    if (!isMobile || !isOpen) return;
+
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        close();
+        document.getElementById("hamburger-button")?.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [isMobile, isOpen, close]);
+
+  // Tab trap: cycle focus within sidebar links
+  useEffect(() => {
+    if (!isMobile || !isOpen || !sidebarRef.current) return;
+
+    const links = sidebarRef.current.querySelectorAll<HTMLAnchorElement>("a");
+    if (links.length === 0) return;
+
+    const firstLink = links[0];
+    const lastLink = links[links.length - 1];
+
+    function handleTabTrap(e: KeyboardEvent) {
+      if (e.key !== "Tab") return;
+
+      if (e.shiftKey) {
+        // Shift+Tab on first link → go to last
+        if (document.activeElement === firstLink) {
+          e.preventDefault();
+          lastLink.focus();
+        }
+      } else {
+        // Tab on last link → go to first
+        if (document.activeElement === lastLink) {
+          e.preventDefault();
+          firstLink.focus();
+        }
+      }
+    }
+
+    document.addEventListener("keydown", handleTabTrap);
+    return () => document.removeEventListener("keydown", handleTabTrap);
+  }, [isMobile, isOpen]);
+
+  // Return focus to hamburger when sidebar closes on mobile (transition only, not on mount)
+  const prevOpen = useRef(isOpen);
+  useEffect(() => {
+    if (isMobile && prevOpen.current && !isOpen) {
+      document.getElementById("hamburger-button")?.focus();
+    }
+    prevOpen.current = isOpen;
+  }, [isMobile, isOpen]);
+
+  const navContent = (
+    <nav className="flex-1 overflow-y-auto py-3 scrollbar-thin min-h-0">
+      {filteredNavItems.map((item) => (
+        <NavItemLink
+          key={item.href}
+          item={item}
+          isActive={activeItem === item.href}
+          collapsed={collapsed || isMobile}
+        />
+      ))}
+    </nav>
+  );
+
+  // Mobile: off-canvas overlay with slide animation
+  if (isMobile) {
+    return (
+      <AnimatePresence>
+        {isOpen && (
+          <motion.aside
+            ref={sidebarRef}
+            className="sidebar sidebar-mobile"
+            initial={{ x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{ type: "tween", duration: 0.3, ease: "easeInOut" }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menú de navegación"
+          >
+            <nav className="flex-1 overflow-y-auto py-3 scrollbar-thin min-h-0">
+              {filteredNavItems.map((item) => (
+                <NavItemLink
+                  key={item.href}
+                  item={item}
+                  isActive={activeItem === item.href}
+                />
+              ))}
+            </nav>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+    );
+  }
+
+  // Desktop: static sidebar (existing behavior)
   return (
     <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
       {/* Logo */}
@@ -205,17 +322,7 @@ export function Sidebar({
         </div>
       )}
 
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-3 scrollbar-thin min-h-0">
-        {filteredNavItems.map((item) => (
-          <NavItemLink
-            key={item.href}
-            item={item}
-            isActive={activeItem === item.href}
-            collapsed={collapsed}
-          />
-        ))}
-      </nav>
+      {navContent}
 
       {/* Fleet Status */}
       <FleetStatusCard collapsed={collapsed} />

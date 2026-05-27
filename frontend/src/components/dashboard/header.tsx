@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Search, Bell } from "lucide-react";
+import { Search, Bell, Menu } from "lucide-react";
 import { UserMenu } from "./user-menu";
 import { NotificationDropdown } from "./notification-dropdown";
 import { AnimatePresence } from "framer-motion";
 import type { NotificationItem } from "@/lib/dashboard/types";
+import { useSidebarStore } from "@/stores/sidebar";
 
 export interface HeaderProps {
   notificationCount?: number;
@@ -33,6 +34,7 @@ export function Header({
 }: HeaderProps) {
   const [showDropdown, setShowDropdown] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const { isOpen, toggle } = useSidebarStore();
 
   // Click-outside handler
   useEffect(() => {
@@ -89,6 +91,18 @@ export function Header({
 
   return (
     <header className="dashboard-header">
+      {/* Hamburger button (mobile only) */}
+      <button
+        id="hamburger-button"
+        data-testid="hamburger-button"
+        onClick={toggle}
+        className="md:hidden p-2 rounded-xl hover:bg-bg-hover transition-colors"
+        aria-expanded={isOpen}
+        aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
+      >
+        <Menu className="h-5 w-5 text-text-muted hover:text-text-primary transition-colors" />
+      </button>
+
       {/* Left: Search */}
       <div
         data-testid="search-container"

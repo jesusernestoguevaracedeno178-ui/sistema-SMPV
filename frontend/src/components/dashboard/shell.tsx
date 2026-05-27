@@ -9,6 +9,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import { fetchNotifications, markAsRead } from "@/lib/dashboard/api";
 import type { ReactNode } from "react";
 import type { NotificationItem } from "@/lib/dashboard/types";
+import { useSidebarStore } from "@/stores/sidebar";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 
 export interface ShellProps {
   children: ReactNode;
@@ -31,6 +33,8 @@ export function Shell({
   const prefersReducedMotion = useReducedMotion();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const { isOpen, close } = useSidebarStore();
+  const isMobile = useIsMobile();
 
   // Fetch notifications on mount
   useEffect(() => {
@@ -105,33 +109,48 @@ export function Shell({
   };
 
   return (
-    <div className="dashboard-grid">
-      <Sidebar
-        navItems={navItems}
-        activeItem={currentPath}
-        userRol={userRol}
-      />
-      <Header
-        notificationCount={unreadCount}
-        notifications={notifications}
-        onDismiss={handleDismiss}
-        onNavigate={handleNavigate}
-      />
-      <motion.main
-        data-testid="dashboard-content"
-        className="dashboard-content"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
+    <>
+      <div
+        className={`dashboard-grid${isMobile && isOpen ? " sidebar-mobile-open" : ""}`}
       >
-        {Array.isArray(children)
-          ? children.map((child, index) => (
-              <motion.div key={index} variants={itemVariants}>
-                {child}
-              </motion.div>
-            ))
-          : <motion.div variants={itemVariants}>{children}</motion.div>}
-      </motion.main>
-    </div>
+        <Sidebar
+          navItems={navItems}
+          activeItem={currentPath}
+          userRol={userRol}
+        />
+        <Header
+          notificationCount={unreadCount}
+          notifications={notifications}
+          onDismiss={handleDismiss}
+          onNavigate={handleNavigate}
+        />
+        <motion.main
+          data-testid="dashboard-content"
+          className="dashboard-content"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {Array.isArray(children)
+            ? children.map((child, index) => (
+                <motion.div key={index} variants={itemVariants}>
+                  {child}
+                </motion.div>
+              ))
+            : <motion.div variants={itemVariants}>{children}</motion.div>}
+        </motion.main>
+      </div>
+
+      {/* Mobile backdrop */}
+      {isMobile && isOpen && (
+        <div
+          data-testid="sidebar-backdrop"
+          className="sidebar-backdrop"
+          onClick={close}
+          aria-hidden="true"
+          role="presentation"
+        />
+      )}
+    </>
   );
 }

@@ -245,3 +245,35 @@ body {
 .glass-card:hover {
   border-color: var(--glass-hover-border);
 }
+
+/* ── Mobile Responsive ─────────────────────────── */
+
+@media (max-width: 767px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-header {
+    grid-column: 1;
+  }
+
+  .dashboard-content {
+    grid-column: 1;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100dvh;
+    z-index: 50;
+    width: 260px;
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 40;
+  }
+}

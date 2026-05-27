@@ -1,7 +1,9 @@
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Sidebar } from "../sidebar";
 import { FleetStatusProvider } from "@/lib/dashboard/fleet-status-context";
+import { useSidebarStore } from "@/stores/sidebar";
 
 const mockNavItems = [
   { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
@@ -52,151 +54,267 @@ function renderCollapsedSidebar() {
 }
 
 describe("Sidebar", () => {
-  it("renders the MUNI FLOTA logo and subtitle", () => {
-    renderSidebar();
+  let originalMatchMedia: typeof window.matchMedia;
 
-    expect(screen.getByText("MUNI FLOTA")).toBeInTheDocument();
-    expect(
-      screen.getByText("Sistema de Mantenimiento Preventivo Municipal")
-    ).toBeInTheDocument();
-  });
+  /* ── Desktop behavior (matchMedia returns false) ── */
 
-  it("renders all navigation items for director", () => {
-    render(
-      <FleetStatusProvider>
-        <Sidebar navItems={mockNavItems} activeItem="/" userRol="director" />
-      </FleetStatusProvider>,
-    );
-
-    mockNavItems.forEach((item) => {
-      expect(screen.getByText(item.label)).toBeInTheDocument();
+  describe("Desktop (default viewport)", () => {
+    beforeEach(() => {
+      useSidebarStore.setState({ isOpen: false });
+      originalMatchMedia = window.matchMedia;
+      window.matchMedia = vi.fn().mockImplementation(() => ({
+        matches: false,
+        media: "(max-width: 767px)",
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
     });
-  });
 
-  it("marks the active item with active class", () => {
-    renderSidebarWithActive("/vehiculos");
+    afterEach(() => {
+      window.matchMedia = originalMatchMedia;
+    });
 
-    const allLinks = screen.getAllByRole("link");
-    const vehiculosLink = allLinks.find(
-      (link) => link.getAttribute("href") === "/vehiculos"
-    );
-    expect(vehiculosLink).toBeTruthy();
-    expect(vehiculosLink!.className).toContain("active");
-  });
+    it("renders the MUNI FLOTA logo and subtitle", () => {
+      renderSidebar();
 
-  it("renders fleet status card skeleton when no data published yet", () => {
-    renderSidebar();
+      expect(screen.getByText("MUNI FLOTA")).toBeInTheDocument();
+      expect(
+        screen.getByText("Sistema de Mantenimiento Preventivo Municipal")
+      ).toBeInTheDocument();
+    });
 
-    // Title is always shown
-    expect(screen.getByText("Flota en sitio")).toBeInTheDocument();
-    // Before publish, skeleton elements should be rendered instead of real data
-    // The fleet-total text only exists when real data is shown
-    expect(screen.queryByTestId("fleet-total")).not.toBeInTheDocument();
-  });
-
-  it("renders all 10 nav items with correct hrefs for director", () => {
-    render(
-      <FleetStatusProvider>
-        <Sidebar navItems={mockNavItems} activeItem="/" userRol="director" />
-      </FleetStatusProvider>,
-    );
-
-    const links = screen.getAllByRole("link");
-    mockNavItems.forEach((item) => {
-      const matchingLink = links.find(
-        (link) => link.getAttribute("href") === item.href
+    it("renders all navigation items for director", () => {
+      render(
+        <FleetStatusProvider>
+          <Sidebar navItems={mockNavItems} activeItem="/" userRol="director" />
+        </FleetStatusProvider>,
       );
-      expect(matchingLink).toBeTruthy();
+
+      mockNavItems.forEach((item) => {
+        expect(screen.getByText(item.label)).toBeInTheDocument();
+      });
     });
-  });
 
-  it("applies collapsed class when collapsed prop is true", () => {
-    renderCollapsedSidebar();
+    it("marks the active item with active class", () => {
+      renderSidebarWithActive("/vehiculos");
 
-    // When collapsed, the logo text should not be visible
-    expect(screen.queryByText("MUNI FLOTA")).not.toBeInTheDocument();
-    expect(
-      screen.queryByText("Sistema de Mantenimiento Preventivo Municipal")
-    ).not.toBeInTheDocument();
-  });
+      const allLinks = screen.getAllByRole("link");
+      const vehiculosLink = allLinks.find(
+        (link) => link.getAttribute("href") === "/vehiculos"
+      );
+      expect(vehiculosLink).toBeTruthy();
+      expect(vehiculosLink!.className).toContain("active");
+    });
 
-  it("renders empty nav items gracefully", () => {
-    render(
-      <FleetStatusProvider>
-        <Sidebar
-          navItems={[]}
-          activeItem="/"
-        />
-      </FleetStatusProvider>,
-    );
+    it("renders fleet status card skeleton when no data published yet", () => {
+      renderSidebar();
 
-    const links = screen.queryAllByRole("link");
-    expect(links).toHaveLength(0);
-    expect(screen.getByText("MUNI FLOTA")).toBeInTheDocument();
-  });
+      expect(screen.getByText("Flota en sitio")).toBeInTheDocument();
+      expect(screen.queryByTestId("fleet-total")).not.toBeInTheDocument();
+    });
 
-  describe("Role-based nav filtering — NAV_ACCESS_CONFIG driven", () => {
-    it("shows all nav items when no NAV_ACCESS_CONFIG entry exists for the route", () => {
+    it("renders all 10 nav items with correct hrefs for director", () => {
+      render(
+        <FleetStatusProvider>
+          <Sidebar navItems={mockNavItems} activeItem="/" userRol="director" />
+        </FleetStatusProvider>,
+      );
+
+      const links = screen.getAllByRole("link");
+      mockNavItems.forEach((item) => {
+        const matchingLink = links.find(
+          (link) => link.getAttribute("href") === item.href
+        );
+        expect(matchingLink).toBeTruthy();
+      });
+    });
+
+    it("applies collapsed class when collapsed prop is true", () => {
+      renderCollapsedSidebar();
+
+      expect(screen.queryByText("MUNI FLOTA")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("Sistema de Mantenimiento Preventivo Municipal")
+      ).not.toBeInTheDocument();
+    });
+
+    it("renders empty nav items gracefully", () => {
       render(
         <FleetStatusProvider>
           <Sidebar
-            navItems={mockNavItems}
+            navItems={[]}
             activeItem="/"
-            userRol="economico"
           />
         </FleetStatusProvider>,
       );
 
+      const links = screen.queryAllByRole("link");
+      expect(links).toHaveLength(0);
+      expect(screen.getByText("MUNI FLOTA")).toBeInTheDocument();
+    });
+
+    describe("Role-based nav filtering — NAV_ACCESS_CONFIG driven", () => {
+      it("shows all nav items when no NAV_ACCESS_CONFIG entry exists for the route", () => {
+        render(
+          <FleetStatusProvider>
+            <Sidebar
+              navItems={mockNavItems}
+              activeItem="/"
+              userRol="economico"
+            />
+          </FleetStatusProvider>,
+        );
+
+        expect(screen.getByText("Dashboard")).toBeInTheDocument();
+        expect(screen.getByText("Vehículos")).toBeInTheDocument();
+        expect(screen.getByText("Mantenimientos")).toBeInTheDocument();
+        expect(screen.getByText("Piezas y repuestos")).toBeInTheDocument();
+      });
+
+      it("hides Usuarios y roles for non-director role", () => {
+        render(
+          <FleetStatusProvider>
+            <Sidebar
+              navItems={mockNavItems}
+              activeItem="/"
+              userRol="operador"
+            />
+          </FleetStatusProvider>,
+        );
+
+        expect(screen.queryByText("Usuarios y roles")).not.toBeInTheDocument();
+        expect(screen.getByText("Vehículos")).toBeInTheDocument();
+      });
+
+      it("shows Usuarios y roles for director role", () => {
+        render(
+          <FleetStatusProvider>
+            <Sidebar
+              navItems={mockNavItems}
+              activeItem="/"
+              userRol="director"
+            />
+          </FleetStatusProvider>,
+        );
+
+        expect(screen.getByText("Usuarios y roles")).toBeInTheDocument();
+      });
+
+      it("hides restricted nav items when userRol is not provided (loading state)", () => {
+        render(
+          <FleetStatusProvider>
+            <Sidebar
+              navItems={mockNavItems}
+              activeItem="/"
+            />
+          </FleetStatusProvider>,
+        );
+
+        expect(screen.getByText("Dashboard")).toBeInTheDocument();
+        expect(screen.getByText("Vehículos")).toBeInTheDocument();
+        expect(screen.queryByText("Usuarios y roles")).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  /* ── Mobile behavior (matchMedia returns true) ── */
+
+  describe("Mobile (max-width: 767px)", () => {
+    beforeEach(() => {
+      useSidebarStore.setState({ isOpen: false });
+      originalMatchMedia = window.matchMedia;
+      window.matchMedia = vi.fn().mockImplementation(() => ({
+        matches: true,
+        media: "(max-width: 767px)",
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+    });
+
+    afterEach(() => {
+      window.matchMedia = originalMatchMedia;
+    });
+
+    it("renders navigation items with role='link' when sidebar is open", () => {
+      useSidebarStore.setState({ isOpen: true });
+      renderSidebar();
+
+      // On mobile, nav links show full text labels
       expect(screen.getByText("Dashboard")).toBeInTheDocument();
       expect(screen.getByText("Vehículos")).toBeInTheDocument();
-      expect(screen.getByText("Mantenimientos")).toBeInTheDocument();
-      expect(screen.getByText("Piezas y repuestos")).toBeInTheDocument();
     });
 
-    it("hides Usuarios y roles for non-director role", () => {
-      render(
-        <FleetStatusProvider>
-          <Sidebar
-            navItems={mockNavItems}
-            activeItem="/"
-            userRol="operador"
-          />
-        </FleetStatusProvider>,
-      );
+    it("hides logo and FleetStatusCard on mobile", () => {
+      useSidebarStore.setState({ isOpen: true });
+      renderSidebar();
 
-      expect(screen.queryByText("Usuarios y roles")).not.toBeInTheDocument();
-      expect(screen.getByText("Vehículos")).toBeInTheDocument();
+      expect(screen.queryByText("MUNI FLOTA")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("Sistema de Mantenimiento Preventivo Municipal")
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText("Flota en sitio")).not.toBeInTheDocument();
     });
 
-    it("shows Usuarios y roles for director role", () => {
-      render(
-        <FleetStatusProvider>
-          <Sidebar
-            navItems={mockNavItems}
-            activeItem="/"
-            userRol="director"
-          />
-        </FleetStatusProvider>,
-      );
+    it("does NOT render sidebar content when isOpen is false", () => {
+      useSidebarStore.setState({ isOpen: false });
+      renderSidebar();
 
-      expect(screen.getByText("Usuarios y roles")).toBeInTheDocument();
+      expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
     });
 
-    it("hides restricted nav items when userRol is not provided (loading state)", () => {
-      render(
-        <FleetStatusProvider>
-          <Sidebar
-            navItems={mockNavItems}
-            activeItem="/"
-          />
-        </FleetStatusProvider>,
-      );
+    it("uses role='dialog' and aria-modal='true' when open", () => {
+      useSidebarStore.setState({ isOpen: true });
+      renderSidebar();
 
-      // Unrestricted items still show
-      expect(screen.getByText("Dashboard")).toBeInTheDocument();
-      expect(screen.getByText("Vehículos")).toBeInTheDocument();
-      // Restricted items (Usuarios y roles) are hidden until userRol loads
-      expect(screen.queryByText("Usuarios y roles")).not.toBeInTheDocument();
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toBeInTheDocument();
+      expect(dialog).toHaveAttribute("aria-modal", "true");
+    });
+
+    it("closes sidebar on Escape key press", async () => {
+      const user = userEvent.setup();
+      useSidebarStore.setState({ isOpen: true });
+      renderSidebar();
+
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+      await user.keyboard("{Escape}");
+
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      });
+    });
+
+    it("traps Tab focus within sidebar links cycling first→last→first", async () => {
+      const user = userEvent.setup();
+      useSidebarStore.setState({ isOpen: true });
+      renderSidebar();
+
+      const links = screen.getAllByRole("link");
+      expect(links.length).toBeGreaterThanOrEqual(2);
+
+      const firstLink = links[0];
+      const lastLink = links[links.length - 1];
+
+      // Focus the last link
+      lastLink.focus();
+      expect(document.activeElement).toBe(lastLink);
+
+      // Tab from last link should cycle to first
+      await user.keyboard("{Tab}");
+      expect(document.activeElement).toBe(firstLink);
+
+      // Shift+Tab from first link should cycle to last
+      await user.keyboard("{Shift>}{Tab}{/Shift}");
+      expect(document.activeElement).toBe(lastLink);
     });
   });
 });

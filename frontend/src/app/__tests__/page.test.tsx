@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { FleetStatusProvider } from "@/lib/dashboard/fleet-status-context";
 import Home from "../page";
 
 // Mock next/navigation
@@ -15,7 +16,11 @@ vi.mock("@/lib/auth/context", () => ({
 }));
 
 function renderDashboard() {
-  return render(<Home />);
+  return render(
+    <FleetStatusProvider>
+      <Home />
+    </FleetStatusProvider>,
+  );
 }
 
 describe("DashboardPage", () => {

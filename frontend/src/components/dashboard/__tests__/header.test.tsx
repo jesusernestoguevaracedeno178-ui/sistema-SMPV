@@ -1,8 +1,9 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Header } from "../header";
 import type { NotificationItem } from "@/lib/dashboard/types";
+import { useSidebarStore } from "@/stores/sidebar";
 
 // Mock useAuth for UserMenu
 vi.mock("@/lib/auth/context", () => ({
@@ -56,148 +57,212 @@ const mockNotifications: NotificationItem[] = [
 describe("Header", () => {
   beforeEach(() => {
     mockPush.mockClear();
+    useSidebarStore.setState({ isOpen: false });
   });
 
-  it("renders search bar with placeholder", () => {
-    render(<Header />);
-
-    const searchInput = screen.getByPlaceholderText(
-      "Buscar vehículos, mantenimientos..."
-    );
-    expect(searchInput).toBeInTheDocument();
-    expect(searchInput).toHaveAttribute("type", "text");
-  });
-
-  it("renders current date in Spanish format", () => {
-    render(<Header />);
-
-    // We can't test the exact date, but we can verify a date element exists
-    const dateElement = screen.getByTestId("current-date");
-    expect(dateElement).toBeInTheDocument();
-    // Should contain some word from today's date
-    expect(dateElement.textContent).toMatch(/mayo|2026/i);
-  });
-
-  it("renders system status indicator as green", () => {
-    render(<Header />);
-
-    const statusIndicator = screen.getByTestId("system-status");
-    expect(statusIndicator).toBeInTheDocument();
-    expect(statusIndicator).toHaveTextContent(/sistema|operativo|online/i);
-  });
-
-  it("renders notification bell with badge", () => {
-    render(<Header />);
-
-    const bell = screen.getByTestId("notification-bell");
-    expect(bell).toBeInTheDocument();
-    // Should have a badge/indicator for unread count
-    const badge = screen.getByTestId("notification-badge");
-    expect(badge).toBeInTheDocument();
-  });
-
-  it("renders search icon inside search bar", () => {
-    render(<Header />);
-
-    const searchContainer = screen.getByTestId("search-container");
-    expect(searchContainer).toBeInTheDocument();
-    // Search icon should be inside the container
-    const searchIcon = searchContainer.querySelector("svg");
-    expect(searchIcon).toBeTruthy();
-  });
-
-  it("shows no badge when notificationCount is 0", () => {
-    render(<Header notificationCount={0} />);
-
-    const badge = screen.queryByTestId("notification-badge");
-    expect(badge).not.toBeInTheDocument();
-  });
-
-  it("shows 99+ when notificationCount exceeds 99", () => {
-    render(<Header notificationCount={150} />);
-
-    const badge = screen.getByTestId("notification-badge");
-    expect(badge).toHaveTextContent("99+");
-  });
-
-  describe("Notification dropdown toggle", () => {
-    it("does not render dropdown panel by default", () => {
+  describe("Existing behavior", () => {
+    it("renders search bar with placeholder", () => {
       render(<Header />);
 
-      expect(screen.queryByTestId("notifications-panel")).not.toBeInTheDocument();
+      const searchInput = screen.getByPlaceholderText(
+        "Buscar vehículos, mantenimientos..."
+      );
+      expect(searchInput).toBeInTheDocument();
+      expect(searchInput).toHaveAttribute("type", "text");
     });
 
-    it("opens dropdown when bell is clicked", async () => {
-      const user = userEvent.setup();
-      render(
-        <Header
-          notifications={mockNotifications}
-          onDismiss={vi.fn()}
-          onNavigate={vi.fn()}
-        />,
-      );
+    it("renders current date in Spanish format", () => {
+      render(<Header />);
 
-      await user.click(screen.getByTestId("notification-bell"));
-
-      expect(screen.getByTestId("notifications-panel")).toBeInTheDocument();
+      const dateElement = screen.getByTestId("current-date");
+      expect(dateElement).toBeInTheDocument();
+      expect(dateElement.textContent).toMatch(/mayo|2026/i);
     });
 
-    it("shows notification items in the dropdown", async () => {
-      const user = userEvent.setup();
-      render(
-        <Header
-          notifications={mockNotifications}
-          onDismiss={vi.fn()}
-          onNavigate={vi.fn()}
-        />,
-      );
+    it("renders system status indicator as green", () => {
+      render(<Header />);
 
-      await user.click(screen.getByTestId("notification-bell"));
-
-      expect(
-        screen.getByText("Alerta preventiva para vehículo ABC-123"),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText("Avería reportada en vehículo XYZ-789"),
-      ).toBeInTheDocument();
+      const statusIndicator = screen.getByTestId("system-status");
+      expect(statusIndicator).toBeInTheDocument();
+      expect(statusIndicator).toHaveTextContent(/sistema|operativo|online/i);
     });
 
-    it("closes dropdown when bell is clicked again", async () => {
-      const user = userEvent.setup();
-      render(
-        <Header
-          notifications={mockNotifications}
-          onDismiss={vi.fn()}
-          onNavigate={vi.fn()}
-        />,
-      );
+    it("renders notification bell with badge", () => {
+      render(<Header />);
 
-      await user.click(screen.getByTestId("notification-bell"));
-      expect(screen.getByTestId("notifications-panel")).toBeInTheDocument();
+      const bell = screen.getByTestId("notification-bell");
+      expect(bell).toBeInTheDocument();
+      const badge = screen.getByTestId("notification-badge");
+      expect(badge).toBeInTheDocument();
+    });
 
-      await user.click(screen.getByTestId("notification-bell"));
-      await waitFor(() => {
+    it("renders search icon inside search bar", () => {
+      render(<Header />);
+
+      const searchContainer = screen.getByTestId("search-container");
+      expect(searchContainer).toBeInTheDocument();
+      const searchIcon = searchContainer.querySelector("svg");
+      expect(searchIcon).toBeTruthy();
+    });
+
+    it("shows no badge when notificationCount is 0", () => {
+      render(<Header notificationCount={0} />);
+
+      const badge = screen.queryByTestId("notification-badge");
+      expect(badge).not.toBeInTheDocument();
+    });
+
+    it("shows 99+ when notificationCount exceeds 99", () => {
+      render(<Header notificationCount={150} />);
+
+      const badge = screen.getByTestId("notification-badge");
+      expect(badge).toHaveTextContent("99+");
+    });
+
+    describe("Notification dropdown toggle", () => {
+      it("does not render dropdown panel by default", () => {
+        render(<Header />);
+
         expect(screen.queryByTestId("notifications-panel")).not.toBeInTheDocument();
       });
+
+      it("opens dropdown when bell is clicked", async () => {
+        const user = userEvent.setup();
+        render(
+          <Header
+            notifications={mockNotifications}
+            onDismiss={vi.fn()}
+            onNavigate={vi.fn()}
+          />,
+        );
+
+        await user.click(screen.getByTestId("notification-bell"));
+
+        expect(screen.getByTestId("notifications-panel")).toBeInTheDocument();
+      });
+
+      it("shows notification items in the dropdown", async () => {
+        const user = userEvent.setup();
+        render(
+          <Header
+            notifications={mockNotifications}
+            onDismiss={vi.fn()}
+            onNavigate={vi.fn()}
+          />,
+        );
+
+        await user.click(screen.getByTestId("notification-bell"));
+
+        expect(
+          screen.getByText("Alerta preventiva para vehículo ABC-123"),
+        ).toBeInTheDocument();
+        expect(
+          screen.getByText("Avería reportada en vehículo XYZ-789"),
+        ).toBeInTheDocument();
+      });
+
+      it("closes dropdown when bell is clicked again", async () => {
+        const user = userEvent.setup();
+        render(
+          <Header
+            notifications={mockNotifications}
+            onDismiss={vi.fn()}
+            onNavigate={vi.fn()}
+          />,
+        );
+
+        await user.click(screen.getByTestId("notification-bell"));
+        expect(screen.getByTestId("notifications-panel")).toBeInTheDocument();
+
+        await user.click(screen.getByTestId("notification-bell"));
+        await waitFor(() => {
+          expect(screen.queryByTestId("notifications-panel")).not.toBeInTheDocument();
+        });
+      });
+
+      it("closes dropdown when close button in panel is clicked", async () => {
+        const user = userEvent.setup();
+        render(
+          <Header
+            notifications={mockNotifications}
+            onDismiss={vi.fn()}
+            onNavigate={vi.fn()}
+          />,
+        );
+
+        await user.click(screen.getByTestId("notification-bell"));
+        expect(screen.getByTestId("notifications-panel")).toBeInTheDocument();
+
+        await user.click(screen.getByTestId("notifications-close"));
+        await waitFor(() => {
+          expect(screen.queryByTestId("notifications-panel")).not.toBeInTheDocument();
+        });
+      });
+    });
+  });
+
+  /* ── Hamburger button (mobile) ── */
+
+  describe("Hamburger button", () => {
+    it("renders a hamburger button with md:hidden class", () => {
+      render(<Header />);
+
+      const hamburger = screen.getByTestId("hamburger-button");
+      expect(hamburger).toBeInTheDocument();
+      expect(hamburger.className).toContain("md:hidden");
     });
 
-    it("closes dropdown when close button in panel is clicked", async () => {
+    it("sets aria-expanded to false when sidebar is closed", () => {
+      render(<Header />);
+
+      const hamburger = screen.getByTestId("hamburger-button");
+      expect(hamburger).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("sets aria-expanded to true when sidebar is open", () => {
+      useSidebarStore.setState({ isOpen: true });
+      render(<Header />);
+
+      const hamburger = screen.getByTestId("hamburger-button");
+      expect(hamburger).toHaveAttribute("aria-expanded", "true");
+    });
+
+    it("has aria-label 'Abrir menú' when sidebar is closed", () => {
+      render(<Header />);
+
+      const hamburger = screen.getByTestId("hamburger-button");
+      expect(hamburger).toHaveAttribute("aria-label", "Abrir menú");
+    });
+
+    it("has aria-label 'Cerrar menú' when sidebar is open", () => {
+      useSidebarStore.setState({ isOpen: true });
+      render(<Header />);
+
+      const hamburger = screen.getByTestId("hamburger-button");
+      expect(hamburger).toHaveAttribute("aria-label", "Cerrar menú");
+    });
+
+    it("opens sidebar when clicked", async () => {
       const user = userEvent.setup();
-      render(
-        <Header
-          notifications={mockNotifications}
-          onDismiss={vi.fn()}
-          onNavigate={vi.fn()}
-        />,
-      );
+      render(<Header />);
 
-      await user.click(screen.getByTestId("notification-bell"));
-      expect(screen.getByTestId("notifications-panel")).toBeInTheDocument();
+      expect(useSidebarStore.getState().isOpen).toBe(false);
 
-      await user.click(screen.getByTestId("notifications-close"));
-      await waitFor(() => {
-        expect(screen.queryByTestId("notifications-panel")).not.toBeInTheDocument();
-      });
+      await user.click(screen.getByTestId("hamburger-button"));
+
+      expect(useSidebarStore.getState().isOpen).toBe(true);
+    });
+
+    it("closes sidebar when clicked again", async () => {
+      const user = userEvent.setup();
+      useSidebarStore.setState({ isOpen: true });
+      render(<Header />);
+
+      expect(useSidebarStore.getState().isOpen).toBe(true);
+
+      await user.click(screen.getByTestId("hamburger-button"));
+
+      expect(useSidebarStore.getState().isOpen).toBe(false);
     });
   });
 });
