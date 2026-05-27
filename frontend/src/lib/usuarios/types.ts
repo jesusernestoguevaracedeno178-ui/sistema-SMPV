@@ -16,3 +16,16 @@ export interface CreateUserPayload {
   password: string;
   rol: string;
 }
+
+export interface AssignedCounts {
+  vehiculos: number;
+  informes: number;
+  piezas: number;
+  aprobaciones: number;
+}
+
+export interface UserOption {
+  id: number;
+  username: string;
+  display_name: string;
+}

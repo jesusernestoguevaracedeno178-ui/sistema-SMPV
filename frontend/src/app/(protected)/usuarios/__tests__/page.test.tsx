@@ -178,8 +178,27 @@ describe("UsuariosPage", () => {
 
   // --- Delete confirmation flow ---
 
-  it("opens ConfirmDialog when delete button is clicked", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+  /** Helper: set up fetch mock responses for the 2 API calls DeleteUserDialog makes on open */
+  function mockDialogDataFetch() {
+    // Response 1: fetchUsersByRole → list of same-role users (excluding target)
+    // Response 2: fetchAssignedCounts → counts object
+    const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve([
+          { id: 1, username: "director1", display_name: "Carlos García" },
+        ]),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ vehiculos: 0, informes: 0, piezas: 0, aprobaciones: 0 }),
+      });
+  }
+
+  it("opens DeleteUserDialog when delete button is clicked", async () => {
+    const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
+    fetchMock.mockResolvedValueOnce({
       ok: true,
       json: () => Promise.resolve(mockUsers),
     });
@@ -189,6 +208,8 @@ describe("UsuariosPage", () => {
     await waitFor(() => {
       expect(screen.getByText("Ana López")).toBeInTheDocument();
     });
+
+    mockDialogDataFetch();
 
     fireEvent.click(screen.getByTestId("delete-user-2"));
 
@@ -197,8 +218,9 @@ describe("UsuariosPage", () => {
     });
   });
 
-  it("shows user full_name in ConfirmDialog message", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+  it("shows user name in DeleteUserDialog", async () => {
+    const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
+    fetchMock.mockResolvedValueOnce({
       ok: true,
       json: () => Promise.resolve(mockUsers),
     });
@@ -209,17 +231,20 @@ describe("UsuariosPage", () => {
       expect(screen.getByText("Ana López")).toBeInTheDocument();
     });
 
+    mockDialogDataFetch();
+
     fireEvent.click(screen.getByTestId("delete-user-2"));
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/eliminar a "Ana López"/i),
-      ).toBeInTheDocument();
+      expect(screen.getByText(/eliminar usuario/i)).toBeInTheDocument();
+      // The name appears twice: in table row + dialog body → use getAllByText
+      expect(screen.getAllByText(/Ana López/)).toHaveLength(2);
     });
   });
 
   it("calls delete API and shows success feedback when confirming delete", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+    const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
+    fetchMock.mockResolvedValueOnce({
       ok: true,
       json: () => Promise.resolve(mockUsers),
     });
@@ -230,22 +255,28 @@ describe("UsuariosPage", () => {
       expect(screen.getByText("Ana López")).toBeInTheDocument();
     });
 
+    mockDialogDataFetch();
+
     fireEvent.click(screen.getByTestId("delete-user-2"));
 
     await waitFor(() => {
       expect(screen.getByRole("dialog")).toBeInTheDocument();
     });
 
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+    // Mock the actual DELETE call
+    fetchMock.mockResolvedValueOnce({
       ok: true,
-      json: () => Promise.resolve({}),
+      headers: { get: () => "application/json" },
+      json: () => Promise.resolve({ reassigned: { vehiculos: 0, informes: 0, piezas: 0, aprobaciones: 0 } }),
     });
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+    // Mock the subsequent loadUsers call
+    fetchMock.mockResolvedValueOnce({
       ok: true,
       json: () => Promise.resolve(mockUsers),
     });
 
-    fireEvent.click(screen.getByText("Eliminar"));
+    // Click "Transferir y eliminar" button
+    fireEvent.click(screen.getByTestId("confirm-transfer"));
 
     await waitFor(() => {
       expect(screen.getByTestId("feedback-banner")).toBeInTheDocument();
@@ -254,7 +285,8 @@ describe("UsuariosPage", () => {
   });
 
   it("shows error feedback when delete API fails", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+    const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
+    fetchMock.mockResolvedValueOnce({
       ok: true,
       json: () => Promise.resolve(mockUsers),
     });
@@ -264,6 +296,8 @@ describe("UsuariosPage", () => {
     await waitFor(() => {
       expect(screen.getByText("Ana López")).toBeInTheDocument();
     });
+
+    mockDialogDataFetch();
 
     fireEvent.click(screen.getByTestId("delete-user-2"));
 
@@ -271,13 +305,14 @@ describe("UsuariosPage", () => {
       expect(screen.getByRole("dialog")).toBeInTheDocument();
     });
 
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+    // Mock the actual DELETE call that fails
+    fetchMock.mockResolvedValueOnce({
       ok: false,
       status: 400,
-      json: () => Promise.reject(new Error()),
+      json: () => Promise.resolve({ error: "Error al eliminar usuario" }),
     });
 
-    fireEvent.click(screen.getByText("Eliminar"));
+    fireEvent.click(screen.getByTestId("confirm-transfer"));
 
     await waitFor(() => {
       expect(screen.getByTestId("feedback-banner")).toBeInTheDocument();
@@ -285,8 +320,9 @@ describe("UsuariosPage", () => {
     });
   });
 
-  it("closes ConfirmDialog when Cancelar is clicked", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+  it("closes DeleteUserDialog when Cancelar is clicked", async () => {
+    const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
+    fetchMock.mockResolvedValueOnce({
       ok: true,
       json: () => Promise.resolve(mockUsers),
     });
@@ -296,6 +332,8 @@ describe("UsuariosPage", () => {
     await waitFor(() => {
       expect(screen.getByText("Ana López")).toBeInTheDocument();
     });
+
+    mockDialogDataFetch();
 
     fireEvent.click(screen.getByTestId("delete-user-2"));
 
@@ -307,37 +345,6 @@ describe("UsuariosPage", () => {
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    });
-  });
-
-  it("shows loading state on confirm button during deletion", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve(mockUsers),
-    });
-
-    renderPage();
-
-    await waitFor(() => {
-      expect(screen.getByText("Ana López")).toBeInTheDocument();
-    });
-
-    fireEvent.click(screen.getByTestId("delete-user-2"));
-
-    await waitFor(() => {
-      expect(screen.getByRole("dialog")).toBeInTheDocument();
-    });
-
-    (global.fetch as ReturnType<typeof vi.fn>).mockReturnValueOnce(
-      new Promise(() => {}),
-    );
-
-    fireEvent.click(screen.getByText("Eliminar"));
-
-    await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: /eliminando/i }),
-      ).toBeInTheDocument();
     });
   });
 });

@@ -5,10 +5,10 @@ import { Plus } from "lucide-react";
 import { Shell } from "@/components/dashboard/shell";
 import { UserList } from "@/components/usuarios/UserList";
 import { UserCreateModal } from "@/components/usuarios/UserCreateModal";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DeleteUserDialog } from "@/components/usuarios/DeleteUserDialog";
 import { fetchUsers, deleteUser } from "@/lib/usuarios/api";
 import { useAuth } from "@/lib/auth/context";
-import type { User } from "@/lib/usuarios/types";
+import type { User, AssignedCounts } from "@/lib/usuarios/types";
 import type { NavItem } from "@/components/dashboard/sidebar";
 
 const navItems: NavItem[] = [
@@ -32,7 +32,6 @@ export default function UsuariosPage() {
   const [modalOpen, setModalOpen] = useState(false);
 
   // Delete flow state
-  const [actionLoading, setActionLoading] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
 
@@ -102,38 +101,38 @@ export default function UsuariosPage() {
         directorCount={directorCount}
       />
 
-      {/* Delete confirmation */}
-      <ConfirmDialog
-        open={deleteTarget !== null}
-        title="Eliminar usuario"
-        message={
-          deleteTarget
-            ? `¿Está seguro de que desea eliminar a "${deleteTarget.full_name}"?`
-            : ""
-        }
-        confirmLabel="Eliminar"
-        cancelLabel="Cancelar"
-        variant="danger"
-        loading={actionLoading}
-        onConfirm={async () => {
-          if (!deleteTarget || !token) return;
-          const target = deleteTarget;
-          setActionLoading(true);
-          try {
-            await deleteUser(target.id, token);
-            setDeleteTarget(null);
-            showFeedback("success", `Usuario "${target.full_name}" eliminado`);
-            loadUsers();
-          } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : "Error al eliminar usuario";
-            showFeedback("error", message);
-            setDeleteTarget(null);
-          } finally {
-            setActionLoading(false);
-          }
-        }}
-        onCancel={() => setDeleteTarget(null)}
-      />
+      {/* Delete confirmation with reassignment */}
+      {deleteTarget && (
+        <DeleteUserDialog
+          open={deleteTarget !== null}
+          user={deleteTarget}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={async (replacementUserId) => {
+            if (!deleteTarget || !token) return;
+            const target = deleteTarget;
+            try {
+              const counts = await deleteUser(target.id, token, replacementUserId) as AssignedCounts | undefined;
+              setDeleteTarget(null);
+              if (counts) {
+                const parts: string[] = [];
+                if (counts.vehiculos) parts.push(`${counts.vehiculos} vehículo(s)`);
+                if (counts.informes) parts.push(`${counts.informes} informe(s)`);
+                if (counts.piezas) parts.push(`${counts.piezas} pieza(s)`);
+                if (counts.aprobaciones) parts.push(`${counts.aprobaciones} aprobacione(es)`);
+                const transferred = parts.length > 0 ? ` — ${parts.join(", ")} transferidos` : "";
+                showFeedback("success", `Usuario "${target.display_name}" eliminado${transferred}`);
+              } else {
+                showFeedback("success", `Usuario "${target.display_name}" eliminado`);
+              }
+              loadUsers();
+            } catch (err: unknown) {
+              const message = err instanceof Error ? err.message : "Error al eliminar usuario";
+              showFeedback("error", message);
+              setDeleteTarget(null);
+            }
+          }}
+        />
+      )}
 
       <UserCreateModal
         open={modalOpen}
