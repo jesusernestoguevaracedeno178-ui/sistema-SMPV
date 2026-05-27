@@ -9,6 +9,7 @@ import type {
   DailyRecordsApiResponse,
   DailyRecordFormData,
   ConsumoDiarioEntry,
+  HistorialResponse,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -331,4 +332,86 @@ export async function createVehiculo(
 
   const apiItem = (await res.json()) as VehicleApiItem;
   return mapApiItem(apiItem);
+}
+
+// ─── Averías by Vehicle ──────────────────────────────────────────────────
+
+/**
+ * Fetch averías for a specific vehicle.
+ * GET /api/averias/?vehiculo={vehicleId}
+ */
+export async function fetchVehicleAverias(
+  token: string,
+  vehicleId: number,
+  page?: number,
+): Promise<import("./types").AveriasApiResponse> {
+  const searchParams = new URLSearchParams();
+  searchParams.set("vehiculo", String(vehicleId));
+  if (page) searchParams.set("page", String(page));
+  const url = `${API_URL}/api/averias/?${searchParams.toString()}`;
+
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    await handleError(res, "Error al obtener averías");
+  }
+
+  return res.json() as Promise<import("./types").AveriasApiResponse>;
+}
+
+// ─── Alertas by Vehicle ──────────────────────────────────────────────────
+
+/**
+ * Fetch alertas for a specific vehicle.
+ * GET /api/alertas/?vehiculo__id={vehicleId}
+ */
+export async function fetchVehicleAlertas(
+  token: string,
+  vehicleId: number,
+  page?: number,
+): Promise<import("./types").AlertasApiResponse> {
+  const searchParams = new URLSearchParams();
+  searchParams.set("vehiculo__id", String(vehicleId));
+  if (page) searchParams.set("page", String(page));
+  const url = `${API_URL}/api/alertas/?${searchParams.toString()}`;
+
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    await handleError(res, "Error al obtener alertas");
+  }
+
+  return res.json() as Promise<import("./types").AlertasApiResponse>;
+}
+
+// ─── Vehicle History ───────────────────────────────────────────────────
+
+/**
+ * Fetch the unified timeline for a vehicle.
+ * Returns items sorted by date DESC with tipo discriminator.
+ */
+export async function fetchVehicleHistory(
+  token: string,
+  vehicleId: number,
+  page?: number,
+): Promise<HistorialResponse> {
+  const searchParams = new URLSearchParams();
+  if (page) searchParams.set("page", String(page));
+  const qs = searchParams.toString();
+  const url = `${API_URL}/api/vehiculos/${vehicleId}/historial/${qs ? `?${qs}` : ""}`;
+
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    if (res.status === 404) throw new Error("Vehículo no encontrado");
+    await handleError(res, "Error al cargar el historial");
+  }
+
+  return res.json() as Promise<HistorialResponse>;
 }

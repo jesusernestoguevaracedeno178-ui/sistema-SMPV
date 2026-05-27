@@ -113,7 +113,6 @@ class SolicitudExtraccion(TimeStampedModel):
 
 class Pieza(TimeStampedModel):
     codigo = models.CharField(max_length=50, unique=True)
-    solicitud_extraccion = models.ForeignKey(SolicitudExtraccion, on_delete=models.CASCADE, related_name='piezas', null=True, blank=True)
     economico = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,

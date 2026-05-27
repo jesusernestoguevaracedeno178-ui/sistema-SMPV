@@ -46,3 +46,55 @@ class CanManagePieza(BasePermission):
             Usuario.Rol.DIRECTOR,
             Usuario.Rol.ECONOMICO,
         ]
+
+
+class CanCreateAveria(BasePermission):
+    """
+    GET: any authenticated user
+    POST: OPERADOR, TECNICO, DIRECTOR (NOT ECONOMICO)
+    PATCH: only TECNICO and DIRECTOR
+    """
+
+    def has_permission(self, request, view):
+        if not request.user or not request.user.is_authenticated:
+            return False
+
+        if request.method == 'GET':
+            return True
+
+        if request.method == 'POST':
+            return request.user.rol in [
+                Usuario.Rol.OPERADOR,
+                Usuario.Rol.TECNICO,
+                Usuario.Rol.DIRECTOR,
+            ]
+
+        if request.method == 'PATCH':
+            return request.user.rol in [
+                Usuario.Rol.TECNICO,
+                Usuario.Rol.DIRECTOR,
+            ]
+
+        return False
+
+
+class CanManageAlerta(BasePermission):
+    """
+    GET: any authenticated user
+    POST informe action: only TECNICO and DIRECTOR
+    """
+
+    def has_permission(self, request, view):
+        if not request.user or not request.user.is_authenticated:
+            return False
+
+        if request.method == 'GET':
+            return True
+
+        if request.method == 'POST' and getattr(view, 'action', None) == 'informe':
+            return request.user.rol in [
+                Usuario.Rol.TECNICO,
+                Usuario.Rol.DIRECTOR,
+            ]
+
+        return False

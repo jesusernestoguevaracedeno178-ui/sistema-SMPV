@@ -1,10 +1,11 @@
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone as dt_timezone
 
 from django.db.models import Avg, Count, OuterRef, Q, Subquery
 from django.utils import timezone
-from rest_framework import mixins, viewsets
+from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
+from rest_framework.permissions import IsAuthenticated
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
@@ -16,24 +17,44 @@ from smpv.maintenance.models import (
     Averia,
     InformeMantenimiento,
     Pieza,
+    RegistroDiario,
     Vehiculo,
 )
+
 from smpv.maintenance.serializers import (
+    AlertaPreventivaSerializer,
+    AveriaCreateSerializer,
+    AveriaSerializer,
+    AveriaUpdateSerializer,
     DashboardSerializer,
+    InformeMantenimientoSerializer,
     PiezaCreateSerializer,
     PiezaSerializer,
     PiezaUpdateSerializer,
+    RegistroDiarioCreateSerializer,
+    RegistroDiarioReadSerializer,
     VehiculoSerializer,
     VehiculoWriteSerializer,
 )
-from smpv.maintenance.permissions import CanCreateVehiculo, CanManagePieza
+from smpv.maintenance.permissions import (
+    CanCreateAveria,
+    CanCreateVehiculo,
+    CanManageAlerta,
+    CanManagePieza,
+)
+
+
+HISTORIAL_MAX_ITEMS = 1000
+
+# TODO: historial: approved parts chain (Pieza → SolicitudExtraccion → InformeMantenimiento
+# → AlertaPreventiva → Vehiculo) deferred until schema change for direct FK.
 
 
 class VehiculoPagination(PageNumberPagination):
-    """Pagination for /api/vehiculos/ — 20 per page."""
+    """Pagination for /api/vehiculos/ — 20 per page (up to 200 via ?page_size=)."""
     page_size = 20
-    page_size_query_param = None
-    max_page_size = 100
+    page_size_query_param = "page_size"
+    max_page_size = 200
 
 
 class VehiculoViewSet(mixins.CreateModelMixin,
@@ -112,6 +133,227 @@ class VehiculoViewSet(mixins.CreateModelMixin,
             "consumoPromedio": consumo,
             "proximosMantenimientos": prox_mant,
         })
+
+    @action(detail=True, methods=["get"], url_path="historial")
+    def historial(self, request, pk=None):
+        """Per-vehicle unified timeline: registros (combustible), averias, alertas.
+
+        Merges 3 querysets sorted by fecha DESC, paginated 20/page,
+        capped at HISTORIAL_MAX_ITEMS items total.
+        """
+        self.get_object()  # 404 if vehicle doesn't exist
+
+        # ── Fetch all 3 querysets ────────────────────────────────────
+        registros = RegistroDiario.objects.filter(vehiculo_id=pk).values(
+            "id", "fecha", "km_lectura", "litros_combustible",
+        )[:2000]
+
+        averias = Averia.objects.filter(vehiculo_id=pk).only(
+            "id", "nivel_urgencia", "estado", "descripcion", "fecha_reporte",
+        )[:2000]
+
+        alertas = AlertaPreventiva.objects.filter(vehiculo_id=pk).only(
+            "id", "tipo_alerta", "estado", "detalle", "fecha_programada",
+        )[:2000]
+
+        # ── Normalise to unified items ───────────────────────────────
+        merged = []
+
+        for r in registros:
+            fecha_dt = datetime.combine(
+                r["fecha"], datetime.min.time(), tzinfo=dt_timezone.utc,
+            )
+            merged.append({
+                "id": r["id"],
+                "tipo": "combustible",
+                "fecha": fecha_dt.isoformat(),
+                "resumen": f'{r["litros_combustible"]:.1f}L — {r["km_lectura"]}km',
+                "detalle": {
+                    "km_lectura": r["km_lectura"],
+                    "litros_combustible": r["litros_combustible"],
+                },
+            })
+
+        for a in averias:
+            nivel_display = a.get_nivel_urgencia_display()
+            estado_averia_display = a.get_estado_display()
+            merged.append({
+                "id": a.id,
+                "tipo": "averia",
+                "fecha": a.fecha_reporte.isoformat(),
+                "resumen": a.descripcion or f'Avería {nivel_display}',
+                "detalle": {
+                    "nivel_urgencia": a.nivel_urgencia,
+                    "nivel_urgencia_display": nivel_display,
+                    "estado": a.estado,
+                    "estado_display": estado_averia_display,
+                    "descripcion": a.descripcion,
+                    "fecha_reporte": a.fecha_reporte.isoformat(),
+                },
+            })
+
+        for a in alertas:
+            tipo_display = a.get_tipo_alerta_display()
+            merged.append({
+                "id": a.id,
+                "tipo": "alerta",
+                "fecha": a.fecha_programada.isoformat(),
+                "resumen": a.detalle or f'Alerta {tipo_display}',
+                "detalle": {
+                    "tipo_alerta": a.tipo_alerta,
+                    "tipo_alerta_display": tipo_display,
+                    "estado": a.estado,
+                    "detalle": a.detalle,
+                    "fecha_programada": a.fecha_programada.isoformat(),
+                },
+            })
+
+        # ── Sort & cap ───────────────────────────────────────────────
+        merged.sort(key=lambda x: x["fecha"], reverse=True)
+        merged = merged[:HISTORIAL_MAX_ITEMS]
+        count = len(merged)
+
+        # ── Manual pagination ────────────────────────────────────────
+        page_size = 20
+        page = int(request.query_params.get("page", 1))
+        start = (page - 1) * page_size
+        end = start + page_size
+        results = merged[start:end]
+
+        return Response({
+            "count": count,
+            "next": f"?page={page + 1}" if end < count else None,
+            "previous": f"?page={page - 1}" if page > 1 else None,
+            "results": results,
+        })
+
+    @action(detail=True, methods=["get", "post"], url_path="registros",
+            permission_classes=[IsAuthenticated])
+    def registros(self, request, pk=None):
+        """GET/POST /api/vehiculos/{id}/registros/ — per-vehicle daily records.
+
+        GET:  paginated list sorted by fecha DESC
+        POST: create a new daily record (OP, TEC, DIR only)
+        """
+        self.get_object()  # 404 if vehicle doesn't exist
+
+        if request.method == "POST":
+            # Only OPERADOR, TECNICO, DIRECTOR can create
+            user = request.user
+            if user.rol not in ("operador", "tecnico", "director"):
+                return Response(
+                    {"detail": "No tienes permiso para crear registros diarios."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+
+            data = request.data.copy()
+            data["vehiculo"] = pk
+            serializer = RegistroDiarioCreateSerializer(data=data)
+            if serializer.is_valid():
+                serializer.save(created_by=user)
+                read_serializer = RegistroDiarioReadSerializer(serializer.instance)
+                return Response(read_serializer.data, status=status.HTTP_201_CREATED)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        # GET — paginated list sorted by fecha DESC
+        queryset = RegistroDiario.objects.filter(
+            vehiculo_id=pk,
+        ).select_related("created_by").order_by("-fecha")
+
+        paginator = VehiculoPagination()
+        page = paginator.paginate_queryset(queryset, request)
+        if page is not None:
+            serializer = RegistroDiarioReadSerializer(page, many=True)
+            return paginator.get_paginated_response(serializer.data)
+
+        serializer = RegistroDiarioReadSerializer(queryset, many=True)
+        return Response(serializer.data)
+
+
+class AveriaViewSet(mixins.CreateModelMixin,
+                     mixins.RetrieveModelMixin,
+                     mixins.ListModelMixin,
+                     mixins.UpdateModelMixin,
+                     viewsets.GenericViewSet):
+    """
+    GET    /api/averias/        — lista paginada y filtrable
+    GET    /api/averias/{id}/   — detalle de una avería
+    POST   /api/averias/        — crear avería (OPE, TEC, DIR)
+    PATCH  /api/averias/{id}/   — cambiar estado (solo TEC, DIR)
+    """
+
+    queryset = Averia.objects.all()
+    pagination_class = VehiculoPagination
+    permission_classes = [CanCreateAveria]
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['vehiculo', 'nivel_urgencia', 'estado']
+
+    def get_serializer_class(self):
+        if self.action == 'create':
+            return AveriaCreateSerializer
+        if self.action in ('update', 'partial_update'):
+            return AveriaUpdateSerializer
+        return AveriaSerializer
+
+    def get_queryset(self):
+        return Averia.objects.all().select_related('vehiculo').order_by('id')
+
+    def partial_update(self, request, *args, **kwargs):
+        """Only 'estado' field is allowed for PATCH."""
+        if set(request.data.keys()) - {'estado'}:
+            return Response(
+                {"detail": "Solo se permite modificar el campo 'estado'."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return super().partial_update(request, *args, **kwargs)
+
+
+class AlertaPreventivaViewSet(mixins.RetrieveModelMixin,
+                              mixins.ListModelMixin,
+                              viewsets.GenericViewSet):
+    """
+    GET  /api/alertas/          — lista paginada y filtrable
+    GET  /api/alertas/{id}/     — detalle de una alerta
+    POST /api/alertas/{id}/informe/  — crear informe (TEC, DIR)
+    """
+
+    queryset = AlertaPreventiva.objects.all().select_related('vehiculo')
+    serializer_class = AlertaPreventivaSerializer
+    pagination_class = VehiculoPagination
+    permission_classes = [CanManageAlerta]
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['estado', 'vehiculo__id']
+
+    def get_queryset(self):
+        return AlertaPreventiva.objects.all().select_related('vehiculo').order_by('-created_at')
+
+    @action(detail=True, methods=["post"], url_path="informe")
+    def informe(self, request, pk=None):
+        """Create InformeMantenimiento for a pendiente alerta."""
+        alerta = self.get_object()
+
+        if alerta.estado != AlertaPreventiva.Estado.PENDIENTE:
+            return Response(
+                {"detail": "La alerta debe estar en estado 'pendiente'."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        serializer = InformeMantenimientoSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        informe = serializer.save(
+            alerta_preventiva=alerta,
+            tecnico=request.user,
+        )
+
+        alerta.estado = AlertaPreventiva.Estado.EN_CURSO
+        alerta.save(update_fields=['estado'])
+
+        return Response(
+            InformeMantenimientoSerializer(informe).data,
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class DashboardView(APIView):
@@ -246,7 +488,14 @@ class PiezaView(APIView):
     permission_classes = [CanManagePieza]
     pagination_class = PiezaPagination
 
-    def get(self, request):
+    def get(self, request, pk=None):
+        if pk is not None:
+            try:
+                pieza = Pieza.objects.get(pk=pk)
+            except Pieza.DoesNotExist:
+                return Response({"detail": "Pieza no encontrada."}, status=404)
+            return Response(PiezaSerializer(pieza).data, status=200)
+
         queryset = Pieza.objects.all().select_related('economico').order_by('id')
         filterset = PiezaFilter(request.GET, queryset=queryset)
         if filterset.is_valid():

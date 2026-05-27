@@ -7,6 +7,93 @@ from core.models import Usuario
 from smpv.maintenance.models import Pieza
 
 
+class EconomicoListTest(APITestCase):
+    """Integration tests for GET /api/economicos/ — REQ-ECO-01."""
+
+    ECONOMICOS_URL = "/api/economicos/"
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.director = Usuario.objects.create_user(
+            username="eco_dir", email="eco_dir@test.com",
+            password="test123", rol=Usuario.Rol.DIRECTOR,
+        )
+        cls.economico1 = Usuario.objects.create_user(
+            username="eco1", email="eco1@test.com",
+            password="test123", rol=Usuario.Rol.ECONOMICO,
+            first_name="Juan", last_name="Pérez",
+        )
+        cls.economico2 = Usuario.objects.create_user(
+            username="eco2", email="eco2@test.com",
+            password="test123", rol=Usuario.Rol.ECONOMICO,
+            first_name="Ana", last_name="García",
+        )
+        cls.economico3 = Usuario.objects.create_user(
+            username="eco3", email="eco3@test.com",
+            password="test123", rol=Usuario.Rol.ECONOMICO,
+            first_name="Luis", last_name="Martínez",
+        )
+        cls.other_tec = Usuario.objects.create_user(
+            username="otro_tec", email="otro_tec@test.com",
+            password="test123", rol=Usuario.Rol.TECNICO,
+        )
+
+    def _auth(self, user):
+        self.client.force_authenticate(user=user)
+
+    def test_economicos_list_with_data_returns_200(self):
+        """GET /api/economicos/ with data returns 200 and all económicos."""
+        self._auth(self.economico1)
+        response = self.client.get(self.ECONOMICOS_URL)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(len(data), 3)
+        # Verify each item has only the expected fields
+        for item in data:
+            self.assertEqual(
+                set(item.keys()), {"id", "username", "first_name", "last_name"},
+                f"Item {item} has unexpected fields",
+            )
+        # Verify all three are present by username
+        usernames = {item["username"] for item in data}
+        self.assertEqual(usernames, {"eco1", "eco2", "eco3"})
+
+    def test_economicos_list_empty_returns_200(self):
+        """GET /api/economicos/ with no económicos returns 200 and empty array."""
+        # Temporarily delete the económicos
+        Usuario.objects.filter(rol=Usuario.Rol.ECONOMICO).delete()
+        self._auth(self.director)
+        response = self.client.get(self.ECONOMICOS_URL)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json(), [])
+
+    def test_economicos_list_unauthenticated_returns_401(self):
+        """GET /api/economicos/ without auth returns 401."""
+        response = self.client.get(self.ECONOMICOS_URL)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_economicos_list_excludes_other_roles(self):
+        """GET /api/economicos/ excludes non-economico users."""
+        self._auth(self.economico1)
+        response = self.client.get(self.ECONOMICOS_URL)
+        data = response.json()
+        for item in data:
+            # Verify the username is not the non-economico user
+            self.assertNotEqual(item["username"], "otro_tec")
+
+    def test_economicos_list_sensitive_fields_excluded(self):
+        """Response items do not contain sensitive fields."""
+        self._auth(self.economico1)
+        response = self.client.get(self.ECONOMICOS_URL)
+        data = response.json()
+        sensitive = {"password", "email", "is_staff", "is_superuser",
+                      "last_login", "date_joined", "user_permissions", "groups"}
+        for item in data:
+            for field in sensitive:
+                self.assertNotIn(field, item,
+                                 f"Sensitive field '{field}' exposed in response")
+
+
 class PiezaAPITest(APITestCase):
     """Integration tests for PiezaView — tests 4 roles × 4 methods, CRUD, filters, pagination."""
 
@@ -294,6 +381,32 @@ class PiezaAPITest(APITestCase):
         data = response.json()
         for p in data["results"]:
             self.assertGreaterEqual(p["cantidad_disponible"], 30)
+
+    # ── GET by pk ────────────────────────────────────────────────────
+
+    def test_get_by_pk_returns_pieza(self):
+        """GET /api/piezas/{pk}/ returns a single pieza."""
+        self._auth(self.director)
+        pieza = self.piezas[0]
+        url = self.DETAIL_URL.format(pk=pieza.pk)
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["id"], pieza.id)
+        self.assertEqual(data["codigo"], pieza.codigo)
+
+    def test_get_by_pk_not_found_returns_404(self):
+        """GET /api/piezas/{pk}/ with nonexistent pk returns 404."""
+        self._auth(self.director)
+        url = self.DETAIL_URL.format(pk=99999)
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_get_by_pk_unauthenticated_returns_401(self):
+        """GET /api/piezas/{pk}/ without auth returns 401."""
+        url = self.DETAIL_URL.format(pk=1)
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     # ── Response shape ──────────────────────────────────────────────
 

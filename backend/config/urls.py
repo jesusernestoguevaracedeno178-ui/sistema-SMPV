@@ -20,16 +20,26 @@ from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework.routers import DefaultRouter
 
-from smpv.maintenance.views import DashboardView, PiezaView, VehiculoViewSet
+from core.views import EconomicoListView
+from smpv.maintenance.views import (
+    AlertaPreventivaViewSet,
+    AveriaViewSet,
+    DashboardView,
+    PiezaView,
+    VehiculoViewSet,
+)
 
 router = DefaultRouter()
 router.register(r'vehiculos', VehiculoViewSet, basename='vehiculo')
+router.register(r'averias', AveriaViewSet, basename='averia')
+router.register(r'alertas', AlertaPreventivaViewSet, basename='alerta')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/auth/', include('core.urls')),
     path('api/', include(router.urls)),
     path('api/dashboard/', DashboardView.as_view()),
+    path('api/economicos/', EconomicoListView.as_view()),
     path('api/piezas/', PiezaView.as_view()),
     path('api/piezas/<int:pk>/', PiezaView.as_view()),
 ]

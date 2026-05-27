@@ -1,6 +1,13 @@
 from rest_framework import serializers
 
-from smpv.maintenance.models import Pieza, Vehiculo
+from smpv.maintenance.models import (
+    AlertaPreventiva,
+    Averia,
+    InformeMantenimiento,
+    Pieza,
+    RegistroDiario,
+    Vehiculo,
+)
 
 
 class VehiculoSerializer(serializers.ModelSerializer):
@@ -138,3 +145,137 @@ class PiezaUpdateSerializer(serializers.ModelSerializer):
                 "La cantidad disponible no puede ser negativa."
             )
         return value
+
+
+# ─── Registro Diario Serializers ─────────────────────────────────────────
+
+class RegistroDiarioReadSerializer(serializers.ModelSerializer):
+    """Read serializer for RegistroDiario — includes created_by_name."""
+
+    created_by_name = serializers.CharField(
+        source='created_by.username', read_only=True, allow_null=True,
+    )
+
+    class Meta:
+        model = RegistroDiario
+        fields = [
+            'id', 'vehiculo', 'fecha', 'km_lectura',
+            'litros_combustible', 'created_by', 'created_by_name',
+            'created_at',
+        ]
+
+
+class RegistroDiarioCreateSerializer(serializers.ModelSerializer):
+    """Write serializer for RegistroDiario — validates km, litros, duplicates."""
+
+    class Meta:
+        model = RegistroDiario
+        fields = ['vehiculo', 'fecha', 'km_lectura', 'litros_combustible']
+
+    def validate_litros_combustible(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "La cantidad de combustible debe ser mayor a cero."
+            )
+        return value
+
+    def validate(self, attrs):
+        vehiculo = attrs.get('vehiculo')
+        fecha = attrs.get('fecha')
+        km_lectura = attrs.get('km_lectura')
+
+        # Check duplicate date for same vehicle
+        if vehiculo and fecha:
+            if RegistroDiario.objects.filter(
+                vehiculo=vehiculo, fecha=fecha,
+            ).exists():
+                raise serializers.ValidationError(
+                    "Ya existe un registro para esta fecha en este vehículo."
+                )
+
+        # Check km_lectura is not lower than last record
+        if vehiculo and km_lectura is not None:
+            last_record = RegistroDiario.objects.filter(
+                vehiculo=vehiculo,
+            ).order_by('-fecha').first()
+            if last_record and km_lectura < last_record.km_lectura:
+                raise serializers.ValidationError({
+                    'km_lectura': (
+                        f"El kilometraje no puede ser menor al último registro "
+                        f"({last_record.km_lectura} km)."
+                    ),
+                })
+
+        return attrs
+
+
+# ─── Avería Serializers ────────────────────────────────────────────────
+
+
+class VehiculoSimpleSerializer(serializers.ModelSerializer):
+    """Nested vehiculo with only id + matricula."""
+
+    class Meta:
+        model = Vehiculo
+        fields = ['id', 'matricula']
+
+
+class AveriaSerializer(serializers.ModelSerializer):
+    """Read serializer for Averia — includes display and nested fields."""
+
+    vehiculo_matricula = serializers.CharField(source='vehiculo.matricula', read_only=True)
+    nivel_urgencia_display = serializers.CharField(
+        source='get_nivel_urgencia_display', read_only=True,
+    )
+    estado_display = serializers.CharField(source='get_estado_display', read_only=True)
+
+    class Meta:
+        model = Averia
+        fields = [
+            'id', 'vehiculo', 'vehiculo_matricula', 'nivel_urgencia',
+            'nivel_urgencia_display', 'estado', 'estado_display',
+            'descripcion', 'fecha_reporte',
+        ]
+        read_only_fields = ['fecha_reporte']
+
+
+class AveriaCreateSerializer(serializers.ModelSerializer):
+    """Write serializer for creating an Averia."""
+
+    class Meta:
+        model = Averia
+        fields = ['vehiculo', 'nivel_urgencia', 'descripcion']
+
+
+class AveriaUpdateSerializer(serializers.ModelSerializer):
+    """PATCH-only serializer — only allows changing 'estado'."""
+
+    class Meta:
+        model = Averia
+        fields = ['estado']
+
+
+# ─── Alerta Preventiva Serializers ──────────────────────────────────────
+
+
+class AlertaPreventivaSerializer(serializers.ModelSerializer):
+    """Read serializer for AlertaPreventiva — nested vehiculo, camelCase fecha_creacion."""
+
+    fecha_creacion = serializers.DateTimeField(source='created_at', read_only=True)
+    vehiculo = VehiculoSimpleSerializer(read_only=True)
+
+    class Meta:
+        model = AlertaPreventiva
+        fields = [
+            'id', 'vehiculo', 'tipo_alerta', 'estado',
+            'detalle', 'fecha_programada', 'fecha_creacion',
+        ]
+
+
+class InformeMantenimientoSerializer(serializers.ModelSerializer):
+    """Read/write serializer for InformeMantenimiento."""
+
+    class Meta:
+        model = InformeMantenimiento
+        fields = ['id', 'alerta_preventiva', 'tecnico', 'observaciones', 'fecha_mantenimiento']
+        read_only_fields = ['id', 'alerta_preventiva', 'tecnico']

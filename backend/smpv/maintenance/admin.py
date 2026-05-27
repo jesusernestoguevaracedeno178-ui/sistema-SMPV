@@ -49,7 +49,7 @@ class SolicitudExtraccionAdmin(admin.ModelAdmin):
 
 @admin.register(Pieza)
 class PiezaAdmin(admin.ModelAdmin):
-    list_display = ('codigo', 'cantidad_disponible', 'economico', 'solicitud_extraccion')
+    list_display = ('codigo', 'cantidad_disponible', 'economico')
     list_filter = ('economico',)
     search_fields = ('codigo', 'descripcion')
 

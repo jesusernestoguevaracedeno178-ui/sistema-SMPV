@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { loginSchema } from "./schema";
-import { login as apiLogin, refreshAccessToken } from "./api";
+import { login as apiLogin, refreshAccessToken, fetchMe } from "./api";
 import { saveTokens, getTokens, clearTokens } from "./storage";
 import type { AuthContextValue, LoginCredentials, AuthTokens, UserProfile } from "./types";
 
@@ -42,10 +42,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsValidating(true);
 
     refreshAccessToken(stored.refresh)
-      .then((newTokens) => {
+      .then(async (newTokens) => {
         saveTokens(newTokens);
         setTokens(newTokens);
         setError(null);
+
+        // Fetch user profile after token refresh
+        try {
+          const me = await fetchMe(newTokens.access);
+          setUser(me);
+        } catch {
+          // Profile fetch failed — only clear if not already logged in
+          if (!loginSucceededRef.current) {
+            clearTokens();
+            setTokens(null);
+          }
+        }
       })
       .catch(() => {
         if (!loginSucceededRef.current) {

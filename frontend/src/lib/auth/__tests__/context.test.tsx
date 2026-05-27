@@ -5,11 +5,23 @@ import { AuthProvider, useAuth } from "../context";
 const mockTokens = { access: "access_123", refresh: "refresh_456" };
 const mockNewTokens = { access: "new_access", refresh: "new_refresh" };
 
+const mockUser = {
+  id: 1,
+  username: "john_doe",
+  email: "john@test.com",
+  rol: "director",
+  rol_display: "Director",
+  first_name: "John",
+  last_name: "Doe",
+  full_name: "John Doe",
+};
+
 const mockGetTokens = vi.fn();
 const mockSaveTokens = vi.fn();
 const mockClearTokens = vi.fn();
 const mockRefreshAccessToken = vi.fn();
 const mockApiLogin = vi.fn();
+const mockFetchMe = vi.fn();
 
 vi.mock("../storage", () => ({
   getTokens: () => mockGetTokens(),
@@ -20,6 +32,7 @@ vi.mock("../storage", () => ({
 vi.mock("../api", () => ({
   refreshAccessToken: (...args: unknown[]) => mockRefreshAccessToken(...args),
   login: (...args: unknown[]) => mockApiLogin(...args),
+  fetchMe: (...args: unknown[]) => mockFetchMe(...args),
 }));
 
 function renderAuthProvider() {
@@ -33,6 +46,7 @@ describe("AuthProvider mount validation", () => {
     mockClearTokens.mockReset();
     mockRefreshAccessToken.mockReset();
     mockApiLogin.mockReset();
+    mockFetchMe.mockReset();
   });
 
   afterEach(() => {
@@ -43,9 +57,10 @@ describe("AuthProvider mount validation", () => {
     beforeEach(() => {
       mockGetTokens.mockReturnValue(mockTokens);
       mockRefreshAccessToken.mockResolvedValue(mockNewTokens);
+      mockFetchMe.mockResolvedValue(mockUser);
     });
 
-    it("authenticates user with new tokens after mount", async () => {
+    it("authenticates user with new tokens and profile after mount", async () => {
       const { result } = renderAuthProvider();
 
       // Optimistic restore sets tokens immediately so RouteGuard shows content
@@ -62,6 +77,12 @@ describe("AuthProvider mount validation", () => {
       expect(result.current.tokens).toEqual(mockNewTokens);
       expect(mockRefreshAccessToken).toHaveBeenCalledWith("refresh_456");
       expect(mockSaveTokens).toHaveBeenCalledWith(mockNewTokens);
+
+      // Profile should be fetched with new access token
+      await waitFor(() => {
+        expect(mockFetchMe).toHaveBeenCalledWith(mockNewTokens.access);
+      });
+      expect(result.current.user).toEqual(mockUser);
     });
   });
 

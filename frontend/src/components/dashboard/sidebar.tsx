@@ -207,7 +207,7 @@ export function Sidebar({
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-3 scrollbar-thin">
+      <nav className="flex-1 overflow-y-auto py-3 scrollbar-thin min-h-0">
         {filteredNavItems.map((item) => (
           <NavItemLink
             key={item.href}

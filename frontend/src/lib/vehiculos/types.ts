@@ -138,3 +138,108 @@ export interface VehicleKpi {
   consumoPromedio: number; // L/100km
   proximosMantenimientos: number;
 }
+
+// ─── Averías API types ────────────────────────────────────────────────────
+
+/** Avería as returned by the API */
+export interface AveriaItem {
+  id: number;
+  vehiculo: number;
+  vehiculo_matricula: string;
+  nivel_urgencia: string;
+  nivel_urgencia_display: string;
+  estado: string;
+  estado_display: string;
+  descripcion: string;
+  fecha_reporte: string;
+}
+
+/** Paginated response for /api/averias/ */
+export interface AveriasApiResponse {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: AveriaItem[];
+}
+
+// ─── Alertas API types ───────────────────────────────────────────────────
+
+/** Alerta as returned by the API */
+export interface AlertaItem {
+  id: number;
+  vehiculo: { id: number; matricula: string };
+  tipo_alerta: string;
+  tipo_alerta_display: string;
+  estado: string;
+  detalle: string;
+  fecha_programada: string;
+  fecha_creacion: string;
+}
+
+/** Paginated response for /api/alertas/ */
+export interface AlertasApiResponse {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: AlertaItem[];
+}
+
+// ─── Vehicle History / Historial ────────────────────────────────────────
+
+/** Discriminator for unified history items */
+export type HistorialTipo = "combustible" | "averia" | "alerta";
+
+/** Shared fields across all history entry types */
+export interface HistorialItemBase {
+  id: number;
+  tipo: HistorialTipo;
+  fecha: string; // ISO datetime
+  resumen: string;
+}
+
+/** Fuel/range entry (originally RegistroDiario) */
+export interface HistorialItemCombustible extends HistorialItemBase {
+  tipo: "combustible";
+  detalle: {
+    litros_combustible: number;
+    km_lectura: number;
+  };
+}
+
+/** Breakdown report entry */
+export interface HistorialItemAveria extends HistorialItemBase {
+  tipo: "averia";
+  detalle: {
+    nivel_urgencia: string;
+    nivel_urgencia_display: string;
+    estado: string;
+    estado_display: string;
+    descripcion: string;
+  };
+}
+
+/** Preventive alert entry */
+export interface HistorialItemAlerta extends HistorialItemBase {
+  tipo: "alerta";
+  detalle: {
+    tipo_alerta: string;
+    tipo_alerta_display: string;
+    estado: string;
+    detalle: string;
+    fecha_programada: string;
+  };
+}
+
+/** Union type — a single history entry of any type */
+export type HistorialItem =
+  | HistorialItemCombustible
+  | HistorialItemAveria
+  | HistorialItemAlerta;
+
+/** DRF paginated response shape for the historial endpoint */
+export interface HistorialResponse {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: HistorialItem[];
+}

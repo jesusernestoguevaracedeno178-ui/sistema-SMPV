@@ -13,6 +13,7 @@ import {
 import { RegistroDiarioForm } from "@/components/vehiculos/daily-record-form";
 import { RegistroDiarioList } from "@/components/vehiculos/daily-record-list";
 import { ConsumoAlerta } from "@/components/vehiculos/consumo-alert-banner";
+import { VehicleTimeline } from "@/components/vehiculos/vehicle-timeline";
 import type { DailyRecord, ConsumoSummary, DailyRecordFormData } from "@/lib/vehiculos/types";
 import type { NavItem } from "@/components/dashboard/sidebar";
 
@@ -57,11 +58,50 @@ function ErrorBanner({
   );
 }
 
+type Tab = "consumo" | "historial";
+
+function TabBar({
+  activeTab,
+  onChange,
+}: {
+  activeTab: Tab;
+  onChange: (tab: Tab) => void;
+}) {
+  const tabs: { key: Tab; label: string }[] = [
+    { key: "consumo", label: "Consumo Diario" },
+    { key: "historial", label: "Historial" },
+  ];
+
+  return (
+    <div className="flex border-b border-border mb-6">
+      {tabs.map((tab) => {
+        const isActive = activeTab === tab.key;
+        return (
+          <button
+            key={tab.key}
+            onClick={() => onChange(tab.key)}
+            data-testid={`tab-${tab.key}`}
+            className={`px-4 py-2.5 text-sm font-medium transition-colors relative ${
+              isActive
+                ? "text-blue-400 border-b-2 border-blue-500"
+                : "text-text-muted hover:text-text-secondary"
+            }`}
+          >
+            {tab.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function VehiculoConsumoPage() {
   const params = useParams();
   const vehicleId = Number(params.id);
   const { tokens } = useAuth();
   const token = tokens?.access ?? null;
+
+  const [activeTab, setActiveTab] = useState<Tab>("consumo");
 
   const [records, setRecords] = useState<DailyRecord[]>([]);
   const [consumo, setConsumo] = useState<ConsumoSummary | null>(null);
@@ -125,28 +165,38 @@ export default function VehiculoConsumoPage() {
     >
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-text-primary">
-          Consumo Diario — Vehículo #{vehicleId}
+          Vehículo #{vehicleId}
         </h1>
         <p className="text-sm text-text-muted mt-1">
-          Registra y consulta las lecturas diarias de kilometraje y combustible.
+          {activeTab === "consumo"
+            ? "Registra y consulta las lecturas diarias de kilometraje y combustible."
+            : "Historial unificado de averías, alertas y registros de combustible."}
         </p>
       </div>
 
-      {error && (
-        <ErrorBanner message={error.message} onRetry={loadRecords} />
+      <TabBar activeTab={activeTab} onChange={setActiveTab} />
+
+      {activeTab === "consumo" ? (
+        <>
+          {error && (
+            <ErrorBanner message={error.message} onRetry={loadRecords} />
+          )}
+
+          <ConsumoAlerta consumo={consumo} />
+
+          <RegistroDiarioForm onSave={handleCreateRecord} vehicleId={vehicleId} />
+
+          <RegistroDiarioList
+            records={records}
+            loading={loadingRecords}
+            page={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
+        </>
+      ) : (
+        <VehicleTimeline vehicleId={vehicleId} />
       )}
-
-      <ConsumoAlerta consumo={consumo} />
-
-      <RegistroDiarioForm onSave={handleCreateRecord} vehicleId={vehicleId} />
-
-      <RegistroDiarioList
-        records={records}
-        loading={loadingRecords}
-        page={page}
-        totalPages={totalPages}
-        onPageChange={setPage}
-      />
     </Shell>
   );
 }
