@@ -121,6 +121,7 @@ describe("DashboardPage — Reliability Integration", () => {
   });
 
   it("re-fetches reliability data on dashboard:refresh event", async () => {
+
     renderPage();
 
     // Wait for initial data
@@ -140,5 +141,72 @@ describe("DashboardPage — Reliability Integration", () => {
       const newCount = (global.fetch as ReturnType<typeof vi.fn>).mock.calls.length;
       expect(newCount).toBeGreaterThanOrEqual(initialFetchCount + 1);
     });
+  });
+});
+
+describe("DashboardPage — Consumo Mensual Chart", () => {
+  beforeEach(() => {
+    mockUseAuth.mockReturnValue({
+      tokens: { access: "test-token", refresh: "refresh-token" },
+      user: { rol: "director", full_name: "Test User", email: "test@test.com" },
+      isAuthenticated: true,
+      isLoading: false,
+      isValidating: false,
+      error: null,
+      login: vi.fn(),
+      logout: vi.fn(),
+      clearError: vi.fn(),
+    });
+
+    // Mock fetch with populated consumoMensual data
+    let callCount = 0;
+    global.fetch = vi.fn().mockImplementation(() => {
+      callCount++;
+      if (callCount === 1) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            kpi: { totalVehicles: 10, activeAlerts: 2, pendingMaintenance: 3, completedMaintenance: 5 },
+            fleetStatus: [],
+            recentActivity: [],
+            vehicles: [],
+            consumoMensual: [
+              { month: "Ene", consumo: 150 },
+              { month: "Feb", consumo: 135 },
+              { month: "Mar", consumo: 180 },
+            ],
+          }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve(mockReliabilityData),
+      });
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("renders 'Consumo Mensual' chart title from dashboard data", async () => {
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText("Consumo Mensual")).toBeInTheDocument();
+    });
+  });
+
+  it("renders chart with consumo mensual data (recharts wrapper present)", async () => {
+    const { container } = renderPage();
+
+    // Wait for the Consumo Mensual header (our fixed chart)
+    await waitFor(() => {
+      expect(screen.getByText("Consumo Mensual")).toBeInTheDocument();
+    });
+
+    // Verify recharts wrapper rendered (proves chart rendered with data, not empty state)
+    const wrappers = container.querySelectorAll(".recharts-wrapper");
+    expect(wrappers.length).toBeGreaterThanOrEqual(1);
   });
 });
