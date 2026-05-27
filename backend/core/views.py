@@ -1,5 +1,6 @@
 from collections import Counter
 from django.contrib.auth import authenticate
+from django.db import transaction
 from django.db.models.deletion import ProtectedError
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -34,6 +35,45 @@ class EconomicoListView(APIView):
             rol=Usuario.Rol.ECONOMICO,
         ).order_by('id').values('id', 'username', 'first_name', 'last_name')
         return Response(list(economicos), status=status.HTTP_200_OK)
+
+
+class UsersByRoleView(APIView):
+    """GET: List users by role string (id, username, display_name) for dropdown selectors.
+
+    Any authenticated user can access. Role is case-insensitive and mapped to
+    the internal rol value. Returns flat JSON array.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, rol):
+        users = Usuario.objects.filter(
+            rol=rol.lower(),
+        ).order_by('id').only('id', 'username', 'first_name', 'last_name')
+        return Response([
+            {'id': u.id, 'username': u.username, 'display_name': u.display_name}
+            for u in users
+        ], status=status.HTTP_200_OK)
+
+
+class UserAssignedCountsView(APIView):
+    """GET: Return count of PROTECT FK entities assigned to a user.
+
+    Returns {vehiculos, informes, piezas, aprobaciones} for the given user.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, id):
+        try:
+            user = Usuario.objects.get(pk=id)
+        except Usuario.DoesNotExist:
+            return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        return Response({
+            'vehiculos': user.vehiculos_asignados.count(),
+            'informes': user.informes_realizados.count(),
+            'piezas': user.piezas_gestionadas.count(),
+            'aprobaciones': user.aprobaciones_realizadas.count(),
+        }, status=status.HTTP_200_OK)
 
 
 def _extract_error_message(detail):
@@ -97,7 +137,12 @@ class UserListView(APIView):
 
 
 class UserDeleteView(APIView):
-    """DELETE: Director deletes a user. Prevents self-deletion and last-director removal."""
+    """DELETE: Director deletes a user. Prevents self-deletion and last-director removal.
+
+    Accepts optional `replacement_user_id` in JSON body. When provided, reassigns all
+    PROTECT FK entities to the replacement user before deletion. Otherwise falls back
+    to direct deletion (which may raise ProtectedError).
+    """
     permission_classes = [IsAuthenticated, IsDirector]
 
     def delete(self, request, id):
@@ -122,6 +167,47 @@ class UserDeleteView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
+        replacement_id = request.data.get('replacement_user_id')
+        if replacement_id is not None:
+            # Validate replacement
+            try:
+                replacement = Usuario.objects.get(pk=replacement_id)
+            except Usuario.DoesNotExist:
+                return Response(
+                    {'error': 'Usuario de reemplazo no encontrado.'},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+            if replacement.rol != user.rol:
+                return Response(
+                    {'error': 'El usuario de reemplazo debe tener el mismo rol.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if replacement.id == user.id:
+                return Response(
+                    {'error': 'No puedes usar el mismo usuario como reemplazo.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            # Reassign and delete within a transaction
+            with transaction.atomic():
+                vehiculos_count = user.vehiculos_asignados.update(operador=replacement)
+                informes_count = user.informes_realizados.update(tecnico=replacement)
+                piezas_count = user.piezas_gestionadas.update(economico=replacement)
+                aprobaciones_count = user.aprobaciones_realizadas.update(director=replacement)
+                user.delete()
+
+            return Response({
+                'reassigned': {
+                    'vehiculos': vehiculos_count,
+                    'informes': informes_count,
+                    'piezas': piezas_count,
+                    'aprobaciones': aprobaciones_count,
+                },
+            }, status=status.HTTP_200_OK)
+
+        # Legacy path: no replacement → direct delete (ProtectedError → 400)
         try:
             user.delete()
         except ProtectedError as e:
