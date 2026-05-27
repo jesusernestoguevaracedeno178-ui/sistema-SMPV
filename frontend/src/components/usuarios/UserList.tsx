@@ -54,30 +54,33 @@ export function UserList({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border-subtle bg-bg-elevated">
-                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                  ID
-                </th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                  Nombre
-                </th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                  Email
-                </th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                  Rol
-                </th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                  Estado
-                </th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                  Acciones
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {Array.from({ length: 3 }).map((_, i) => (
-                <tr key={i} className="border-b border-border-subtle">
-                  {Array.from({ length: 6 }).map((_, j) => (
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                ID
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                Usuario
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                Nombre
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                Email
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                Rol
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                Estado
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                Acciones
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <tr key={i} className="border-b border-border-subtle">
+                {Array.from({ length: 7 }).map((_, j) => (
                     <td key={j} className="px-3 py-3">
                       <div className="skeleton h-4 w-full rounded" />
                     </td>
@@ -141,6 +144,9 @@ export function UserList({
                 ID
               </th>
               <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                Usuario
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Nombre
               </th>
               <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
@@ -169,8 +175,11 @@ export function UserList({
                   className="border-b border-border-subtle hover:bg-bg-elevated transition-colors"
                 >
                   <td className="px-3 py-3 text-text-muted text-xs">{user.id}</td>
+                  <td className="px-3 py-3 font-medium text-text-primary/80 text-xs">
+                    {user.username}
+                  </td>
                   <td className="px-3 py-3 font-medium text-text-primary">
-                    {user.full_name}
+                    {user.display_name}
                   </td>
                   <td className="px-3 py-3 text-text-primary/70">{user.email}</td>
                   <td className="px-3 py-3">
@@ -193,14 +202,14 @@ export function UserList({
                             ? "No puedes eliminar tu propio usuario"
                             : isProtectedDirector
                               ? "No puedes eliminar al último usuario DIRECTOR"
-                              : `Eliminar ${user.full_name}`
+                              : `Eliminar ${user.display_name}`
                         }
                         className={`p-1.5 rounded-lg transition-all ${
                           cannotDelete
                             ? "text-text-dim cursor-not-allowed"
                             : "text-text-muted hover:text-rose-400 hover:bg-bg-elevated"
                         }`}
-                        aria-label={`Eliminar ${user.full_name}`}
+                        aria-label={`Eliminar ${user.display_name}`}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

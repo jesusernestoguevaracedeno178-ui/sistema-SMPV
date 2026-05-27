@@ -12,6 +12,7 @@ const mockUsers: User[] = [
     first_name: "Carlos",
     last_name: "García",
     full_name: "Carlos García",
+    display_name: "Carlos García",
     rol_display: "Director",
   },
   {
@@ -22,6 +23,7 @@ const mockUsers: User[] = [
     first_name: "Ana",
     last_name: "López",
     full_name: "Ana López",
+    display_name: "Ana López",
     rol_display: "Operador",
   },
   {
@@ -32,6 +34,7 @@ const mockUsers: User[] = [
     first_name: "",
     last_name: "",
     full_name: "tecnico1",
+    display_name: "tecnico1",
     rol_display: "Técnico",
   },
 ];
@@ -51,6 +54,7 @@ describe("UserList", () => {
     render(<UserList {...defaultProps} />);
 
     expect(screen.getByText("ID")).toBeInTheDocument();
+    expect(screen.getByText("Usuario")).toBeInTheDocument();
     expect(screen.getByText("Nombre")).toBeInTheDocument();
     expect(screen.getByText("Email")).toBeInTheDocument();
     expect(screen.getByText("Rol")).toBeInTheDocument();
@@ -58,11 +62,20 @@ describe("UserList", () => {
     expect(screen.getByText("Acciones")).toBeInTheDocument();
   });
 
-  it("renders user data rows", () => {
+  it("renders user data rows with username and display_name", () => {
     render(<UserList {...defaultProps} />);
 
+    // Username column
+    expect(screen.getByText("director1")).toBeInTheDocument();
+    expect(screen.getByText("operador1")).toBeInTheDocument();
+    // tecnico1 appears in both Username and Nombre columns (display_name falls back to username)
+    expect(screen.getAllByText("tecnico1")).toHaveLength(2);
+
+    // Display name (Nombre) column
     expect(screen.getByText("Carlos García")).toBeInTheDocument();
     expect(screen.getByText("Ana López")).toBeInTheDocument();
+
+    // Rol badges
     expect(screen.getByText("Director")).toBeInTheDocument();
     expect(screen.getByText("Operador")).toBeInTheDocument();
   });

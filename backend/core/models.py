@@ -49,6 +49,10 @@ class Usuario(AbstractUser, TimeStampedModel):
 
     objects = UsuarioManager()
 
+    @property
+    def display_name(self):
+        return self.get_full_name() or self.username
+
     def __str__(self):
         return f'{self.username} ({self.get_rol_display()})'
 

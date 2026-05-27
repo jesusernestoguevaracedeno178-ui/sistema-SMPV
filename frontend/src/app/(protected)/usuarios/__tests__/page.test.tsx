@@ -33,6 +33,7 @@ const mockUsers = [
     first_name: "Carlos",
     last_name: "García",
     full_name: "Carlos García",
+    display_name: "Carlos García",
     rol_display: "Director",
   },
   {
@@ -43,6 +44,7 @@ const mockUsers = [
     first_name: "Ana",
     last_name: "López",
     full_name: "Ana López",
+    display_name: "Ana López",
     rol_display: "Operador",
   },
 ];
@@ -51,7 +53,7 @@ describe("UsuariosPage", () => {
   beforeEach(() => {
     mockUseAuth.mockReturnValue({
       tokens: { access: "test-token", refresh: "refresh-token" },
-      user: { id: 1, rol: "director", full_name: "Carlos García", username: "director1", email: "director@test.com", first_name: "Carlos", last_name: "García", rol_display: "Director" },
+      user: { id: 1, rol: "director", full_name: "Carlos García", display_name: "Carlos García", username: "director1", email: "director@test.com", first_name: "Carlos", last_name: "García", rol_display: "Director" },
       isAuthenticated: true,
       isLoading: false,
       isValidating: false,

@@ -1,4 +1,6 @@
+from collections import Counter
 from django.contrib.auth import authenticate
+from django.db.models.deletion import ProtectedError
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -120,7 +122,16 @@ class UserDeleteView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-        user.delete()
+        try:
+            user.delete()
+        except ProtectedError as e:
+            counts = Counter(
+                obj._meta.verbose_name_plural for obj in e.protected_objects
+            )
+            parts = [f"{n} {name}" for name, n in counts.most_common()]
+            msg = "No se puede eliminar: tiene " + ", ".join(parts) + " asociados"
+            return Response({'error': msg}, status=status.HTTP_400_BAD_REQUEST)
+
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

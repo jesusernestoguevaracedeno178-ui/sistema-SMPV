@@ -1,6 +1,8 @@
+from unittest.mock import patch
 from django.test import TestCase
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
+from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 from django.test import RequestFactory
 from rest_framework.test import APITestCase, APIClient, force_authenticate
@@ -610,6 +612,72 @@ class TestUserMeSerializer(TestCase):
         self.assertEqual(serializer.data['full_name'], 'Solo')
 
 
+class TestUsuarioDisplayName(TestCase):
+    """Task 1.1: display_name property falls back to username."""
+
+    def test_display_name_returns_full_name_when_both_exist(self):
+        user = Usuario.objects.create_user(
+            username='jperez',
+            email='jperez@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+            first_name='Juan',
+            last_name='Pérez',
+        )
+        self.assertEqual(user.display_name, 'Juan Pérez')
+
+    def test_display_name_falls_back_to_username_when_first_and_last_empty(self):
+        user = Usuario.objects.create_user(
+            username='sinombre',
+            email='no@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.TECNICO,
+        )
+        self.assertEqual(user.display_name, 'sinombre')
+
+    def test_display_name_handles_only_first_name(self):
+        user = Usuario.objects.create_user(
+            username='unico',
+            email='unico@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.DIRECTOR,
+            first_name='Solo',
+        )
+        self.assertEqual(user.display_name, 'Solo')
+
+
+class TestUserMeSerializerDisplayName(TestCase):
+    """Task 1.2: display_name field present in UserMeSerializer output."""
+
+    def setUp(self):
+        self.user = Usuario.objects.create_user(
+            username='testuser',
+            email='test@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+            first_name='Juan',
+            last_name='Pérez',
+        )
+
+    def test_display_name_field_present_in_output(self):
+        serializer = UserMeSerializer(self.user)
+        self.assertIn('display_name', serializer.data)
+
+    def test_display_name_returns_full_name_when_both_exist(self):
+        serializer = UserMeSerializer(self.user)
+        self.assertEqual(serializer.data['display_name'], 'Juan Pérez')
+
+    def test_display_name_falls_back_to_username_when_empty(self):
+        user = Usuario.objects.create_user(
+            username='sinombre',
+            email='no@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.TECNICO,
+        )
+        serializer = UserMeSerializer(user)
+        self.assertEqual(serializer.data['display_name'], 'sinombre')
+
+
 # ──────────────────────────────────────────────
 # Login: Response includes user profile (Tasks 2.1-2.2)
 # ──────────────────────────────────────────────
@@ -851,6 +919,66 @@ class TestUserDeleteIntegration(APITestCase):
         self.client.force_authenticate(user=self.director)
         response = self.client.delete('/api/auth/users/99999/')
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+class TestUserDeleteProtectedError(APITestCase):
+    """Task 4.1: UserDeleteView returns 400 with descriptive message on ProtectedError."""
+
+    def setUp(self):
+        self.director = Usuario.objects.create_user(
+            username='del-pro-dir',
+            email='del-pro-dir@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.DIRECTOR,
+        )
+        self.director2 = Usuario.objects.create_user(
+            username='del-pro-dir2',
+            email='del-pro-dir2@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.DIRECTOR,
+        )
+        self.operador = Usuario.objects.create_user(
+            username='del-pro-op',
+            email='del-pro-op@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+        self.client.force_authenticate(user=self.director)
+
+    @patch.object(Usuario, 'delete')
+    def test_protected_error_returns_400_with_message(self, mock_delete):
+        """ProtectedError returns 400 with descriptive message."""
+        mock_delete.side_effect = ProtectedError(
+            "Cannot delete some instances of model 'Usuario'",
+            [self.operador],
+        )
+        response = self.client.delete(f'/api/auth/users/{self.operador.id}/')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('error', response.data)
+        self.assertIn('No se puede eliminar', response.data['error'])
+
+    @patch.object(Usuario, 'delete')
+    def test_protected_error_counts_objects_by_model(self, mock_delete):
+        """ProtectedError message shows count of related objects."""
+        mock_delete.side_effect = ProtectedError(
+            "Cannot delete some instances of model 'Usuario'",
+            [self.operador, self.operador, self.operador],
+        )
+        response = self.client.delete(f'/api/auth/users/{self.operador.id}/')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('error', response.data)
+        self.assertIn('3', response.data['error'])
+
+    @patch.object(Usuario, 'delete')
+    def test_protected_error_user_still_exists(self, mock_delete):
+        """User is NOT deleted when ProtectedError is caught."""
+        mock_delete.side_effect = ProtectedError(
+            "Cannot delete some instances of model 'Usuario'",
+            [self.operador],
+        )
+        response = self.client.delete(f'/api/auth/users/{self.operador.id}/')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(Usuario.objects.filter(pk=self.operador.id).exists())
 
 
 # ──────────────────────────────────────────────

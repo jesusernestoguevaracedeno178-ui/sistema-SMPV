@@ -66,11 +66,12 @@ class UserCreateSerializer(serializers.ModelSerializer):
 class UserMeSerializer(serializers.ModelSerializer):
     rol_display = serializers.SerializerMethodField()
     full_name = serializers.SerializerMethodField()
+    display_name = serializers.CharField(read_only=True)
 
     class Meta:
         model = Usuario
         fields = ('id', 'username', 'email', 'rol', 'rol_display',
-                  'first_name', 'last_name', 'full_name')
+                  'first_name', 'last_name', 'full_name', 'display_name')
         read_only_fields = fields
 
     def get_rol_display(self, obj):

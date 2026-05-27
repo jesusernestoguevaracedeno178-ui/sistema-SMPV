@@ -71,6 +71,21 @@ describe("API service - deleteUser", () => {
     const { deleteUser } = await import("../api");
     await expect(deleteUser(1, "explicit-test-token")).rejects.toThrow("Cannot delete");
   });
+
+  it("propagates ProtectedError message from backend 400", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: () => Promise.resolve({
+        error: "No se puede eliminar: tiene 3 vehiculos asociados",
+      }),
+    }));
+
+    const { deleteUser } = await import("../api");
+    await expect(deleteUser(1, "explicit-test-token")).rejects.toThrow(
+      "No se puede eliminar: tiene 3 vehiculos asociados",
+    );
+  });
 });
 
 describe("API service - createUser", () => {
