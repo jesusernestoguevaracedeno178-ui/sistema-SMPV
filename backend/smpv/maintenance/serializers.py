@@ -1,3 +1,6 @@
+from decimal import Decimal
+from decimal import ROUND_HALF_UP
+
 from rest_framework import serializers
 
 from core.models import Usuario
@@ -6,6 +9,7 @@ from smpv.maintenance.models import (
     Aprobacion,
     Averia,
     InformeMantenimiento,
+    PeriodoMantenimiento,
     Pieza,
     RegistroDiario,
     SolicitudExtraccion,
@@ -88,6 +92,7 @@ class DashboardSerializer(serializers.Serializer):
         model = serializers.CharField(allow_blank=True)
         status = serializers.CharField()
         lastMaintenanceDate = serializers.CharField(source='last_maintenance_date', allow_null=True)
+        nextMaintenance = serializers.CharField(source='next_maintenance_date', allow_null=True)
 
     class ConsumoMensualItem(serializers.Serializer):
         month = serializers.CharField()
@@ -414,3 +419,77 @@ class InformeMantenimientoSerializer(serializers.ModelSerializer):
         if solicitud is None:
             return None
         return SolicitudExtraccionInfoSerializer(solicitud).data
+
+
+# ─── Reliability / PeriodoMantenimiento Serializers ─────────────────────
+
+
+class ReliabilityPeriodSerializer(serializers.ModelSerializer):
+    """Serializes a PeriodoMantenimiento with computed KPI fields."""
+
+    mtbf = serializers.SerializerMethodField()
+    mttr = serializers.SerializerMethodField()
+    disponibilidad = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PeriodoMantenimiento
+        fields = [
+            'nombre', 'horas_operacion', 'horas_reparacion',
+            'numero_fallas', 'mtbf', 'mttr', 'disponibilidad',
+        ]
+
+    def get_mtbf(self, obj):
+        """MTBF = horas_operacion / numero_fallas (null when fallas=0)."""
+        if obj.numero_fallas == 0:
+            return None
+        value = obj.horas_operacion / obj.numero_fallas
+        return str(value.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+
+    def get_mttr(self, obj):
+        """MTTR = horas_reparacion / numero_fallas (null when fallas=0)."""
+        if obj.numero_fallas == 0:
+            return None
+        value = obj.horas_reparacion / obj.numero_fallas
+        return str(value.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+
+    def get_disponibilidad(self, obj):
+        """Availability = op / (op + rep) * 100, with 1 decimal place."""
+        total = obj.horas_operacion + obj.horas_reparacion
+        if total == 0:
+            return 100.0
+        value = (obj.horas_operacion / total) * Decimal('100')
+        return float(value.quantize(Decimal('0.1'), rounding=ROUND_HALF_UP))
+
+
+class GlobalReliabilitySerializer(serializers.Serializer):
+    """Global aggregates across all periods."""
+
+    mtbf = serializers.SerializerMethodField()
+    mttr = serializers.SerializerMethodField()
+    disponibilidad = serializers.SerializerMethodField()
+    total_horas_operacion = serializers.DecimalField(max_digits=12, decimal_places=2)
+    total_horas_reparacion = serializers.DecimalField(max_digits=12, decimal_places=2)
+    total_fallas = serializers.IntegerField()
+    periodos_count = serializers.IntegerField()
+
+    def get_mtbf(self, obj):
+        """Global MTBF = sum(op) / sum(fallas)."""
+        if obj['total_fallas'] == 0:
+            return None
+        value = obj['total_horas_operacion'] / obj['total_fallas']
+        return str(value.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+
+    def get_mttr(self, obj):
+        """Global MTTR = sum(rep) / sum(fallas)."""
+        if obj['total_fallas'] == 0:
+            return None
+        value = obj['total_horas_reparacion'] / obj['total_fallas']
+        return str(value.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+
+    def get_disponibilidad(self, obj):
+        """Global Avail = sum(op) / (sum(op) + sum(rep)) * 100."""
+        total = obj['total_horas_operacion'] + obj['total_horas_reparacion']
+        if total == 0:
+            return 100.0
+        value = (obj['total_horas_operacion'] / total) * Decimal('100')
+        return float(value.quantize(Decimal('0.1'), rounding=ROUND_HALF_UP))

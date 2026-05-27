@@ -27,6 +27,7 @@ from smpv.maintenance.views import (
     DashboardView,
     InformeViewSet,
     PiezaView,
+    ReliabilityView,
     SolicitudExtraccionViewSet,
     VehiculoViewSet,
 )
@@ -43,6 +44,7 @@ urlpatterns = [
     path('api/auth/', include('core.urls')),
     path('api/', include(router.urls)),
     path('api/dashboard/', DashboardView.as_view()),
+    path('api/dashboard/reliability/', ReliabilityView.as_view()),
     path('api/economicos/', EconomicoListView.as_view()),
     path('api/piezas/', PiezaView.as_view()),
     path('api/piezas/<int:pk>/', PiezaView.as_view()),

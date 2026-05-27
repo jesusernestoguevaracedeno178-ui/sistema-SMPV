@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone as dt_timezone
+from decimal import Decimal
 
 from django.db.models import Avg, Count, OuterRef, Q, Subquery, Sum
 from django.db.models.functions import TruncMonth
@@ -21,6 +22,7 @@ from smpv.maintenance.models import (
     Averia,
     InformeMantenimiento,
     LimiteVehiculo,
+    PeriodoMantenimiento,
     Pieza,
     RegistroDiario,
     SolicitudExtraccion,
@@ -34,12 +36,14 @@ from smpv.maintenance.serializers import (
     AveriaSerializer,
     AveriaUpdateSerializer,
     DashboardSerializer,
+    GlobalReliabilitySerializer,
     InformeMantenimientoSerializer,
     PiezaCreateSerializer,
     PiezaSerializer,
     PiezaUpdateSerializer,
     RegistroDiarioCreateSerializer,
     RegistroDiarioReadSerializer,
+    ReliabilityPeriodSerializer,
     SolicitudExtraccionDetailSerializer,
     SolicitudExtraccionListSerializer,
     VehiculoSerializer,
@@ -722,8 +726,15 @@ class DashboardView(APIView):
             alerta_preventiva__vehiculo=OuterRef('pk'),
         ).order_by('-fecha_mantenimiento').values('fecha_mantenimiento')[:1]
 
+        next_maint_subq = AlertaPreventiva.objects.filter(
+            vehiculo=OuterRef('pk'),
+            estado='pendiente',
+            fecha_programada__gte=timezone.now(),
+        ).order_by('fecha_programada').values('fecha_programada')[:1]
+
         vehicles_qs = Vehiculo.objects.annotate(
             last_maint_date=Subquery(last_maint_subq),
+            next_maint_date=Subquery(next_maint_subq),
         )[:20]
 
         vehicles = []
@@ -736,6 +747,11 @@ class DashboardView(APIView):
                 'last_maintenance_date': (
                     v.last_maint_date.isoformat()
                     if v.last_maint_date
+                    else None
+                ),
+                'next_maintenance_date': (
+                    v.next_maint_date.date().isoformat()
+                    if v.next_maint_date
                     else None
                 ),
             })
@@ -752,6 +768,33 @@ class DashboardView(APIView):
             'consumo_mensual': consumo_mensual,
         })
         return Response(serializer.data)
+
+
+class ReliabilityView(APIView):
+    """GET /api/dashboard/reliability/ — per-period and global MTBF/MTTR/Availability."""
+
+    def get(self, request):
+        periods = PeriodoMantenimiento.objects.all()
+
+        # ── Global aggregates ───────────────────────────────────────
+        aggregates = PeriodoMantenimiento.objects.aggregate(
+            total_horas_operacion=Sum('horas_operacion'),
+            total_horas_reparacion=Sum('horas_reparacion'),
+            total_fallas=Sum('numero_fallas'),
+            periodos_count=Count('id'),
+        )
+
+        global_data = {
+            'total_horas_operacion': aggregates['total_horas_operacion'] or Decimal('0.00'),
+            'total_horas_reparacion': aggregates['total_horas_reparacion'] or Decimal('0.00'),
+            'total_fallas': aggregates['total_fallas'] or 0,
+            'periodos_count': aggregates['periodos_count'],
+        }
+
+        return Response({
+            'periods': ReliabilityPeriodSerializer(periods, many=True).data,
+            'global': GlobalReliabilitySerializer(global_data).data,
+        })
 
 
 class PiezaPagination(PageNumberPagination):

@@ -1,12 +1,13 @@
-"""Tests for DashboardView — consumo_mensual aggregation."""
+"""Tests for DashboardView — consumo_mensual aggregation + nextMaintenance."""
 
-from datetime import date
+from datetime import date, timedelta
 
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from core.models import Usuario
-from smpv.maintenance.models import RegistroDiario, Vehiculo
+from smpv.maintenance.models import AlertaPreventiva, RegistroDiario, Vehiculo
 
 
 def _auth(client, user):
@@ -95,3 +96,126 @@ class DashboardConsumoMensualTest(APITestCase):
         # Feb 2026: 75 (v1)
         self.assertIn('2026-02', items)
         self.assertEqual(items['2026-02'], 75.0)
+
+
+class DashboardNextMaintenanceTest(APITestCase):
+    """Test nextMaintenance field in dashboard vehicle items via Subquery annotation."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.operador = Usuario.objects.create_user(
+            username='dash_nm', email='dash_nm@test.com',
+            password='test123', rol=Usuario.Rol.OPERADOR,
+        )
+        cls.today = timezone.now()
+
+        # Vehicle 1: one future maintenance (tomorrow) — expects nextMaintenance = tomorrow
+        cls.v_future = Vehiculo.objects.create(
+            matricula='NM001', operador=cls.operador,
+        )
+        AlertaPreventiva.objects.create(
+            vehiculo=cls.v_future, tipo_alerta='mantenimiento',
+            estado='pendiente',
+            fecha_programada=cls.today + timedelta(days=1),
+            detalle='Mantenimiento futuro',
+        )
+
+        # Vehicle 2: zero maintenance records — expects nextMaintenance = null
+        cls.v_no_maint = Vehiculo.objects.create(
+            matricula='NM002', operador=cls.operador,
+        )
+
+        # Vehicle 3: only past maintenance — expects nextMaintenance = null
+        cls.v_past = Vehiculo.objects.create(
+            matricula='NM003', operador=cls.operador,
+        )
+        AlertaPreventiva.objects.create(
+            vehiculo=cls.v_past, tipo_alerta='mantenimiento',
+            estado='pendiente',
+            fecha_programada=cls.today - timedelta(days=5),
+            detalle='Mantenimiento pasado',
+        )
+
+        # Vehicle 4: two future maintenance (nearer + further) — expects nearest future date
+        cls.v_multi = Vehiculo.objects.create(
+            matricula='NM004', operador=cls.operador,
+        )
+        AlertaPreventiva.objects.create(
+            vehiculo=cls.v_multi, tipo_alerta='mantenimiento',
+            estado='pendiente',
+            fecha_programada=cls.today + timedelta(days=60),
+            detalle='Más lejano',
+        )
+        cls.nearest_date = cls.today + timedelta(days=30)
+        AlertaPreventiva.objects.create(
+            vehiculo=cls.v_multi, tipo_alerta='mantenimiento',
+            estado='pendiente',
+            fecha_programada=cls.nearest_date,
+            detalle='Más cercano',
+        )
+
+        # Vehicle 5: non-pendiente alerta (en_curso) — should NOT count as next maintenance
+        cls.v_non_pending = Vehiculo.objects.create(
+            matricula='NM005', operador=cls.operador,
+        )
+        AlertaPreventiva.objects.create(
+            vehiculo=cls.v_non_pending, tipo_alerta='mantenimiento',
+            estado='en_curso',
+            fecha_programada=cls.today + timedelta(days=1),
+            detalle='En curso, no pendiente',
+        )
+
+    def _url(self):
+        return '/api/dashboard/'
+
+    def _get_vehicles(self):
+        """Helper: auth, get dashboard, return vehicles list."""
+        _auth(self.client, self.operador)
+        response = self.client.get(self._url())
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        return response.json()['vehicles']
+
+    def _find_vehicle(self, vehicles, plate):
+        """Find a vehicle dict by plate string."""
+        matches = [v for v in vehicles if v['plate'] == plate]
+        self.assertEqual(len(matches), 1, f'Expected exactly 1 vehicle with plate {plate}')
+        return matches[0]
+
+    def test_next_maintenance_present_in_all_vehicles(self):
+        """Every vehicle in the response has a nextMaintenance key."""
+        vehicles = self._get_vehicles()
+        for v in vehicles:
+            self.assertIn('nextMaintenance', v,
+                          f'Vehicle {v["plate"]} missing nextMaintenance')
+
+    def test_next_maintenance_future_date(self):
+        """Vehicle with a future pendiente alerta returns its date as nextMaintenance."""
+        vehicles = self._get_vehicles()
+        v = self._find_vehicle(vehicles, 'NM001')
+        expected = (self.today + timedelta(days=1)).strftime('%Y-%m-%d')
+        self.assertEqual(v['nextMaintenance'], expected)
+
+    def test_next_maintenance_null_when_no_records(self):
+        """Vehicle with zero maintenance records has nextMaintenance = null."""
+        vehicles = self._get_vehicles()
+        v = self._find_vehicle(vehicles, 'NM002')
+        self.assertIsNone(v['nextMaintenance'])
+
+    def test_next_maintenance_null_when_only_past(self):
+        """Vehicle with only past maintenance records has nextMaintenance = null."""
+        vehicles = self._get_vehicles()
+        v = self._find_vehicle(vehicles, 'NM003')
+        self.assertIsNone(v['nextMaintenance'])
+
+    def test_next_maintenance_nearest_future(self):
+        """Vehicle with multiple future dates returns the nearest one."""
+        vehicles = self._get_vehicles()
+        v = self._find_vehicle(vehicles, 'NM004')
+        expected = self.nearest_date.strftime('%Y-%m-%d')
+        self.assertEqual(v['nextMaintenance'], expected)
+
+    def test_next_maintenance_ignores_non_pendiente(self):
+        """Vehicle with only en_curso alerts has nextMaintenance = null."""
+        vehicles = self._get_vehicles()
+        v = self._find_vehicle(vehicles, 'NM005')
+        self.assertIsNone(v['nextMaintenance'])

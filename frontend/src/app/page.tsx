@@ -2,10 +2,12 @@
 
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth/context";
-import { useDashboard } from "@/lib/dashboard/hooks";
+import { useDashboard, useReliability } from "@/lib/dashboard/hooks";
 import { useFleetStatus } from "@/lib/dashboard/fleet-status-context";
 import { Shell } from "@/components/dashboard/shell";
 import { KpiCardsGrid } from "@/components/dashboard/kpi-cards-grid";
+import { ReliabilityCards } from "@/components/dashboard/reliability-cards";
+import { PeriodsTable } from "@/components/dashboard/periods-table";
 import { TrendLineChart } from "@/components/dashboard/trend-line-chart";
 import { FleetPieChart } from "@/components/dashboard/fleet-pie-chart";
 import { MaintenanceBarChart } from "@/components/dashboard/maintenance-bar-chart";
@@ -55,6 +57,12 @@ function DashboardHome() {
   const { tokens, user, isAuthenticated, isValidating } = useAuth();
   const router = useRouter();
   const { data, loading, error, refetch } = useDashboard(tokens?.access ?? null);
+  const {
+    data: reliabilityData,
+    loading: reliabilityLoading,
+    error: reliabilityError,
+    refetch: refetchReliability,
+  } = useReliability(tokens?.access ?? null);
   const { publish } = useFleetStatus();
 
   // Redirect to login if not authenticated
@@ -106,6 +114,9 @@ function DashboardHome() {
       {error && (
         <ErrorBanner message={error.message} onRetry={refetch} />
       )}
+      {reliabilityError && (
+        <ErrorBanner message={reliabilityError.message} onRetry={refetchReliability} />
+      )}
 
       {/* KPI Cards */}
       <KpiCardsGrid kpi={data?.kpi} loading={loading && !error} />
@@ -127,6 +138,48 @@ function DashboardHome() {
       {/* Maintenance Bar Chart */}
       <section className="mb-8">
         <MaintenanceBarChart data={data?.consumoMensual ?? []} loading={loading && !error} />
+      </section>
+
+      {/* Reliability Section */}
+      <section className="mb-8">
+        <h2 className="text-lg font-semibold text-text-primary mb-4">Confiabilidad</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+          <TrendLineChart
+            data={reliabilityData?.periods ?? []}
+            loading={reliabilityLoading && !reliabilityError}
+            title="MTBF por Periodo"
+            dataKey="mtbf"
+            xDataKey="nombre"
+            color="#3b82f6"
+            yLabel="h"
+          />
+          <TrendLineChart
+            data={reliabilityData?.periods ?? []}
+            loading={reliabilityLoading && !reliabilityError}
+            title="MTTR por Periodo"
+            dataKey="mttr"
+            xDataKey="nombre"
+            color="#f97316"
+            yLabel="h"
+          />
+          <TrendLineChart
+            data={reliabilityData?.periods ?? []}
+            loading={reliabilityLoading && !reliabilityError}
+            title="Disponibilidad por Periodo"
+            dataKey="disponibilidad"
+            xDataKey="nombre"
+            color="#22c55e"
+            yLabel="%"
+          />
+        </div>
+        <ReliabilityCards
+          data={reliabilityData?.global ?? null}
+          loading={reliabilityLoading && !reliabilityError}
+        />
+        <PeriodsTable
+          periods={reliabilityData?.periods ?? []}
+          loading={reliabilityLoading && !reliabilityError}
+        />
       </section>
 
       {/* Vehicle Cards */}

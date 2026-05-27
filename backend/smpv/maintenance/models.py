@@ -1,7 +1,38 @@
+from decimal import Decimal
+
 from django.db import models
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
 from core.models import TimeStampedModel
+
+
+class PeriodoMantenimiento(models.Model):
+    """Represents a maintenance tracking period with aggregate KPI data.
+
+    Each period stores total operation hours, repair hours, and failure
+    count, used to compute MTBF, MTTR, and Availability.
+    """
+
+    nombre = models.CharField(max_length=100, unique=True)
+    horas_operacion = models.DecimalField(
+        max_digits=10, decimal_places=2,
+        validators=[MinValueValidator(Decimal('0.00'))],
+    )
+    horas_reparacion = models.DecimalField(
+        max_digits=10, decimal_places=2,
+        validators=[MinValueValidator(Decimal('0.00'))],
+    )
+    numero_fallas = models.IntegerField(
+        validators=[MinValueValidator(0)],
+    )
+
+    class Meta:
+        verbose_name = 'Período de Mantenimiento'
+        verbose_name_plural = 'Períodos de Mantenimiento'
+        ordering = ['-id']
+
+    def __str__(self):
+        return self.nombre
 
 
 class Vehiculo(TimeStampedModel):

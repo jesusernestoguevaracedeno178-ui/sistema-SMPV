@@ -51,7 +51,35 @@ export interface DashboardData {
   consumoMensual: MonthlyConsumption[];
 }
 
-/** Error shape thrown by fetchDashboard on non-2xx responses */
+/** Single period KPI from the reliability endpoint */
+export interface PeriodKpi {
+  nombre: string;
+  horas_operacion: number;
+  horas_reparacion: number;
+  numero_fallas: number;
+  mtbf: string | null;
+  mttr: string | null;
+  disponibilidad: number;
+}
+
+/** Global aggregate indicators across all periods */
+export interface GlobalIndicators {
+  mtbf: string | null;
+  mttr: string | null;
+  disponibilidad: number;
+  total_horas_operacion: number;
+  total_horas_reparacion: number;
+  total_fallas: number;
+  periodos_count: number;
+}
+
+/** Top-level response from GET /api/dashboard/reliability/ */
+export interface ReliabilityData {
+  periods: PeriodKpi[];
+  global: GlobalIndicators;
+}
+
+/** Error shape thrown by fetchDashboard / fetchReliability on non-2xx responses */
 export interface DashboardApiError {
   message: string;
   status: number;

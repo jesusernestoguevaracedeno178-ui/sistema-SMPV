@@ -48,9 +48,9 @@ describe("VehicleCard", () => {
 
 describe("VehicleCardsGrid", () => {
   const mockVehicles = [
-    { id: 1, plate: "ABC123", model: "Toyota Hilux", status: "activo", lastMaintenanceDate: "2026-04-15" },
-    { id: 2, plate: "DEF456", model: "Ford Ranger", status: "en_taller", lastMaintenanceDate: "2026-03-10" },
-    { id: 3, plate: "GHI789", model: "Chevrolet S10", status: "fuera_de_servicio", lastMaintenanceDate: null },
+    { id: 1, plate: "ABC123", model: "Toyota Hilux", status: "activo", lastMaintenanceDate: "2026-04-15", nextMaintenance: "2026-06-15" },
+    { id: 2, plate: "DEF456", model: "Ford Ranger", status: "en_taller", lastMaintenanceDate: "2026-03-10", nextMaintenance: "2026-05-20" },
+    { id: 3, plate: "GHI789", model: "Chevrolet S10", status: "fuera_de_servicio", lastMaintenanceDate: null, nextMaintenance: null },
   ];
 
   it("renders all vehicle cards", () => {
@@ -78,6 +78,14 @@ describe("VehicleCardsGrid", () => {
     render(<VehicleCardsGrid vehicles={[]} loading={false} />);
 
     expect(screen.getByText(/No hay vehículos registrados/i)).toBeInTheDocument();
+  });
+
+  it("renders nextMaintenance date from real backend data shape", () => {
+    render(<VehicleCardsGrid vehicles={mockVehicles} loading={false} />);
+
+    // With real backend data, nextMaintenance comes as ISO date
+    expect(screen.getByText(/jun/i)).toBeInTheDocument();
+    expect(screen.getByText(/may/i)).toBeInTheDocument();
   });
 
   it("limits to 6 vehicles", () => {

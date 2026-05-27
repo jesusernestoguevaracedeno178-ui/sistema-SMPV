@@ -6,6 +6,7 @@ from .models import (
     InformeMantenimiento,
     SolicitudExtraccion,
     Pieza,
+    PeriodoMantenimiento,
     RegistroDiario,
     LimiteVehiculo,
     Aprobacion,
@@ -71,3 +72,9 @@ class LimiteVehiculoAdmin(admin.ModelAdmin):
 class AprobacionAdmin(admin.ModelAdmin):
     list_display = ('pk', 'solicitud', 'director', 'decision', 'fecha_decision')
     list_filter = ('decision',)
+
+
+@admin.register(PeriodoMantenimiento)
+class PeriodoMantenimientoAdmin(admin.ModelAdmin):
+    list_display = ('nombre', 'horas_operacion', 'horas_reparacion', 'numero_fallas')
+    search_fields = ('nombre',)

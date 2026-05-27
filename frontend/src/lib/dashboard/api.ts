@@ -1,4 +1,4 @@
-import type { DashboardData, DashboardApiError } from "./types";
+import type { DashboardData, DashboardApiError, ReliabilityData } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -42,5 +42,27 @@ export async function fetchDashboard(token: string): Promise<DashboardData> {
     }));
   }
 
+  return data;
+}
+
+export async function fetchReliability(token: string): Promise<ReliabilityData> {
+  const response = await fetch(`${API_URL}/api/dashboard/reliability/`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw {
+      message: data.detail || data.message || "Error al obtener datos de confiabilidad",
+      status: response.status,
+      detail: data.detail,
+    } as DashboardApiError;
+  }
+
+  const data: ReliabilityData = await response.json();
   return data;
 }
