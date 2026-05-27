@@ -56,6 +56,9 @@ class InformeAPITest(APITestCase):
             )
             cls.informes.append(informe)
 
+        # Nota: AlertaPreventiva.vehiculo es NOT NULL — no se puede crear
+        # un escenario con vehiculo_info null en DB real.
+
     def _auth(self, user):
         """Force authenticate as the given user."""
         self.client.force_authenticate(user=user)
@@ -103,7 +106,7 @@ class InformeAPITest(APITestCase):
     # ── R4: Response shape ───────────────────────────────────────────
 
     def test_list_response_shape(self):
-        """Response items contain id, alerta_preventiva, observaciones, fecha_mantenimiento, tecnico."""
+        """Response items contain id, alerta_preventiva, observaciones, fecha_mantenimiento, tecnico, vehiculo_info."""
         self._auth(self.director)
         response = self.client.get(self.LIST_URL)
         item = response.json()["results"][0]
@@ -115,6 +118,11 @@ class InformeAPITest(APITestCase):
         # tecnico should have id and username
         self.assertIn("id", item["tecnico"])
         self.assertIn("username", item["tecnico"])
+        # vehiculo_info should have matricula and modelo
+        self.assertIn("vehiculo_info", item)
+        self.assertIsNotNone(item["vehiculo_info"])
+        self.assertIn("matricula", item["vehiculo_info"])
+        self.assertIn("modelo", item["vehiculo_info"])
 
     # ── R4: Empty list ───────────────────────────────────────────────
 
@@ -141,7 +149,7 @@ class InformeAPITest(APITestCase):
     # ── R4: Retrieve detail ──────────────────────────────────────────
 
     def test_retrieve_returns_200(self):
-        """GET /api/informes/{id}/ returns informe detail."""
+        """GET /api/informes/{id}/ returns informe detail with vehiculo_info."""
         self._auth(self.director)
         informe = self.informes[0]
         response = self.client.get(self.DETAIL_URL.format(pk=informe.id))
@@ -149,6 +157,10 @@ class InformeAPITest(APITestCase):
         data = response.json()
         self.assertEqual(data["id"], informe.id)
         self.assertEqual(data["observaciones"], informe.observaciones)
+        self.assertIn("vehiculo_info", data)
+        self.assertIsNotNone(data["vehiculo_info"])
+        self.assertIn("matricula", data["vehiculo_info"])
+        self.assertIn("modelo", data["vehiculo_info"])
 
     def test_retrieve_not_found_returns_404(self):
         """GET /api/informes/999/ returns 404."""

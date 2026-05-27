@@ -44,6 +44,15 @@ export interface Informe {
   fecha_creacion: string; // ISO 8601
   tecnico: TecnicoInfo;
   solicitud_extraccion?: SolicitudExtraccionInfo;
+  vehiculo_matricula?: string;
+  vehiculo_modelo?: string;
+}
+
+/** Vehiculo info nested in API response */
+export interface VehiculoInfoApi {
+  id: number;
+  matricula: string;
+  modelo: string;
 }
 
 /** Single informe as returned by the API (snake_case — same as domain type since backend outputs camelCase-ish) */
@@ -55,6 +64,7 @@ export interface InformeApiItem {
   fecha_creacion: string;
   tecnico: TecnicoInfo;
   solicitud_extraccion?: SolicitudExtraccionInfo | null;
+  vehiculo_info?: VehiculoInfoApi | null;
 }
 
 /** DRF paginated response shape for /api/informes/ */

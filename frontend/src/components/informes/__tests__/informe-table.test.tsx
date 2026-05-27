@@ -13,6 +13,8 @@ function buildInforme(
     fecha_mantenimiento: "2026-06-15",
     fecha_creacion: "2026-05-25T10:00:00Z",
     tecnico: { id: 1, username: "tecnico1" },
+    vehiculo_matricula: "AA001AA",
+    vehiculo_modelo: "Hilux",
     ...overrides,
   };
 }
@@ -226,5 +228,66 @@ describe("InformeTable — solicitud column", () => {
     expect(screen.getByText("Fecha Mantenimiento")).toBeInTheDocument();
     expect(screen.getByText("Solicitud")).toBeInTheDocument();
     expect(screen.getByText("Técnico")).toBeInTheDocument();
+    expect(screen.getByText("Vehículo")).toBeInTheDocument();
+  });
+});
+
+describe("InformeTable — vehículo column", () => {
+  it("renders 'Vehículo' column header", () => {
+    render(
+      <InformeTable
+        informes={[buildInforme()]}
+        loading={false}
+        page={1}
+        totalPages={1}
+        onPageChange={() => {}}
+      />,
+    );
+
+    expect(screen.getByText("Vehículo")).toBeInTheDocument();
+  });
+
+  it("shows matrícula in bold for the vehicle column", () => {
+    render(
+      <InformeTable
+        informes={[buildInforme()]}
+        loading={false}
+        page={1}
+        totalPages={1}
+        onPageChange={() => {}}
+      />,
+    );
+
+    expect(screen.getByText("AA001AA")).toBeInTheDocument();
+  });
+
+  it("shows modelo as subtitle below matrícula", () => {
+    render(
+      <InformeTable
+        informes={[buildInforme()]}
+        loading={false}
+        page={1}
+        totalPages={1}
+        onPageChange={() => {}}
+      />,
+    );
+
+    expect(screen.getByText("Hilux")).toBeInTheDocument();
+  });
+
+  it("shows em dash when vehiculo data is missing", () => {
+    render(
+      <InformeTable
+        informes={[buildInforme({ vehiculo_matricula: undefined, vehiculo_modelo: undefined })]}
+        loading={false}
+        page={1}
+        totalPages={1}
+        onPageChange={() => {}}
+      />,
+    );
+
+    const dashes = screen.getAllByText("—");
+    // There are at least as many dashes as rows (other columns might also have dashes)
+    expect(dashes.length).toBeGreaterThanOrEqual(1);
   });
 });

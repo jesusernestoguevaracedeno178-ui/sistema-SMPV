@@ -23,6 +23,7 @@ interface ColumnDef {
 
 const COLUMNS: ColumnDef[] = [
   { key: "id", label: "ID", className: "w-16" },
+  { key: "vehiculo", label: "Vehículo" },
   { key: "alerta", label: "Alerta" },
   { key: "observaciones", label: "Observaciones" },
   { key: "fecha", label: "Fecha Mantenimiento" },
@@ -124,6 +125,20 @@ export function InformeTable({
               >
                 <td className="px-3 py-3 text-text-muted font-mono">
                   #{informe.id}
+                </td>
+                <td className="px-3 py-3">
+                  {informe.vehiculo_matricula ? (
+                    <>
+                      <div className="font-medium text-text-primary">
+                        {informe.vehiculo_matricula}
+                      </div>
+                      <div className="text-xs text-text-muted">
+                        {informe.vehiculo_modelo || "—"}
+                      </div>
+                    </>
+                  ) : (
+                    <span className="text-text-dim">—</span>
+                  )}
                 </td>
                 <td className="px-3 py-3">
                   <span className="text-text-primary font-mono text-xs">

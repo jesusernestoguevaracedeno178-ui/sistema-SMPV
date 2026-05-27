@@ -221,11 +221,11 @@ class RegistroDiarioCreateSerializer(serializers.ModelSerializer):
 
 
 class VehiculoSimpleSerializer(serializers.ModelSerializer):
-    """Nested vehiculo with only id + matricula."""
+    """Nested vehiculo with id, matricula and modelo."""
 
     class Meta:
         model = Vehiculo
-        fields = ['id', 'matricula']
+        fields = ['id', 'matricula', 'modelo']
 
 
 class AveriaSerializer(serializers.ModelSerializer):
@@ -391,6 +391,9 @@ class InformeMantenimientoSerializer(serializers.ModelSerializer):
     - `alerta_preventiva` is writable but not required (PUT/PATCH may omit).
     """
 
+    vehiculo_info = VehiculoSimpleSerializer(
+        source='alerta_preventiva.vehiculo', read_only=True, allow_null=True,
+    )
     tecnico = UserBasicSerializer(read_only=True)
     created_by = UserBasicSerializer(read_only=True)
 
@@ -399,7 +402,8 @@ class InformeMantenimientoSerializer(serializers.ModelSerializer):
     class Meta:
         model = InformeMantenimiento
         fields = ['id', 'alerta_preventiva', 'tecnico', 'observaciones',
-                  'fecha_mantenimiento', 'created_by', 'solicitud_extraccion']
+                  'fecha_mantenimiento', 'created_by', 'vehiculo_info',
+                  'solicitud_extraccion']
         read_only_fields = ['id', 'tecnico', 'created_by']
         extra_kwargs = {
             'alerta_preventiva': {'required': False},

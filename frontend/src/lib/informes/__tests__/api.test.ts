@@ -492,3 +492,55 @@ describe("solicitud_extraccion mapping from API", () => {
     expect(i.solicitud_extraccion).toBeUndefined();
   });
 });
+
+describe("vehiculo_info mapping", () => {
+  it("maps vehiculo_info to vehiculo_matricula and vehiculo_modelo", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: () =>
+          Promise.resolve(
+            buildApiResponse({
+              results: [
+                buildApiItem({
+                  vehiculo_info: {
+                    id: 1,
+                    matricula: "AA001AA",
+                    modelo: "Hilux",
+                  },
+                }),
+              ],
+            }),
+          ),
+      }),
+    );
+
+    const result = await fetchInformes({ token: TOKEN });
+    const i = result.informes[0];
+
+    expect(i.vehiculo_matricula).toBe("AA001AA");
+    expect(i.vehiculo_modelo).toBe("Hilux");
+  });
+
+  it("sets vehiculo_matricula to undefined when vehiculo_info is missing", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: () =>
+          Promise.resolve(
+            buildApiResponse({
+              results: [buildApiItem()], // no vehiculo_info
+            }),
+          ),
+      }),
+    );
+
+    const result = await fetchInformes({ token: TOKEN });
+    const i = result.informes[0];
+
+    expect(i.vehiculo_matricula).toBeUndefined();
+    expect(i.vehiculo_modelo).toBeUndefined();
+  });
+});

@@ -27,6 +27,8 @@ function mapApiItem(v: InformeApiItem): Informe {
     fecha_creacion: v.fecha_creacion,
     tecnico: v.tecnico,
     solicitud_extraccion: v.solicitud_extraccion ?? undefined,
+    vehiculo_matricula: v.vehiculo_info?.matricula,
+    vehiculo_modelo: v.vehiculo_info?.modelo,
   };
 }
 
