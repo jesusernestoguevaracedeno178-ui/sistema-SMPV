@@ -1,10 +1,17 @@
 "use client";
 
+import { useState, useRef, useEffect } from "react";
 import { Search, Bell } from "lucide-react";
 import { UserMenu } from "./user-menu";
+import { NotificationDropdown } from "./notification-dropdown";
+import { AnimatePresence } from "framer-motion";
+import type { NotificationItem } from "@/lib/dashboard/types";
 
 export interface HeaderProps {
   notificationCount?: number;
+  notifications?: NotificationItem[];
+  onDismiss?: (id: number) => void;
+  onNavigate?: (item: NotificationItem) => void;
 }
 
 function getFormattedDate(): string {
@@ -18,7 +25,68 @@ function getFormattedDate(): string {
   return now.toLocaleDateString("es-ES", options);
 }
 
-export function Header({ notificationCount = 3 }: HeaderProps) {
+export function Header({
+  notificationCount = 3,
+  notifications = [],
+  onDismiss,
+  onNavigate,
+}: HeaderProps) {
+  const [showDropdown, setShowDropdown] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Click-outside handler
+  useEffect(() => {
+    if (!showDropdown) return;
+
+    function handleClickOutside(e: MouseEvent | TouchEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setShowDropdown(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
+  }, [showDropdown]);
+
+  // Escape key handler
+  useEffect(() => {
+    if (!showDropdown) return;
+
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setShowDropdown(false);
+      }
+    }
+
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [showDropdown]);
+
+  function handleBellClick() {
+    setShowDropdown((prev) => !prev);
+  }
+
+  function handleDismiss(id: number) {
+    onDismiss?.(id);
+  }
+
+  function handleNavigate(item: NotificationItem) {
+    onNavigate?.(item);
+    setShowDropdown(false);
+  }
+
+  function handleCloseDropdown() {
+    setShowDropdown(false);
+  }
+
   return (
     <header className="dashboard-header">
       {/* Left: Search */}
@@ -57,21 +125,36 @@ export function Header({ notificationCount = 3 }: HeaderProps) {
         </div>
 
         {/* Notification Bell */}
-        <button
-          data-testid="notification-bell"
-          className="relative p-2 rounded-xl hover:bg-bg-hover transition-colors"
-          aria-label="Notificaciones"
-        >
-          <Bell className="h-5 w-5 text-text-muted hover:text-text-primary transition-colors" />
-          {notificationCount > 0 && (
-            <span
-              data-testid="notification-badge"
-              className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] flex items-center justify-center rounded-full bg-red-500 text-xs font-bold text-text-primary px-1 shadow-lg shadow-red-500/30"
-            >
-              {notificationCount > 99 ? "99+" : notificationCount}
-            </span>
-          )}
-        </button>
+        <div ref={containerRef} className="relative">
+          <button
+            data-testid="notification-bell"
+            onClick={handleBellClick}
+            className="relative p-2 rounded-xl hover:bg-bg-hover transition-colors"
+            aria-label="Notificaciones"
+          >
+            <Bell className="h-5 w-5 text-text-muted hover:text-text-primary transition-colors" />
+            {notificationCount > 0 && (
+              <span
+                data-testid="notification-badge"
+                className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] flex items-center justify-center rounded-full bg-red-500 text-xs font-bold text-text-primary px-1 shadow-lg shadow-red-500/30"
+              >
+                {notificationCount > 99 ? "99+" : notificationCount}
+              </span>
+            )}
+          </button>
+
+          {/* Dropdown */}
+          <AnimatePresence>
+            {showDropdown && (
+              <NotificationDropdown
+                notifications={notifications}
+                onDismiss={handleDismiss}
+                onNavigate={handleNavigate}
+                onClose={handleCloseDropdown}
+              />
+            )}
+          </AnimatePresence>
+        </div>
 
         <UserMenu />
       </div>

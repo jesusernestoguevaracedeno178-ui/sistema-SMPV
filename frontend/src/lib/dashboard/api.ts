@@ -1,4 +1,9 @@
-import type { DashboardData, DashboardApiError, ReliabilityData } from "./types";
+import type {
+  DashboardData,
+  DashboardApiError,
+  ReliabilityData,
+  NotificationsResponse,
+} from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -65,4 +70,46 @@ export async function fetchReliability(token: string): Promise<ReliabilityData> 
 
   const data: ReliabilityData = await response.json();
   return data;
+}
+
+export async function fetchNotifications(token: string): Promise<NotificationsResponse> {
+  const response = await fetch(`${API_URL}/api/notificaciones/?leida=false`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw {
+      message: data.detail || data.message || "Error al obtener notificaciones",
+      status: response.status,
+      detail: data.detail,
+    } as DashboardApiError;
+  }
+
+  const data: NotificationsResponse = await response.json();
+  return data;
+}
+
+export async function markAsRead(token: string, id: number): Promise<void> {
+  const response = await fetch(`${API_URL}/api/notificaciones/${id}/`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ leida: true }),
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw {
+      message: data.detail || data.message || "Error al marcar notificación como leída",
+      status: response.status,
+      detail: data.detail,
+    } as DashboardApiError;
+  }
 }

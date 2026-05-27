@@ -85,3 +85,19 @@ export interface DashboardApiError {
   status: number;
   detail?: string;
 }
+
+/** A single notification from the backend API */
+export interface NotificationItem {
+  id: number;
+  tipo: "alerta" | "averia" | "informe" | "sistema";
+  mensaje: string;
+  url: string;
+  leida: boolean;
+  fecha_creacion: string; // ISO 8601
+}
+
+/** Paginated response shape from GET /api/notificaciones/ */
+export interface NotificationsResponse {
+  results: NotificationItem[];
+  unread_count: number;
+}

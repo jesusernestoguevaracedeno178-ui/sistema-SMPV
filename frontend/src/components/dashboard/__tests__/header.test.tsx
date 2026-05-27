@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Header } from "../header";
+import type { NotificationItem } from "@/lib/dashboard/types";
 
 // Mock useAuth for UserMenu
 vi.mock("@/lib/auth/context", () => ({
@@ -26,12 +28,36 @@ vi.mock("@/lib/auth/context", () => ({
   }),
 }));
 
-// Mock useRouter for UserMenu
+// Mock useRouter for UserMenu and navigation
+const mockPush = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: mockPush }),
 }));
 
+const mockNotifications: NotificationItem[] = [
+  {
+    id: 1,
+    tipo: "alerta",
+    mensaje: "Alerta preventiva para vehículo ABC-123",
+    url: "/alertas/1",
+    leida: false,
+    fecha_creacion: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
+  },
+  {
+    id: 2,
+    tipo: "averia",
+    mensaje: "Avería reportada en vehículo XYZ-789",
+    url: "/reportes-averias/2",
+    leida: false,
+    fecha_creacion: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
+  },
+];
+
 describe("Header", () => {
+  beforeEach(() => {
+    mockPush.mockClear();
+  });
+
   it("renders search bar with placeholder", () => {
     render(<Header />);
 
@@ -94,4 +120,84 @@ describe("Header", () => {
     expect(badge).toHaveTextContent("99+");
   });
 
+  describe("Notification dropdown toggle", () => {
+    it("does not render dropdown panel by default", () => {
+      render(<Header />);
+
+      expect(screen.queryByTestId("notifications-panel")).not.toBeInTheDocument();
+    });
+
+    it("opens dropdown when bell is clicked", async () => {
+      const user = userEvent.setup();
+      render(
+        <Header
+          notifications={mockNotifications}
+          onDismiss={vi.fn()}
+          onNavigate={vi.fn()}
+        />,
+      );
+
+      await user.click(screen.getByTestId("notification-bell"));
+
+      expect(screen.getByTestId("notifications-panel")).toBeInTheDocument();
+    });
+
+    it("shows notification items in the dropdown", async () => {
+      const user = userEvent.setup();
+      render(
+        <Header
+          notifications={mockNotifications}
+          onDismiss={vi.fn()}
+          onNavigate={vi.fn()}
+        />,
+      );
+
+      await user.click(screen.getByTestId("notification-bell"));
+
+      expect(
+        screen.getByText("Alerta preventiva para vehículo ABC-123"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("Avería reportada en vehículo XYZ-789"),
+      ).toBeInTheDocument();
+    });
+
+    it("closes dropdown when bell is clicked again", async () => {
+      const user = userEvent.setup();
+      render(
+        <Header
+          notifications={mockNotifications}
+          onDismiss={vi.fn()}
+          onNavigate={vi.fn()}
+        />,
+      );
+
+      await user.click(screen.getByTestId("notification-bell"));
+      expect(screen.getByTestId("notifications-panel")).toBeInTheDocument();
+
+      await user.click(screen.getByTestId("notification-bell"));
+      await waitFor(() => {
+        expect(screen.queryByTestId("notifications-panel")).not.toBeInTheDocument();
+      });
+    });
+
+    it("closes dropdown when close button in panel is clicked", async () => {
+      const user = userEvent.setup();
+      render(
+        <Header
+          notifications={mockNotifications}
+          onDismiss={vi.fn()}
+          onNavigate={vi.fn()}
+        />,
+      );
+
+      await user.click(screen.getByTestId("notification-bell"));
+      expect(screen.getByTestId("notifications-panel")).toBeInTheDocument();
+
+      await user.click(screen.getByTestId("notifications-close"));
+      await waitFor(() => {
+        expect(screen.queryByTestId("notifications-panel")).not.toBeInTheDocument();
+      });
+    });
+  });
 });

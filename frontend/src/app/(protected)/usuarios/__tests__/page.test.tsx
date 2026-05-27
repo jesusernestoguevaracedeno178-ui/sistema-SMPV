@@ -157,6 +157,11 @@ describe("UsuariosPage", () => {
 
   it("retries fetch when retry button is clicked after error", async () => {
     (global.fetch as ReturnType<typeof vi.fn>)
+      // Shell notification fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ results: [], unread_count: 0 }),
+      })
       .mockRejectedValueOnce(new Error("Network error"))
       .mockResolvedValueOnce({
         ok: true,
@@ -198,10 +203,15 @@ describe("UsuariosPage", () => {
 
   it("opens DeleteUserDialog when delete button is clicked", async () => {
     const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve(mockUsers),
-    });
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ results: [], unread_count: 0 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve(mockUsers),
+      });
 
     renderPage();
 
@@ -220,10 +230,15 @@ describe("UsuariosPage", () => {
 
   it("shows user name in DeleteUserDialog", async () => {
     const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve(mockUsers),
-    });
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ results: [], unread_count: 0 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve(mockUsers),
+      });
 
     renderPage();
 
@@ -244,10 +259,15 @@ describe("UsuariosPage", () => {
 
   it("calls delete API and shows success feedback when confirming delete", async () => {
     const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve(mockUsers),
-    });
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ results: [], unread_count: 0 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve(mockUsers),
+      });
 
     renderPage();
 
@@ -286,10 +306,15 @@ describe("UsuariosPage", () => {
 
   it("shows error feedback when delete API fails", async () => {
     const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve(mockUsers),
-    });
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ results: [], unread_count: 0 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve(mockUsers),
+      });
 
     renderPage();
 
@@ -322,10 +347,15 @@ describe("UsuariosPage", () => {
 
   it("closes DeleteUserDialog when Cancelar is clicked", async () => {
     const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve(mockUsers),
-    });
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ results: [], unread_count: 0 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve(mockUsers),
+      });
 
     renderPage();
 

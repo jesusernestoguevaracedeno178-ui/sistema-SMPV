@@ -159,6 +159,11 @@ describe("AlertasPage", () => {
   it("retries fetch when retry button is clicked after error", async () => {
     const mockFetch = vi
       .fn()
+      // Shell notification fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ results: [], unread_count: 0 }),
+      })
       .mockRejectedValueOnce(new Error("Network error"))
       .mockResolvedValueOnce({
         ok: true,

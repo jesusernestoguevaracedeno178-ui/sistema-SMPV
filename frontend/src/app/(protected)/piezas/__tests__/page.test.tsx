@@ -242,6 +242,11 @@ describe("PiezasPage", () => {
 
   it("retries fetch when retry button is clicked after error", async () => {
     (global.fetch as ReturnType<typeof vi.fn>)
+      // Shell notification fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ results: [], unread_count: 0 }),
+      })
       .mockRejectedValueOnce(new Error("Network error"))
       .mockResolvedValueOnce({
         ok: true,
