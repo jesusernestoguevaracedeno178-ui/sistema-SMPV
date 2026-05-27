@@ -11,10 +11,10 @@ import { Shell } from "@/components/dashboard/shell";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PiezaTable } from "@/components/piezas/PiezaTable";
+import { PiezaCreateEditModal } from "@/components/piezas/PiezaCreateEditModal";
 import { useAuth } from "@/lib/auth/context";
 import { canManage } from "@/components/auth/route-guard";
 import { fetchPiezas, deletePieza, updatePieza } from "@/lib/piezas/api";
-import { useRouter } from "next/navigation";
 import type { Pieza } from "@/lib/piezas/types";
 import type { NavItem } from "@/components/dashboard/sidebar";
 
@@ -62,7 +62,6 @@ function ErrorBanner({
 export default function PiezasPage() {
   const { tokens, user } = useAuth();
   const token = tokens?.access ?? null;
-  const router = useRouter();
 
   const [piezas, setPiezas] = useState<Pieza[]>([]);
   const [loading, setLoading] = useState(true);
@@ -78,6 +77,10 @@ export default function PiezasPage() {
   const [actionLoading, setActionLoading] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Pieza | null>(null);
+
+  // Modal state
+  const [showModal, setShowModal] = useState(false);
+  const [editTarget, setEditTarget] = useState<Pieza | null>(null);
 
   const userRol = user?.rol ?? "";
 
@@ -208,7 +211,10 @@ export default function PiezasPage() {
       {canManage(userRol, ["economico", "director"]) && (
         <Button
           variant="gradient"
-          onClick={() => router.push("/piezas/nuevo")}
+          onClick={() => {
+            setEditTarget(null);
+            setShowModal(true);
+          }}
           className="whitespace-nowrap"
           data-testid="btn-registrar-pieza"
         >
@@ -224,7 +230,10 @@ export default function PiezasPage() {
           piezas={piezas}
           loading={loading}
           canManage={canManage(userRol, ["economico", "director"])}
-          onEdit={(pieza) => router.push(`/piezas/${pieza.id}/editar`)}
+          onEdit={(pieza) => {
+            setEditTarget(pieza);
+            setShowModal(true);
+          }}
           onDelete={handleDelete}
           onStockAdjust={handleAjustarStock}
           actionLoading={actionLoading}
@@ -234,6 +243,28 @@ export default function PiezasPage() {
           onPageChange={setPage}
         />
       )}
+
+      {/* Create/Edit Modal */}
+      <PiezaCreateEditModal
+        open={showModal}
+        mode={editTarget ? "edit" : "create"}
+        token={token!}
+        initialData={
+          editTarget
+            ? {
+                codigo: editTarget.codigo,
+                descripcion: editTarget.descripcion,
+                cantidad_disponible: editTarget.cantidadDisponible,
+                economico: editTarget.economicoId,
+              }
+            : undefined
+        }
+        piezaId={editTarget?.id}
+        onClose={() => setShowModal(false)}
+        onSave={() => {
+          loadPiezas();
+        }}
+      />
 
       {/* Delete confirmation */}
       <ConfirmDialog

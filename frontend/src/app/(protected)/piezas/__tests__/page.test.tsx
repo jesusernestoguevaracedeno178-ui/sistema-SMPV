@@ -7,6 +7,29 @@ function renderPage(ui: React.ReactElement) {
   return render(<FleetStatusProvider>{ui}</FleetStatusProvider>);
 }
 
+// Mock PiezaCreateEditModal so we don't need framer-motion + its dependencies
+const mockOnClose = vi.fn();
+let capturedModalProps: Record<string, unknown> = {};
+vi.mock("@/components/piezas/PiezaCreateEditModal", () => ({
+  PiezaCreateEditModal: (props: Record<string, unknown>) => {
+    capturedModalProps = props;
+    if (!props.open) return null;
+    return (
+      <div data-testid="pieza-modal">
+        <span data-testid="modal-mode">{props.mode as string}</span>
+        <button
+          data-testid="modal-close"
+          onClick={() => {
+            (props.onClose as () => void)?.();
+          }}
+        >
+          Cerrar modal
+        </button>
+      </div>
+    );
+  },
+}));
+
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
   usePathname: () => "/piezas",
@@ -47,6 +70,9 @@ function buildApiResponse(
 
 describe("PiezasPage", () => {
   beforeEach(() => {
+    capturedModalProps = {};
+    mockOnClose.mockClear();
+
     mockUseAuth.mockReturnValue({
       tokens: { access: "test-token", refresh: "refresh-token" },
       user: {
@@ -360,6 +386,74 @@ describe("PiezasPage", () => {
 
     await waitFor(() => {
       expect(screen.getByText(/eliminada/i)).toBeInTheDocument();
+    });
+  });
+
+  // --- Modal (create/edit) ---
+
+  it("opens PiezaCreateEditModal in create mode when Registrar Pieza button is clicked", async () => {
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+
+    renderPage(<PiezasPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("btn-registrar-pieza")).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId("btn-registrar-pieza"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("pieza-modal")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("modal-mode")).toHaveTextContent("create");
+  });
+
+  it("opens PiezaCreateEditModal in edit mode when edit button is clicked on a row", async () => {
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+
+    renderPage(<PiezasPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("PZ-001")).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByLabelText(/Editar PZ-001/i));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("pieza-modal")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("modal-mode")).toHaveTextContent("edit");
+  });
+
+  it("closes modal when modal's onClose is triggered", async () => {
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+
+    renderPage(<PiezasPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("btn-registrar-pieza")).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId("btn-registrar-pieza"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("pieza-modal")).toBeInTheDocument();
+    });
+
+    // Click the close button inside the modal
+    fireEvent.click(screen.getByTestId("modal-close"));
+
+    await waitFor(() => {
+      expect(screen.queryByTestId("pieza-modal")).not.toBeInTheDocument();
     });
   });
 
