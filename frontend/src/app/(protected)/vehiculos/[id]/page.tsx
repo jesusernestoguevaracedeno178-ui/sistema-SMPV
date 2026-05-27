@@ -223,6 +223,7 @@ export default function VehiculoConsumoPage() {
     <Shell
       navItems={navItems}
       activeItem="/vehiculos"
+      userRol={user?.rol}
     >
       <div className="mb-6">
         <div className="flex items-center justify-between">
