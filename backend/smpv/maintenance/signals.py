@@ -135,5 +135,5 @@ def notificar_averia(sender, instance, created, **kwargs):
         usuario=operador,
         tipo=Notificacion.Tipo.AVERIA,
         mensaje=f'Avería: {instance.descripcion or instance.get_nivel_urgencia_display()}',
-        url=f'/dashboard/averias/{instance.pk}',
+        url=f'/reportes-averias',
     )

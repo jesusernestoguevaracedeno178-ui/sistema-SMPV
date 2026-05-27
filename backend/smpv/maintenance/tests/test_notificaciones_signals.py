@@ -88,7 +88,7 @@ class NotificacionSignalAveriaTest(TestCase):
         notif = notifs.first()
         self.assertEqual(notif.tipo, Notificacion.Tipo.AVERIA)
         self.assertIn("Motor sobrecalentado", notif.mensaje)
-        self.assertIn(str(averia.pk), notif.url)
+        self.assertEqual(notif.url, '/reportes-averias')
 
     def test_averia_notificacion_tipo(self):
         """Notification tipo is 'averia' with correct usuario."""
