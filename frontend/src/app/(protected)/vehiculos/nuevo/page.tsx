@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { createVehiculo } from "@/lib/vehiculos/api";
 import type { VehicleStatus, VehicleType } from "@/lib/vehiculos/types";
 import { Shell } from "@/components/dashboard/shell";
+import { canManage } from "@/components/auth/route-guard";
 import type { NavItem } from "@/components/dashboard/sidebar";
 
 interface UserItem {
@@ -50,7 +51,7 @@ export default function NuevoVehiculoPage() {
   const router = useRouter();
 
   // Check if user has permission to create vehicles
-  const canCreate = user?.rol === "director" || user?.rol === "operador";
+  const canCreate = canManage(user?.rol ?? "", ["operador", "director"]);
 
   const [formData, setFormData] = useState({
     matricula: "",
@@ -164,6 +165,7 @@ export default function NuevoVehiculoPage() {
     <Shell
       navItems={navItems}
       activeItem="/vehiculos"
+      userRol={user?.rol}
     >
       <div className="min-h-[calc(100vh-4rem)] pb-8">
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">

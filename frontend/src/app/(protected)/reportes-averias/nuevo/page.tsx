@@ -11,6 +11,7 @@ import { createAveria } from "@/lib/averias/api";
 import { URGENCIA_LABELS } from "@/lib/averias/types";
 import type { NivelUrgencia } from "@/lib/averias/types";
 import { Shell } from "@/components/dashboard/shell";
+import { canManage } from "@/components/auth/route-guard";
 import type { NavItem } from "@/components/dashboard/sidebar";
 
 interface VehiculoOption {
@@ -43,9 +44,7 @@ export default function NuevoReporteAveriaPage() {
   const router = useRouter();
 
   const canCreate =
-    user?.rol === "director" ||
-    user?.rol === "tecnico" ||
-    user?.rol === "operador";
+    canManage(user?.rol ?? "", ["operador", "tecnico", "director"]);
 
   useEffect(() => {
     if (!canCreate) {
@@ -130,6 +129,7 @@ export default function NuevoReporteAveriaPage() {
     <Shell
       navItems={navItems}
       activeItem="/reportes-averias"
+      userRol={user?.rol}
     >
       <div className="min-h-[calc(100vh-4rem)] pb-8">
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">

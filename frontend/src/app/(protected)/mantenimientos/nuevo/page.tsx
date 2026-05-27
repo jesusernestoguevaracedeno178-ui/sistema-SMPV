@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth/context";
 import { fetchAlertas } from "@/lib/alertas/api";
 import { fetchPiezas } from "@/lib/piezas/api";
 import { createInforme } from "@/lib/informes/api";
+import { canManage } from "@/components/auth/route-guard";
 import type { Alerta } from "@/lib/alertas/types";
 import type { Pieza } from "@/lib/piezas/types";
 import type { NavItem } from "@/components/dashboard/sidebar";
@@ -58,7 +59,7 @@ export default function NuevoInformePage() {
   const { tokens, user } = useAuth();
   const token = tokens?.access ?? null;
   const canCreate =
-    user?.rol === "tecnico" || user?.rol === "director";
+    canManage(user?.rol ?? "", ["tecnico", "director"]);
 
   const [alertas, setAlertas] = useState<Alerta[]>([]);
   const [loadingAlertas, setLoadingAlertas] = useState(true);
@@ -185,6 +186,7 @@ export default function NuevoInformePage() {
     <Shell
       navItems={navItems}
       activeItem="/mantenimientos"
+      userRol={user?.rol}
     >
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-text-primary">

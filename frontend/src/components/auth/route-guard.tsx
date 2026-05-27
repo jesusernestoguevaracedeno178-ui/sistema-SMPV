@@ -9,6 +9,13 @@ const ROLE_RESTRICTED_ROUTES: Record<string, string[]> = {
   "/usuarios": ["director"],
   "/mantenimientos/nuevo": ["tecnico", "director"],
   "/vehiculos/nuevo": ["operador", "director"],
+  "/reportes-averias/nuevo": ["operador", "tecnico", "director"],
+};
+
+export { ROLE_RESTRICTED_ROUTES };
+
+export const NAV_ACCESS_CONFIG: Record<string, string[]> = {
+  "/usuarios": ["director"],
 };
 
 /**
@@ -19,7 +26,7 @@ export function canManage(
   userRol: string,
   allowedRoles: string[],
 ): boolean {
-  return allowedRoles.includes(userRol);
+  return allowedRoles.map((r) => r.toLowerCase()).includes(userRol.toLowerCase());
 }
 
 function ForbiddenPage() {

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import RouteGuard from "../route-guard";
+import RouteGuard, { NAV_ACCESS_CONFIG, ROLE_RESTRICTED_ROUTES } from "../route-guard";
 
 // Mock next/navigation
 const mockReplace = vi.fn();
@@ -107,6 +107,76 @@ describe("RouteGuard", () => {
       renderRouteGuard();
 
       expect(screen.getByText("Protected Content")).toBeInTheDocument();
+    });
+
+    describe("/reportes-averias/nuevo route", () => {
+      it("shows 403 for economico on /reportes-averias/nuevo", () => {
+        mockPathname.mockReturnValue("/reportes-averias/nuevo");
+        mockUseAuth.mockReturnValue({
+          isAuthenticated: true,
+          isValidating: false,
+          user: { id: 3, rol: "economico", full_name: "Eco", username: "eco", email: "e@test.com", first_name: "", last_name: "", rol_display: "Económico" },
+        });
+
+        renderRouteGuard();
+
+        expect(screen.getByText("Acceso Denegado")).toBeInTheDocument();
+        expect(screen.queryByText("Protected Content")).not.toBeInTheDocument();
+      });
+
+      it("renders children for operador on /reportes-averias/nuevo", () => {
+        mockPathname.mockReturnValue("/reportes-averias/nuevo");
+        mockUseAuth.mockReturnValue({
+          isAuthenticated: true,
+          isValidating: false,
+          user: { id: 4, rol: "operador", full_name: "Ope", username: "ope", email: "o@test.com", first_name: "", last_name: "", rol_display: "Operador" },
+        });
+
+        renderRouteGuard();
+
+        expect(screen.getByText("Protected Content")).toBeInTheDocument();
+      });
+
+      it("renders children for tecnico on /reportes-averias/nuevo", () => {
+        mockPathname.mockReturnValue("/reportes-averias/nuevo");
+        mockUseAuth.mockReturnValue({
+          isAuthenticated: true,
+          isValidating: false,
+          user: { id: 5, rol: "tecnico", full_name: "Tec", username: "tec", email: "t@test.com", first_name: "", last_name: "", rol_display: "Técnico" },
+        });
+
+        renderRouteGuard();
+
+        expect(screen.getByText("Protected Content")).toBeInTheDocument();
+      });
+
+      it("renders children for director on /reportes-averias/nuevo", () => {
+        mockPathname.mockReturnValue("/reportes-averias/nuevo");
+        mockUseAuth.mockReturnValue({
+          isAuthenticated: true,
+          isValidating: false,
+          user: { id: 1, rol: "director", full_name: "Carlos", username: "carlos", email: "c@test.com", first_name: "", last_name: "", rol_display: "Director" },
+        });
+
+        renderRouteGuard();
+
+        expect(screen.getByText("Protected Content")).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe("Exported configs (NAV_ACCESS_CONFIG, ROLE_RESTRICTED_ROUTES)", () => {
+    it("exports NAV_ACCESS_CONFIG with /usuarios restricted to director", () => {
+      expect(NAV_ACCESS_CONFIG).toBeDefined();
+      expect(NAV_ACCESS_CONFIG["/usuarios"]).toEqual(["director"]);
+    });
+
+    it("exports ROLE_RESTRICTED_ROUTES with all restricted routes", () => {
+      expect(ROLE_RESTRICTED_ROUTES).toBeDefined();
+      expect(ROLE_RESTRICTED_ROUTES["/usuarios"]).toEqual(["director"]);
+      expect(ROLE_RESTRICTED_ROUTES["/mantenimientos/nuevo"]).toEqual(["tecnico", "director"]);
+      expect(ROLE_RESTRICTED_ROUTES["/vehiculos/nuevo"]).toEqual(["operador", "director"]);
+      expect(ROLE_RESTRICTED_ROUTES["/reportes-averias/nuevo"]).toEqual(["operador", "tecnico", "director"]);
     });
   });
 

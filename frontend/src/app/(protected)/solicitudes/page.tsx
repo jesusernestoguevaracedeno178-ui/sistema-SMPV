@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Shell } from "@/components/dashboard/shell";
 import { useAuth } from "@/lib/auth/context";
+import { canManage } from "@/components/auth/route-guard";
 import {
   fetchSolicitudes,
   aprobarSolicitud,
@@ -73,7 +74,7 @@ function ErrorBanner({
 export default function SolicitudesPage() {
   const { tokens, user } = useAuth();
   const token = tokens?.access ?? null;
-  const isDirector = user?.rol === "director";
+  const isDirector = canManage(user?.rol ?? "", ["director"]);
 
   const [solicitudes, setSolicitudes] = useState<SolicitudExtraccion[]>([]);
   const [loading, setLoading] = useState(true);

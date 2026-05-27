@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Shell } from "@/components/dashboard/shell";
 import { useAuth } from "@/lib/auth/context";
+import { canManage } from "@/components/auth/route-guard";
 import { fetchAverias, updateAveriaStatus } from "@/lib/averias/api";
 import { AveriaHeader } from "@/components/averias/averia-header";
 import { AveriaTable } from "@/components/averias/averia-table";
@@ -115,7 +116,7 @@ export default function ReportesAveriasPage() {
   }, [searchQuery, statusFilter, urgenciaFilter]);
 
   const canChangeStatus =
-    user?.rol === "director" || user?.rol === "tecnico";
+    canManage(user?.rol ?? "", ["tecnico", "director"]);
 
   const handleStatusChange = useCallback(
     async (averia: Averia, newStatus: AveriaStatus) => {

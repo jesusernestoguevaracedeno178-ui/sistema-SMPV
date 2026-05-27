@@ -6,14 +6,9 @@ import { useRouter } from "next/navigation";
 import { createPieza } from "@/lib/piezas/api";
 import { PiezaForm } from "@/components/piezas/PiezaForm";
 import { Shell } from "@/components/dashboard/shell";
+import { canManage } from "@/components/auth/route-guard";
 import type { NavItem } from "@/components/dashboard/sidebar";
 import type { PiezaFormData } from "@/lib/piezas/types";
-
-const CAN_MANAGE_ROLES = ["economico", "director"];
-
-function canManage(rol: string): boolean {
-  return CAN_MANAGE_ROLES.includes(rol.toLowerCase());
-}
 
 const navItems: NavItem[] = [
   { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
@@ -44,13 +39,13 @@ export default function NuevaPiezaPage() {
 
   useEffect(() => {
     setIsClient(true);
-    if (!canManage(userRol)) {
+    if (!canManage(userRol, ["economico", "director"])) {
       router.push("/piezas");
     }
   }, [userRol, router]);
 
   if (!isClient) return null;
-  if (!canManage(userRol)) return null;
+  if (!canManage(userRol, ["economico", "director"])) return null;
 
   const handleSubmit = async (data: PiezaFormData) => {
     setSubmitting(true);
@@ -79,7 +74,7 @@ export default function NuevaPiezaPage() {
   };
 
   return (
-    <Shell navItems={navItems} activeItem="/piezas">
+    <Shell navItems={navItems} activeItem="/piezas" userRol={user?.rol}>
       <div className="min-h-[calc(100vh-4rem)] pb-8">
         <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
           <PiezaForm

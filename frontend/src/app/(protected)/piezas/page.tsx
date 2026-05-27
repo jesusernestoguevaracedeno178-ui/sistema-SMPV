@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PiezaTable } from "@/components/piezas/PiezaTable";
 import { useAuth } from "@/lib/auth/context";
+import { canManage } from "@/components/auth/route-guard";
 import { fetchPiezas, deletePieza, updatePieza } from "@/lib/piezas/api";
 import { useRouter } from "next/navigation";
 import type { Pieza } from "@/lib/piezas/types";
@@ -29,12 +30,6 @@ const navItems: NavItem[] = [
   { label: "Reportes", icon: "BarChart3", href: "/reportes" },
   { label: "Configuración", icon: "Settings", href: "/configuracion" },
 ];
-
-const CAN_MANAGE_ROLES = ["economico", "director"];
-
-function canManage(rol: string): boolean {
-  return CAN_MANAGE_ROLES.includes(rol.toLowerCase());
-}
 
 function ErrorBanner({
   message,
@@ -210,7 +205,7 @@ export default function PiezasPage() {
       </div>
 
       {/* Registrar button */}
-      {canManage(userRol) && (
+      {canManage(userRol, ["economico", "director"]) && (
         <Button
           variant="gradient"
           onClick={() => router.push("/piezas/nuevo")}
@@ -228,7 +223,7 @@ export default function PiezasPage() {
         <PiezaTable
           piezas={piezas}
           loading={loading}
-          canManage={canManage(userRol)}
+          canManage={canManage(userRol, ["economico", "director"])}
           onEdit={(pieza) => router.push(`/piezas/${pieza.id}/editar`)}
           onDelete={handleDelete}
           onStockAdjust={handleAjustarStock}

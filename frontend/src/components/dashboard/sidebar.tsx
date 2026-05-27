@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useFleetStatus } from "@/lib/dashboard/fleet-status-context";
+import { canManage, NAV_ACCESS_CONFIG } from "@/components/auth/route-guard";
 
 export interface NavItem {
   label: string;
@@ -179,10 +180,10 @@ export function Sidebar({
   userRol,
 }: SidebarProps) {
   const filteredNavItems = userRol
-    ? navItems.filter(
-        (item) =>
-          !(item.href === "/usuarios" && userRol !== "director"),
-      )
+    ? navItems.filter((item) => {
+        const restricted = NAV_ACCESS_CONFIG[item.href];
+        return !restricted || canManage(userRol, restricted);
+      })
     : navItems;
 
   return (

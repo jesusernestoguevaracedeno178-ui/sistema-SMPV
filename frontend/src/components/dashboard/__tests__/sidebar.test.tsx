@@ -127,7 +127,24 @@ describe("Sidebar", () => {
     expect(screen.getByText("MUNI FLOTA")).toBeInTheDocument();
   });
 
-  describe("Role-based nav filtering (R9)", () => {
+  describe("Role-based nav filtering — NAV_ACCESS_CONFIG driven", () => {
+    it("shows all nav items when no NAV_ACCESS_CONFIG entry exists for the route", () => {
+      render(
+        <FleetStatusProvider>
+          <Sidebar
+            navItems={mockNavItems}
+            activeItem="/"
+            userRol="economico"
+          />
+        </FleetStatusProvider>,
+      );
+
+      expect(screen.getByText("Dashboard")).toBeInTheDocument();
+      expect(screen.getByText("Vehículos")).toBeInTheDocument();
+      expect(screen.getByText("Mantenimientos")).toBeInTheDocument();
+      expect(screen.getByText("Piezas y repuestos")).toBeInTheDocument();
+    });
+
     it("hides Usuarios y roles for non-director role", () => {
       render(
         <FleetStatusProvider>
