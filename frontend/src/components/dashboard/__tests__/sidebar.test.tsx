@@ -61,8 +61,12 @@ describe("Sidebar", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders all navigation items", () => {
-    renderSidebar();
+  it("renders all navigation items for director", () => {
+    render(
+      <FleetStatusProvider>
+        <Sidebar navItems={mockNavItems} activeItem="/" userRol="director" />
+      </FleetStatusProvider>,
+    );
 
     mockNavItems.forEach((item) => {
       expect(screen.getByText(item.label)).toBeInTheDocument();
@@ -90,8 +94,12 @@ describe("Sidebar", () => {
     expect(screen.queryByTestId("fleet-total")).not.toBeInTheDocument();
   });
 
-  it("renders all 10 nav items with correct hrefs", () => {
-    renderSidebar();
+  it("renders all 10 nav items with correct hrefs for director", () => {
+    render(
+      <FleetStatusProvider>
+        <Sidebar navItems={mockNavItems} activeItem="/" userRol="director" />
+      </FleetStatusProvider>,
+    );
 
     const links = screen.getAllByRole("link");
     mockNavItems.forEach((item) => {
@@ -174,7 +182,7 @@ describe("Sidebar", () => {
       expect(screen.getByText("Usuarios y roles")).toBeInTheDocument();
     });
 
-    it("shows all nav items when userRol is not provided (backward compat)", () => {
+    it("hides restricted nav items when userRol is not provided (loading state)", () => {
       render(
         <FleetStatusProvider>
           <Sidebar
@@ -184,9 +192,11 @@ describe("Sidebar", () => {
         </FleetStatusProvider>,
       );
 
-      mockNavItems.forEach((item) => {
-        expect(screen.getByText(item.label)).toBeInTheDocument();
-      });
+      // Unrestricted items still show
+      expect(screen.getByText("Dashboard")).toBeInTheDocument();
+      expect(screen.getByText("Vehículos")).toBeInTheDocument();
+      // Restricted items (Usuarios y roles) are hidden until userRol loads
+      expect(screen.queryByText("Usuarios y roles")).not.toBeInTheDocument();
     });
   });
 });

@@ -179,12 +179,10 @@ export function Sidebar({
   collapsed = false,
   userRol,
 }: SidebarProps) {
-  const filteredNavItems = userRol
-    ? navItems.filter((item) => {
-        const restricted = NAV_ACCESS_CONFIG[item.href];
-        return !restricted || canManage(userRol, restricted);
-      })
-    : navItems;
+  const filteredNavItems = navItems.filter((item) => {
+    const restricted = NAV_ACCESS_CONFIG[item.href];
+    return !restricted || (userRol && canManage(userRol, restricted));
+  });
 
   return (
     <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
