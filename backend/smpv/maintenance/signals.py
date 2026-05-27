@@ -115,7 +115,7 @@ def notificar_alerta_preventiva(sender, instance, created, **kwargs):
         usuario=operador,
         tipo=Notificacion.Tipo.ALERTA,
         mensaje=f'Alerta: {instance.detalle or instance.get_tipo_alerta_display()}',
-        url=f'/dashboard/alertas/{instance.pk}',
+        url=f'/alertas',
     )
 
 

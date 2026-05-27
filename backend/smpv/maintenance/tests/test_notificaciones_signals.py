@@ -43,7 +43,7 @@ class NotificacionSignalAlertaTest(TestCase):
         notif = notifs.first()
         self.assertEqual(notif.tipo, Notificacion.Tipo.ALERTA)
         self.assertIn("Cambio de aceite", notif.mensaje)
-        self.assertIn(str(alerta.pk), notif.url)
+        self.assertEqual(notif.url, '/alertas')
 
     def test_alerta_notificacion_tipo_mensaje(self):
         """Notification has correct tipo-alerta and descriptive mensaje."""
