@@ -22,6 +22,7 @@ from smpv.maintenance.models import (
     Averia,
     InformeMantenimiento,
     LimiteVehiculo,
+    Notificacion,
     PeriodoMantenimiento,
     Pieza,
     RegistroDiario,
@@ -38,6 +39,7 @@ from smpv.maintenance.serializers import (
     DashboardSerializer,
     GlobalReliabilitySerializer,
     InformeMantenimientoSerializer,
+    NotificacionSerializer,
     PiezaCreateSerializer,
     PiezaSerializer,
     PiezaUpdateSerializer,
@@ -795,6 +797,82 @@ class ReliabilityView(APIView):
             'periods': ReliabilityPeriodSerializer(periods, many=True).data,
             'global': GlobalReliabilitySerializer(global_data).data,
         })
+
+
+class NotificacionPagination(PageNumberPagination):
+    """Pagination for /api/notificaciones/ — 20 per page."""
+    page_size = 20
+    page_size_query_param = None
+    max_page_size = 100
+
+
+class NotificacionViewSet(mixins.ListModelMixin,
+                           mixins.UpdateModelMixin,
+                           viewsets.GenericViewSet):
+    """
+    GET   /api/notificaciones/        — lista de no leídas del usuario autenticado
+    PATCH /api/notificaciones/{id}/   — marcar como leída (dismiss)
+
+    Response includes `unread_count` alongside paginated results.
+    Returns 409 if notification was already dismissed.
+    """
+
+    serializer_class = NotificacionSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = NotificacionPagination
+
+    def get_queryset(self):
+        """Only return the authenticated user's own notifications."""
+        return Notificacion.objects.filter(
+            usuario=self.request.user,
+        ).order_by('-fecha_creacion')
+
+    def list(self, request, *args, **kwargs):
+        """Return unread notifications with unread_count."""
+        queryset = self.get_queryset()
+        unread_qs = queryset.filter(leida=False)
+
+        page = self.paginate_queryset(unread_qs)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            response = self.get_paginated_response(serializer.data)
+            response.data["unread_count"] = unread_qs.count()
+            return response
+
+        serializer = self.get_serializer(unread_qs, many=True)
+        return Response({
+            "results": serializer.data,
+            "unread_count": unread_qs.count(),
+        })
+
+    def partial_update(self, request, *args, **kwargs):
+        """PATCH dismiss — set leida=true. 409 if already read, 404 if not owner."""
+        try:
+            instance = Notificacion.objects.get(pk=kwargs.get("pk"))
+        except Notificacion.DoesNotExist:
+            return Response(
+                {"detail": "Notificación no encontrada."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        # Owner check — return 404 (not 403) to avoid leaking existence
+        if instance.usuario != request.user:
+            return Response(
+                {"detail": "Notificación no encontrada."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        # Already dismissed check
+        if instance.leida:
+            return Response(
+                {"detail": "La notificación ya fue marcada como leída."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        instance.leida = True
+        instance.save(update_fields=["leida"])
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
 
 
 class PiezaPagination(PageNumberPagination):

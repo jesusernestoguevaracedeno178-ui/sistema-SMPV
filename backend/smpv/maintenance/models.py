@@ -216,6 +216,39 @@ class LimiteVehiculo(TimeStampedModel):
         return f'Límites - {self.vehiculo.matricula}'
 
 
+class Notificacion(models.Model):
+    """Intra-app notification for maintenance events.
+
+    Auto-generated via signals on AlertaPreventiva and Averia post-save.
+    Users view notifications in the dashboard header dropdown.
+    """
+
+    class Tipo(models.TextChoices):
+        ALERTA = 'alerta', 'Alerta'
+        AVERIA = 'averia', 'Avería'
+        INFORME = 'informe', 'Informe'
+        SISTEMA = 'sistema', 'Sistema'
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='notificaciones',
+    )
+    tipo = models.CharField(max_length=20, choices=Tipo.choices)
+    mensaje = models.TextField()
+    url = models.CharField(max_length=500, blank=True, default='')
+    leida = models.BooleanField(default=False)
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Notificación'
+        verbose_name_plural = 'Notificaciones'
+        ordering = ['-fecha_creacion']
+
+    def __str__(self):
+        return self.mensaje
+
+
 class Aprobacion(TimeStampedModel):
     class Decision(models.TextChoices):
         APROBADA = 'aprobada', 'Aprobada'

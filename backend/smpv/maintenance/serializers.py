@@ -9,6 +9,7 @@ from smpv.maintenance.models import (
     Aprobacion,
     Averia,
     InformeMantenimiento,
+    Notificacion,
     PeriodoMantenimiento,
     Pieza,
     RegistroDiario,
@@ -493,3 +494,22 @@ class GlobalReliabilitySerializer(serializers.Serializer):
             return 100.0
         value = (obj['total_horas_operacion'] / total) * Decimal('100')
         return float(value.quantize(Decimal('0.1'), rounding=ROUND_HALF_UP))
+
+
+# ─── Notificacion Serializers ─────────────────────────────────────────
+
+
+class NotificacionSerializer(serializers.ModelSerializer):
+    """Read+PATCH serializer for Notificacion.
+
+    Used for listing unread notifications and dismissing (PATCH leida=true).
+    id and fecha_creacion are read-only.
+    """
+
+    class Meta:
+        model = Notificacion
+        fields = [
+            'id', 'usuario', 'tipo', 'mensaje',
+            'url', 'leida', 'fecha_creacion',
+        ]
+        read_only_fields = ['id', 'fecha_creacion']

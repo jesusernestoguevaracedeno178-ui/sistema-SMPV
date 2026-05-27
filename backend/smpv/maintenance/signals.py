@@ -9,7 +9,9 @@ from django.utils import timezone
 
 from smpv.maintenance.models import (
     AlertaPreventiva,
+    Averia,
     LimiteVehiculo,
+    Notificacion,
     RegistroDiario,
 )
 
@@ -94,4 +96,44 @@ def check_consumo_limites(sender, instance, created, **kwargs):
         tipo_alerta=AlertaPreventiva.TipoAlerta.ALERTA_CONSUMO,
         fecha_programada=timezone.now(),
         detalle='Límite de consumo mensual excedido: ' + '; '.join(parts),
+    )
+
+
+@receiver(post_save, sender=AlertaPreventiva)
+def notificar_alerta_preventiva(sender, instance, created, **kwargs):
+    """
+    Post-save handler: when an AlertaPreventiva is created, generate a
+    Notificacion(tipo=alerta) for the vehicle's operador.
+    Silent skip if the vehicle has no operador (defensive — FK is required).
+    """
+    if not created:
+        return
+    operador = instance.vehiculo.operador
+    if operador is None:
+        return
+    Notificacion.objects.create(
+        usuario=operador,
+        tipo=Notificacion.Tipo.ALERTA,
+        mensaje=f'Alerta: {instance.detalle or instance.get_tipo_alerta_display()}',
+        url=f'/dashboard/alertas/{instance.pk}',
+    )
+
+
+@receiver(post_save, sender=Averia)
+def notificar_averia(sender, instance, created, **kwargs):
+    """
+    Post-save handler: when an Averia is created, generate a
+    Notificacion(tipo=averia) for the vehicle's operador.
+    Silent skip if the vehicle has no operador (defensive — FK is required).
+    """
+    if not created:
+        return
+    operador = instance.vehiculo.operador
+    if operador is None:
+        return
+    Notificacion.objects.create(
+        usuario=operador,
+        tipo=Notificacion.Tipo.AVERIA,
+        mensaje=f'Avería: {instance.descripcion or instance.get_nivel_urgencia_display()}',
+        url=f'/dashboard/averias/{instance.pk}',
     )
