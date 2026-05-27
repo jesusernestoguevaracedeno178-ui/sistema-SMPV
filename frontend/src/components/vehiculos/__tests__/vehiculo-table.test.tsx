@@ -316,4 +316,29 @@ describe("VehiculoTable", () => {
     const placaHeader = screen.getByRole("columnheader", { name: /placa/i });
     expect(placaHeader).toBeInTheDocument();
   });
+
+  // ─── Delete action ─────────────────────────────────────────────
+
+  it("renders delete button when onDelete is provided", () => {
+    const onDelete = vi.fn();
+    render(<VehiculoTable {...defaultProps} onDelete={onDelete} />);
+
+    const deleteButtons = screen.getAllByRole("button", { name: /eliminar/i });
+    expect(deleteButtons.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("fires onDelete when clicking delete action", () => {
+    const onDelete = vi.fn();
+    render(<VehiculoTable {...defaultProps} onDelete={onDelete} />);
+
+    const deleteButtons = screen.getAllByRole("button", { name: /eliminar/i });
+    fireEvent.click(deleteButtons[0]);
+    expect(onDelete).toHaveBeenCalledWith(mockVehicles[0]);
+  });
+
+  it("does NOT render delete button when onDelete is undefined", () => {
+    render(<VehiculoTable {...defaultProps} />);
+
+    expect(screen.queryByRole("button", { name: /eliminar/i })).not.toBeInTheDocument();
+  });
 });

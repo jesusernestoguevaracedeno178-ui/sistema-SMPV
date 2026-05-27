@@ -38,9 +38,10 @@ from smpv.maintenance.serializers import (
 )
 from smpv.maintenance.permissions import (
     CanCreateAveria,
-    CanCreateVehiculo,
     CanManageAlerta,
+    CanManageInforme,
     CanManagePieza,
+    CanManageVehiculo,
 )
 
 
@@ -60,16 +61,21 @@ class VehiculoPagination(PageNumberPagination):
 class VehiculoViewSet(mixins.CreateModelMixin,
                       mixins.RetrieveModelMixin,
                       mixins.ListModelMixin,
+                      mixins.UpdateModelMixin,
+                      mixins.DestroyModelMixin,
                       viewsets.GenericViewSet):
     """
-    GET  /api/vehiculos/      — lista paginada, filtrable y buscable
-    GET  /api/vehiculos/:id/  — detalle de un vehículo
-    POST /api/vehiculos/      — crear un nuevo vehículo
+    GET    /api/vehiculos/        — lista paginada, filtrable y buscable
+    GET    /api/vehiculos/:id/    — detalle de un vehículo
+    POST   /api/vehiculos/        — crear un nuevo vehículo
+    PUT    /api/vehiculos/:id/    — actualizar vehículo (DIRECTOR, OPERADOR)
+    PATCH  /api/vehiculos/:id/    — actualización parcial (DIRECTOR, OPERADOR)
+    DELETE /api/vehiculos/:id/    — eliminar vehículo (DIRECTOR, OPERADOR)
     """
 
     queryset = Vehiculo.objects.all()
     pagination_class = VehiculoPagination
-    permission_classes = [CanCreateVehiculo]
+    permission_classes = [CanManageVehiculo]
     filter_backends = [DjangoFilterBackend, SearchFilter]
     ordering = ['id']
     filterset_fields = ['estado']
@@ -354,6 +360,45 @@ class AlertaPreventivaViewSet(mixins.RetrieveModelMixin,
             InformeMantenimientoSerializer(informe).data,
             status=status.HTTP_201_CREATED,
         )
+
+
+class InformeViewSet(mixins.CreateModelMixin,
+                     mixins.RetrieveModelMixin,
+                     mixins.ListModelMixin,
+                     mixins.UpdateModelMixin,
+                     mixins.DestroyModelMixin,
+                     viewsets.GenericViewSet):
+    """
+    GET    /api/informes/        — lista paginada
+    GET    /api/informes/{id}/   — detalle
+    POST   /api/informes/        — crear (TECNICO, DIRECTOR)
+    PUT    /api/informes/{id}/   — actualizar (TECNICO, DIRECTOR)
+    PATCH  /api/informes/{id}/   — actualización parcial (TECNICO, DIRECTOR)
+    DELETE /api/informes/{id}/   — eliminar (409 si tiene solicitudes)
+    """
+
+    queryset = InformeMantenimiento.objects.select_related(
+        'tecnico', 'alerta_preventiva__vehiculo',
+    ).order_by('-created_at')
+    serializer_class = InformeMantenimientoSerializer
+    pagination_class = VehiculoPagination
+    permission_classes = [CanManageInforme]
+
+    def perform_create(self, serializer):
+        serializer.save(
+            tecnico=self.request.user,
+            created_by=self.request.user,
+        )
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        if instance.solicitudes_extraccion.exists():
+            return Response(
+                {"detail": "No se puede eliminar un informe con "
+                           "solicitudes de extracción asociadas."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        return super().destroy(request, *args, **kwargs)
 
 
 class DashboardView(APIView):

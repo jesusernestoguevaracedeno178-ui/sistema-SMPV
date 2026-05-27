@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from core.models import Usuario
 from smpv.maintenance.models import (
     AlertaPreventiva,
     Averia,
@@ -272,10 +273,30 @@ class AlertaPreventivaSerializer(serializers.ModelSerializer):
         ]
 
 
+class UserBasicSerializer(serializers.ModelSerializer):
+    """Nested serializer with basic user info."""
+
+    class Meta:
+        model = Usuario
+        fields = ['id', 'username']
+
+
 class InformeMantenimientoSerializer(serializers.ModelSerializer):
-    """Read/write serializer for InformeMantenimiento."""
+    """Read/write serializer for InformeMantenimiento.
+
+    - `tecnico` is nested read-only (auto-set on create).
+    - `created_by` is nested read-only (auto-set on create).
+    - `alerta_preventiva` is writable but not required (PUT/PATCH may omit).
+    """
+
+    tecnico = UserBasicSerializer(read_only=True)
+    created_by = UserBasicSerializer(read_only=True)
 
     class Meta:
         model = InformeMantenimiento
-        fields = ['id', 'alerta_preventiva', 'tecnico', 'observaciones', 'fecha_mantenimiento']
-        read_only_fields = ['id', 'alerta_preventiva', 'tecnico']
+        fields = ['id', 'alerta_preventiva', 'tecnico', 'observaciones',
+                  'fecha_mantenimiento', 'created_by']
+        read_only_fields = ['id', 'tecnico', 'created_by']
+        extra_kwargs = {
+            'alerta_preventiva': {'required': False},
+        }

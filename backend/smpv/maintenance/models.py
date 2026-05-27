@@ -89,6 +89,13 @@ class InformeMantenimiento(TimeStampedModel):
         limit_choices_to={'rol': 'tecnico'},
         related_name='informes_realizados',
     )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='informes_creados',
+    )
     observaciones = models.TextField(blank=True)
     fecha_mantenimiento = models.DateField()
 

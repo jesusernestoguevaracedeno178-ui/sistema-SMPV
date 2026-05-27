@@ -1,16 +1,17 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { useRouter } from "next/navigation";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Shell } from "@/components/dashboard/shell";
 import { VehiculoHeader } from "@/components/vehiculos/vehiculo-header";
 import { VehiculoKpiGrid } from "@/components/vehiculos/vehiculo-kpi-grid";
 import { VehiculoTable } from "@/components/vehiculos/vehiculo-table";
 import { VehiculoDetailModal } from "@/components/vehiculos/vehiculo-detail-modal";
+import { VehiculoEditModal } from "@/components/vehiculos/vehiculo-edit-modal";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useAuth } from "@/lib/auth/context";
 import { canManage } from "@/components/auth/route-guard";
-import { fetchVehiculos, fetchVehiculosKpi } from "@/lib/vehiculos/api";
+import { fetchVehiculos, fetchVehiculosKpi, deleteVehiculo } from "@/lib/vehiculos/api";
 import { computeFleetKpi } from "@/lib/vehiculos/kpi-utils";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import type { Vehicle, VehicleKpi, VehicleStatus } from "@/lib/vehiculos/types";
@@ -80,9 +81,9 @@ function ErrorBanner({
 export default function VehiculosPage() {
   const { tokens, user } = useAuth();
   const token = tokens?.access ?? null;
-  const router = useRouter();
 
   const canEdit = canManage(user?.rol ?? "", ["operador", "director"]);
+  const canDelete = canManage(user?.rol ?? "", ["operador", "director"]);
 
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [kpi, setKpi] = useState<VehicleKpi | undefined>(undefined);
@@ -94,6 +95,10 @@ export default function VehiculosPage() {
   const initialLoadDone = useRef(false);
 
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
+  const [deletingVehicle, setDeletingVehicle] = useState<Vehicle | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<VehicleStatus | "todos">("todos");
@@ -167,6 +172,35 @@ export default function VehiculosPage() {
     });
   }
 
+  async function handleDeleteConfirm() {
+    if (!deletingVehicle || !token) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteVehiculo(deletingVehicle.id, token);
+      setDeletingVehicle(null);
+      loadVehiculos();
+    } catch (err: unknown) {
+      setDeleteError(err instanceof Error ? err.message : "Error al eliminar vehículo");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  function handleDeleteCancel() {
+    setDeletingVehicle(null);
+    setDeleteError(null);
+  }
+
+  function handleEditClose() {
+    setEditingVehicle(null);
+  }
+
+  function handleEditSave() {
+    setEditingVehicle(null);
+    loadVehiculos();
+  }
+
   return (
     <Shell
       navItems={navItems}
@@ -196,7 +230,8 @@ export default function VehiculosPage() {
         totalPages={totalPages}
         onPageChange={setPage}
         onView={(vehicle) => setSelectedVehicle(vehicle)}
-        onEdit={canEdit ? (vehicle) => router.push(`/vehiculos/${vehicle.id}/editar`) : undefined}
+        onEdit={canEdit ? (vehicle) => setEditingVehicle(vehicle) : undefined}
+        onDelete={canDelete ? (vehicle) => setDeletingVehicle(vehicle) : undefined}
       />
 
       {selectedVehicle && token && (
@@ -207,6 +242,32 @@ export default function VehiculosPage() {
           onClose={() => setSelectedVehicle(null)}
         />
       )}
+
+      {editingVehicle && token && (
+        <VehiculoEditModal
+          vehicle={editingVehicle}
+          token={token}
+          open={true}
+          onClose={handleEditClose}
+          onSave={handleEditSave}
+        />
+      )}
+
+      <ConfirmDialog
+        open={!!deletingVehicle}
+        title="Eliminar Vehículo"
+        message={
+          deleteError
+            ? deleteError
+            : `¿Estás seguro de eliminar el vehículo ${deletingVehicle?.plate ?? ""}? Esta acción no se puede deshacer.`
+        }
+        confirmLabel="Eliminar"
+        cancelLabel="Cancelar"
+        variant="danger"
+        loading={deleting}
+        onConfirm={handleDeleteConfirm}
+        onCancel={handleDeleteCancel}
+      />
     </Shell>
   );
 }

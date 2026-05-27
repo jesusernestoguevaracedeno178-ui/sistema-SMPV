@@ -1,20 +1,25 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { useParams } from "next/navigation";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { AlertTriangle, RefreshCw, Pencil, Trash2 } from "lucide-react";
 import { Shell } from "@/components/dashboard/shell";
 import { useAuth } from "@/lib/auth/context";
+import { canManage } from "@/components/auth/route-guard";
 import {
   fetchDailyRecords,
   createDailyRecord,
   fetchConsumo,
+  deleteVehiculo,
+  fetchVehiculo,
 } from "@/lib/vehiculos/api";
+import { VehiculoEditModal } from "@/components/vehiculos/vehiculo-edit-modal";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { RegistroDiarioForm } from "@/components/vehiculos/daily-record-form";
 import { RegistroDiarioList } from "@/components/vehiculos/daily-record-list";
 import { ConsumoAlerta } from "@/components/vehiculos/consumo-alert-banner";
 import { VehicleTimeline } from "@/components/vehiculos/vehicle-timeline";
-import type { DailyRecord, ConsumoSummary, DailyRecordFormData } from "@/lib/vehiculos/types";
+import type { DailyRecord, ConsumoSummary, DailyRecordFormData, Vehicle } from "@/lib/vehiculos/types";
 import type { NavItem } from "@/components/dashboard/sidebar";
 
 const navItems: NavItem[] = [
@@ -98,8 +103,12 @@ function TabBar({
 export default function VehiculoConsumoPage() {
   const params = useParams();
   const vehicleId = Number(params.id);
-  const { tokens } = useAuth();
+  const router = useRouter();
+  const { tokens, user } = useAuth();
   const token = tokens?.access ?? null;
+
+  const canEdit = canManage(user?.rol ?? "", ["operador", "director"]);
+  const canDelete = canManage(user?.rol ?? "", ["operador", "director"]);
 
   const [activeTab, setActiveTab] = useState<Tab>("consumo");
 
@@ -110,6 +119,13 @@ export default function VehiculoConsumoPage() {
   const [page, setPage] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
+
+  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [loadingVehicle, setLoadingVehicle] = useState(true);
+  const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
+  const [deletingVehicle, setDeletingVehicle] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const PAGE_SIZE = 10;
 
@@ -148,6 +164,51 @@ export default function VehiculoConsumoPage() {
     loadRecords();
   }, [loadRecords]);
 
+  const loadVehicle = useCallback(() => {
+    if (!token || !vehicleId) return;
+    setLoadingVehicle(true);
+    fetchVehiculo(vehicleId, token)
+      .then((v) => {
+        setVehicle(v);
+        setLoadingVehicle(false);
+      })
+      .catch(() => {
+        setLoadingVehicle(false);
+      });
+  }, [token, vehicleId]);
+
+  useEffect(() => {
+    loadVehicle();
+  }, [loadVehicle]);
+
+  const handleDeleteConfirm = useCallback(async () => {
+    if (!token || !vehicleId) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteVehiculo(vehicleId, token);
+      router.push("/vehiculos");
+    } catch (err: unknown) {
+      setDeleteError(err instanceof Error ? err.message : "Error al eliminar vehículo");
+    } finally {
+      setDeleting(false);
+    }
+  }, [token, vehicleId, router]);
+
+  function handleDeleteCancel() {
+    setDeletingVehicle(false);
+    setDeleteError(null);
+  }
+
+  function handleEditClose() {
+    setEditingVehicle(null);
+  }
+
+  function handleEditSave() {
+    setEditingVehicle(null);
+    loadVehicle();
+  }
+
   const handleCreateRecord = useCallback(
     async (data: DailyRecordFormData) => {
       if (!token || !vehicleId) return;
@@ -164,14 +225,44 @@ export default function VehiculoConsumoPage() {
       activeItem="/vehiculos"
     >
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-text-primary">
-          Vehículo #{vehicleId}
-        </h1>
-        <p className="text-sm text-text-muted mt-1">
-          {activeTab === "consumo"
-            ? "Registra y consulta las lecturas diarias de kilometraje y combustible."
-            : "Historial unificado de averías, alertas y registros de combustible."}
-        </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-text-primary">
+              {loadingVehicle ? `Vehículo #${vehicleId}` : vehicle ? `${vehicle.brand} ${vehicle.model} - ${vehicle.plate}` : `Vehículo #${vehicleId}`}
+            </h1>
+            <p className="text-sm text-text-muted mt-1">
+              {activeTab === "consumo"
+                ? "Registra y consulta las lecturas diarias de kilometraje y combustible."
+                : "Historial unificado de averías, alertas y registros de combustible."}
+            </p>
+          </div>
+          {!loadingVehicle && (
+            <div className="flex items-center gap-2">
+              {canEdit && vehicle && (
+                <button
+                  type="button"
+                  onClick={() => setEditingVehicle(vehicle)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-amber-300 bg-amber-500/10 rounded-lg hover:bg-amber-500/20 transition-all"
+                  aria-label="Editar vehículo"
+                >
+                  <Pencil className="w-4 h-4" />
+                  Editar
+                </button>
+              )}
+              {canDelete && (
+                <button
+                  type="button"
+                  onClick={() => setDeletingVehicle(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-rose-300 bg-rose-500/10 rounded-lg hover:bg-rose-500/20 transition-all"
+                  aria-label="Eliminar vehículo"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Eliminar
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       <TabBar activeTab={activeTab} onChange={setActiveTab} />
@@ -197,6 +288,32 @@ export default function VehiculoConsumoPage() {
       ) : (
         <VehicleTimeline vehicleId={vehicleId} />
       )}
+
+      {editingVehicle && token && (
+        <VehiculoEditModal
+          vehicle={editingVehicle}
+          token={token}
+          open={true}
+          onClose={handleEditClose}
+          onSave={handleEditSave}
+        />
+      )}
+
+      <ConfirmDialog
+        open={deletingVehicle}
+        title="Eliminar Vehículo"
+        message={
+          deleteError
+            ? deleteError
+            : `¿Estás seguro de eliminar este vehículo? Esta acción no se puede deshacer.`
+        }
+        confirmLabel="Eliminar"
+        cancelLabel="Cancelar"
+        variant="danger"
+        loading={deleting}
+        onConfirm={handleDeleteConfirm}
+        onCancel={handleDeleteCancel}
+      />
     </Shell>
   );
 }

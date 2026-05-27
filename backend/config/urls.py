@@ -25,6 +25,7 @@ from smpv.maintenance.views import (
     AlertaPreventivaViewSet,
     AveriaViewSet,
     DashboardView,
+    InformeViewSet,
     PiezaView,
     VehiculoViewSet,
 )
@@ -33,6 +34,7 @@ router = DefaultRouter()
 router.register(r'vehiculos', VehiculoViewSet, basename='vehiculo')
 router.register(r'averias', AveriaViewSet, basename='averia')
 router.register(r'alertas', AlertaPreventivaViewSet, basename='alerta')
+router.register(r'informes', InformeViewSet, basename='informe')
 
 urlpatterns = [
     path('admin/', admin.site.urls),

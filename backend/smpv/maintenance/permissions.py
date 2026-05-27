@@ -2,30 +2,28 @@ from rest_framework.permissions import BasePermission
 from core.models import Usuario
 
 
-class CanCreateVehiculo(BasePermission):
+class CanManageVehiculo(BasePermission):
     """
-    Permite crear vehículos solo a DIRECTOR y OPERADOR.
-    GET (listar) está permitido para cualquier usuario autenticado.
+    Permite gestionar vehículos (crear, actualizar, eliminar) solo a DIRECTOR y OPERADOR.
+    GET (listar/detalle) está permitido para cualquier usuario autenticado.
     """
 
     def has_permission(self, request, view):
-        # Si no está autenticado, denegar acceso
         if not request.user or not request.user.is_authenticated:
             return False
 
-        # GET (listar) permitido para cualquier usuario autenticado
+        # GET (listar/detalle) permitido para cualquier usuario autenticado
         if request.method == 'GET':
             return True
 
-        # POST (crear) solo para DIRECTOR y OPERADOR
-        if request.method == 'POST':
+        # POST (crear), PUT/PATCH (actualizar), DELETE (eliminar)
+        # solo para DIRECTOR y OPERADOR
+        if request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
             return request.user.rol in [
                 Usuario.Rol.DIRECTOR,
-                Usuario.Rol.OPERADOR
+                Usuario.Rol.OPERADOR,
             ]
 
-        # Otros métodos (PUT, PATCH, DELETE) no están implementados en esta vista
-        # pero por seguridad los denegamos
         return False
 
 
@@ -76,6 +74,25 @@ class CanCreateAveria(BasePermission):
             ]
 
         return False
+
+
+class CanManageInforme(BasePermission):
+    """
+    GET: any authenticated user.
+    POST, PUT, PATCH, DELETE: only TECNICO and DIRECTOR.
+    """
+
+    def has_permission(self, request, view):
+        if not request.user or not request.user.is_authenticated:
+            return False
+
+        if request.method == 'GET':
+            return True
+
+        return request.user.rol in [
+            Usuario.Rol.TECNICO,
+            Usuario.Rol.DIRECTOR,
+        ]
 
 
 class CanManageAlerta(BasePermission):

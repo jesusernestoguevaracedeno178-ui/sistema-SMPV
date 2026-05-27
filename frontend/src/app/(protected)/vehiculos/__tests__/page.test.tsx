@@ -17,6 +17,8 @@ vi.mock("next/navigation", () => ({
   useSearchParams: vi.fn(() => new URLSearchParams()),
 }));
 
+
+
 const mockVehicleData = {
   vehicles: [
     {
@@ -48,6 +50,8 @@ const mockKpi = {
 
 let fetchVehiculosMock: Mock;
 let fetchVehiculosKpiMock: Mock;
+let deleteVehiculoMock: Mock;
+let updateVehiculoMock: Mock;
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -77,6 +81,8 @@ beforeEach(() => {
 
   fetchVehiculosMock = vi.spyOn(api, "fetchVehiculos").mockResolvedValue(mockVehicleData);
   fetchVehiculosKpiMock = vi.spyOn(api, "fetchVehiculosKpi").mockResolvedValue(mockKpi);
+  deleteVehiculoMock = vi.spyOn(api, "deleteVehiculo").mockResolvedValue(undefined);
+  updateVehiculoMock = vi.spyOn(api, "updateVehiculo").mockResolvedValue(mockVehicleData.vehicles[0]);
 
   // Mock matchMedia for responsive components
   vi.stubGlobal(
@@ -178,5 +184,209 @@ describe("VehiculosPage — debounce & loading split", () => {
     // This assertion should FAIL until the page is modified — that's RED.
     const indicator = screen.queryByTestId("searching-indicator");
     expect(indicator).toBeInTheDocument();
+  });
+});
+
+describe("VehiculosPage — edit modal", () => {
+  function renderPage() {
+    return render(
+      <FleetStatusProvider>
+        <VehiculosPage />
+      </FleetStatusProvider>,
+    );
+  }
+
+  it("opens VehiculoEditModal when clicking edit button", async () => {
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Click the edit button — opens modal synchronously
+    fireEvent.click(screen.getByRole("button", { name: /editar aa001aa/i }));
+
+    // Flush pending renders
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Modal should appear synchronously
+    expect(screen.getByText("Editar Vehículo")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("AA001AA")).toBeInTheDocument();
+  });
+
+  it("closes edit modal when cancel is clicked", async () => {
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Open the edit modal
+    fireEvent.click(screen.getByRole("button", { name: /editar aa001aa/i }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByText("Editar Vehículo")).toBeInTheDocument();
+
+    // Click cancel
+    fireEvent.click(screen.getByRole("button", { name: /cancelar/i }));
+
+    // Modal should close
+    expect(screen.queryByText("Editar Vehículo")).not.toBeInTheDocument();
+  });
+
+  it("refreshes the list after edit modal saves", async () => {
+    updateVehiculoMock.mockResolvedValue(mockVehicleData.vehicles[0]);
+    fetchVehiculosMock.mockClear();
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Open edit modal
+    fireEvent.click(screen.getByRole("button", { name: /editar aa001aa/i }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByText("Editar Vehículo")).toBeInTheDocument();
+
+    // Submit the form
+    fireEvent.click(screen.getByRole("button", { name: /guardar/i }));
+
+    // Wait for updateVehiculo to resolve
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Should have called updateVehiculo
+    expect(updateVehiculoMock).toHaveBeenCalled();
+
+    // After save, the modal closes
+    expect(screen.queryByText("Editar Vehículo")).not.toBeInTheDocument();
+
+    // fetchVehiculos should be called again (initial load + refresh)
+    expect(fetchVehiculosMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("VehiculosPage — delete flow", () => {
+  function renderPage() {
+    return render(
+      <FleetStatusProvider>
+        <VehiculosPage />
+      </FleetStatusProvider>,
+    );
+  }
+
+  it("opens ConfirmDialog when clicking delete button", async () => {
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Click delete button
+    fireEvent.click(screen.getByRole("button", { name: /eliminar aa001aa/i }));
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // ConfirmDialog should appear
+    expect(screen.getByText(/¿Estás seguro/i)).toBeInTheDocument();
+  });
+
+  it("calls deleteVehiculo on confirm and closes dialog", async () => {
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Verify vehicle is rendered
+    expect(screen.getByText("AA001AA")).toBeInTheDocument();
+
+    // Click delete
+    fireEvent.click(screen.getByRole("button", { name: /eliminar aa001aa/i }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByText(/¿Estás seguro/i)).toBeInTheDocument();
+
+    // Confirm deletion
+    fireEvent.click(screen.getByRole("button", { name: /^eliminar$/i }));
+
+    // Resolve the deleteVehiculo promise
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // deleteVehiculo should be called with the correct id
+    expect(deleteVehiculoMock).toHaveBeenCalledWith(1, "test-token");
+
+    // Dialog is now closed
+    expect(screen.queryByText(/¿Estás seguro/i)).not.toBeInTheDocument();
+  });
+
+  it("does not call deleteVehiculo when cancel is clicked", async () => {
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Click delete
+    fireEvent.click(screen.getByRole("button", { name: /eliminar aa001aa/i }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByText(/¿Estás seguro/i)).toBeInTheDocument();
+
+    // Click cancel
+    fireEvent.click(screen.getByRole("button", { name: /cancelar/i }));
+
+    // Dialog should close
+    expect(screen.queryByText(/¿Estás seguro/i)).not.toBeInTheDocument();
+
+    // deleteVehiculo should NOT have been called
+    expect(deleteVehiculoMock).not.toHaveBeenCalled();
+  });
+
+  it("shows error banner when delete fails", async () => {
+    deleteVehiculoMock.mockRejectedValueOnce(new Error("Error de red"));
+
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Click delete
+    fireEvent.click(screen.getByRole("button", { name: /eliminar aa001aa/i }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByText(/¿Estás seguro/i)).toBeInTheDocument();
+
+    // Confirm deletion
+    fireEvent.click(screen.getByRole("button", { name: /^eliminar$/i }));
+
+    // Let the rejection propagate
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Should show error via the modal error area (ConfirmDialog shows deleteError message)
+    expect(screen.getByText("Error de red")).toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { fetchVehiculos, fetchDailyRecords, createDailyRecord, fetchConsumo, createConsumoDiario, fetchConsumoMensual, fetchLimites, updateLimites } from "../api";
+import { fetchVehiculos, fetchDailyRecords, createDailyRecord, fetchConsumo, createConsumoDiario, fetchConsumoMensual, fetchLimites, updateLimites, updateVehiculo, deleteVehiculo } from "../api";
 import type { LimiteVehiculo, ConsumoMensual } from "../types";
 
 const TOKEN = "test-access-token";
@@ -1159,5 +1159,193 @@ describe("updateLimites", () => {
     );
 
     await expect(updateLimites(TOKEN, 1, newLimits)).rejects.toThrow("Error al actualizar límites");
+  });
+});
+
+// ─── updateVehiculo ───────────────────────────────────────────────────────
+
+function buildUpdateResponse(
+  overrides: Partial<Record<string, unknown>> = {},
+) {
+  return {
+    id: 1,
+    matricula: "AA001AA",
+    modelo: "Hilux",
+    brand: "Toyota",
+    year: 2022,
+    type: "camioneta",
+    estado: "activo",
+    kilometraje_actual: 50000,
+    fuel_consumption: 9.5,
+    last_maint_date: "2026-04-15",
+    next_maint_date: "2026-07-15T00:00:00Z",
+    operador_id: 1,
+    operador_nombre: "operador1",
+    ...overrides,
+  };
+}
+
+describe("updateVehiculo", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("sends PUT request with auth header", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildUpdateResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await updateVehiculo(1, { modelo: "Nuevo Modelo" }, TOKEN);
+
+    const calledOpts = mockFetch.mock.calls[0][1] as RequestInit;
+    expect((calledOpts.headers as Record<string, string>).Authorization).toBe(`Bearer ${TOKEN}`);
+    expect(calledOpts.method).toBe("PUT");
+  });
+
+  it("calls correct URL with vehicle ID", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildUpdateResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await updateVehiculo(42, { brand: "Ford" }, TOKEN);
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).toContain("/api/vehiculos/42/");
+  });
+
+  it("sends correct body", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildUpdateResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    const data = { modelo: "Ranger", brand: "Ford", year: 2023 };
+    await updateVehiculo(1, data, TOKEN);
+
+    const calledOpts = mockFetch.mock.calls[0][1] as RequestInit;
+    const body = JSON.parse(calledOpts.body as string);
+    expect(body).toEqual(data);
+  });
+
+  it("returns mapped Vehicle on success", async () => {
+    const apiItem = buildUpdateResponse({
+      id: 99,
+      matricula: "ZZ999ZZ",
+      modelo: "Ranger",
+      brand: "Ford",
+      year: 2023,
+      type: "pickup",
+      estado: "en_taller",
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve(apiItem) }),
+    );
+
+    const result = await updateVehiculo(99, { modelo: "Ranger" }, TOKEN);
+    expect(result.id).toBe(99);
+    expect(result.plate).toBe("ZZ999ZZ");
+    expect(result.model).toBe("Ranger");
+    expect(result.brand).toBe("Ford");
+    expect(result.year).toBe(2023);
+    expect(result.type).toBe("pickup");
+    expect(result.status).toBe("en_taller");
+  });
+
+  it("throws error on non-ok response", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 400,
+        json: () => Promise.resolve({ detail: "Matrícula ya existe" }),
+      }),
+    );
+
+    await expect(
+      updateVehiculo(1, { plate: "DUPE" }, TOKEN),
+    ).rejects.toThrow("Matrícula ya existe");
+  });
+
+  it("throws generic error on non-ok with no detail", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 500,
+        json: () => Promise.resolve({}),
+      }),
+    );
+
+    await expect(
+      updateVehiculo(1, { modelo: "X" }, TOKEN),
+    ).rejects.toThrow("Error al actualizar vehículo");
+  });
+});
+
+// ─── deleteVehiculo ───────────────────────────────────────────────────────
+
+describe("deleteVehiculo", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("sends DELETE request with auth header", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve() });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await deleteVehiculo(1, TOKEN);
+
+    const calledOpts = mockFetch.mock.calls[0][1] as RequestInit;
+    expect((calledOpts.headers as Record<string, string>).Authorization).toBe(`Bearer ${TOKEN}`);
+    expect(calledOpts.method).toBe("DELETE");
+  });
+
+  it("calls correct URL with vehicle ID", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve() });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await deleteVehiculo(42, TOKEN);
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).toContain("/api/vehiculos/42/");
+  });
+
+  it("resolves on successful delete (204)", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve() });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await expect(deleteVehiculo(1, TOKEN)).resolves.toBeUndefined();
+  });
+
+  it("throws error on non-ok response", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 403,
+        json: () => Promise.resolve({ detail: "No tienes permiso" }),
+      }),
+    );
+
+    await expect(deleteVehiculo(1, TOKEN)).rejects.toThrow("No tienes permiso");
+  });
+
+  it("throws generic error on non-ok with no detail", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 500,
+        json: () => Promise.resolve({}),
+      }),
+    );
+
+    await expect(deleteVehiculo(1, TOKEN)).rejects.toThrow("Error al eliminar vehículo");
   });
 });

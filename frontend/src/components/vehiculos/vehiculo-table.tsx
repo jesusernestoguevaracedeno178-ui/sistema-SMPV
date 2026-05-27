@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import {
   Eye,
   Pencil,
+  Trash2,
   Truck,
   ChevronLeft,
   ChevronRight,
@@ -25,6 +26,7 @@ export interface VehiculoTableProps {
   onPageChange: (page: number) => void;
   onView?: (vehicle: Vehicle) => void;
   onEdit?: (vehicle: Vehicle) => void;
+  onDelete?: (vehicle: Vehicle) => void;
 }
 
 interface ColumnDef {
@@ -131,10 +133,12 @@ function VehicleCard({
   vehicle,
   onView,
   onEdit,
+  onDelete,
 }: {
   vehicle: Vehicle;
   onView?: (v: Vehicle) => void;
   onEdit?: (v: Vehicle) => void;
+  onDelete?: (v: Vehicle) => void;
 }) {
   return (
     <div className="glass-card p-4 space-y-3">
@@ -167,6 +171,16 @@ function VehicleCard({
               aria-label={`Editar ${vehicle.plate}`}
             >
               <Pencil className="w-4 h-4" />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(vehicle)}
+              className="p-1.5 rounded-lg hover:bg-bg-hover text-text-dim hover:text-red-400 transition-all"
+              aria-label={`Eliminar ${vehicle.plate}`}
+            >
+              <Trash2 className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -219,6 +233,7 @@ export function VehiculoTable({
   onPageChange,
   onView,
   onEdit,
+  onDelete,
 }: VehiculoTableProps) {
   const [isMobile, setIsMobile] = useState(false);
 
@@ -358,6 +373,16 @@ export function VehiculoTable({
                           <Pencil className="w-4 h-4" />
                         </button>
                       )}
+                      {onDelete && (
+                        <button
+                          type="button"
+                          onClick={() => onDelete(vehicle)}
+                          className="p-1.5 rounded-lg hover:bg-bg-hover text-text-dim hover:text-red-400 transition-all"
+                          aria-label={`Eliminar ${vehicle.plate}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -379,6 +404,7 @@ export function VehiculoTable({
               vehicle={vehicle}
               onView={onView}
               onEdit={onEdit}
+              onDelete={onDelete}
             />
           ))}
         </div>

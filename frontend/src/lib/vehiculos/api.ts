@@ -306,6 +306,82 @@ export async function updateLimites(
   return res.json() as Promise<LimiteVehiculo>;
 }
 
+// ─── Update Vehicle ────────────────────────────────────────────────────
+
+/**
+ * Update an existing vehicle (PUT /api/vehiculos/{id}/).
+ */
+export async function updateVehiculo(
+  id: number,
+  data: Record<string, unknown>,
+  token: string,
+): Promise<Vehicle> {
+  const url = `${API_URL}/api/vehiculos/${id}/`;
+
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (!res.ok) {
+    await handleError(res, "Error al actualizar vehículo");
+  }
+
+  const apiItem = (await res.json()) as VehicleApiItem;
+  return mapApiItem(apiItem);
+}
+
+// ─── Fetch Single Vehicle ──────────────────────────────────────────────
+
+/**
+ * Fetch a single vehicle by ID (GET /api/vehiculos/{id}/).
+ */
+export async function fetchVehiculo(
+  id: number,
+  token: string,
+): Promise<Vehicle> {
+  const url = `${API_URL}/api/vehiculos/${id}/`;
+
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    if (res.status === 404) throw new Error("Vehículo no encontrado");
+    await handleError(res, "Error al obtener vehículo");
+  }
+
+  const apiItem = (await res.json()) as VehicleApiItem;
+  return mapApiItem(apiItem);
+}
+
+// ─── Delete Vehicle ────────────────────────────────────────────────────
+
+/**
+ * Delete a vehicle (DELETE /api/vehiculos/{id}/ → 204).
+ */
+export async function deleteVehiculo(
+  id: number,
+  token: string,
+): Promise<void> {
+  const url = `${API_URL}/api/vehiculos/${id}/`;
+
+  const res = await fetch(url, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    await handleError(res, "Error al eliminar vehículo");
+  }
+}
+
 // ─── Create Vehicle ─────────────────────────────────────────────────────
 
 /**
