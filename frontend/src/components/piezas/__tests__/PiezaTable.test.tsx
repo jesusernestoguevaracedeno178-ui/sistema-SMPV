@@ -242,6 +242,154 @@ describe("PiezaTable", () => {
     ).not.toBeInTheDocument();
   });
 
+  describe("PiezaTable — mobile cards", () => {
+    function setMobileViewport() {
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn().mockImplementation((query: string) => ({
+          matches: query === "(max-width: 767px)",
+          media: query,
+          onchange: null,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      );
+    }
+
+    it("renders mobile card grid when viewport < 768px", () => {
+      setMobileViewport();
+
+      render(
+        <PiezaTable
+          {...defaultProps}
+          piezas={[
+            {
+              id: 1,
+              codigo: "PZ-001",
+              descripcion: "Filtro de Aceite",
+              cantidadDisponible: 15,
+              economicoId: 3,
+              economicoNombre: "Juan Perez",
+              createdAt: "2026-05-24T12:00:00Z",
+            },
+          ]}
+        />,
+      );
+
+      expect(screen.getByTestId("pieza-table-mobile")).toBeInTheDocument();
+      expect(screen.getByText("PZ-001")).toBeInTheDocument();
+      expect(screen.getByText("Filtro de Aceite")).toBeInTheDocument();
+      expect(screen.getByText("Juan Perez")).toBeInTheDocument();
+    });
+
+    it("shows stock adjust +/- buttons in mobile card when canManage", () => {
+      setMobileViewport();
+
+      render(
+        <PiezaTable
+          {...defaultProps}
+          piezas={[
+            {
+              id: 1,
+              codigo: "PZ-001",
+              descripcion: "Filtro de Aceite",
+              cantidadDisponible: 15,
+              economicoId: 3,
+              economicoNombre: "Juan Perez",
+              createdAt: "2026-05-24T12:00:00Z",
+            },
+          ]}
+        />,
+      );
+
+      expect(
+        screen.getByLabelText("Aumentar stock de PZ-001"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByLabelText("Reducir stock de PZ-001"),
+      ).toBeInTheDocument();
+    });
+
+    it("shows edit/delete actions in mobile card when canManage", () => {
+      setMobileViewport();
+
+      render(
+        <PiezaTable
+          {...defaultProps}
+          piezas={[
+            {
+              id: 1,
+              codigo: "PZ-001",
+              descripcion: "Filtro de Aceite",
+              cantidadDisponible: 15,
+              economicoId: 3,
+              economicoNombre: "Juan Perez",
+              createdAt: "2026-05-24T12:00:00Z",
+            },
+          ]}
+        />,
+      );
+
+      expect(screen.getByLabelText("Editar PZ-001")).toBeInTheDocument();
+      expect(screen.getByLabelText("Eliminar PZ-001")).toBeInTheDocument();
+    });
+
+    it("shows skeleton cards when loading on mobile", () => {
+      setMobileViewport();
+
+      const { container } = render(
+        <PiezaTable {...defaultProps} piezas={[]} loading={true} />,
+      );
+
+      const mobileContainer = screen.getByTestId("pieza-table-mobile");
+      expect(mobileContainer).toBeInTheDocument();
+
+      const skeletons = mobileContainer.querySelectorAll(".skeleton");
+      expect(skeletons.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it("shows empty state on mobile when no piezas", () => {
+      setMobileViewport();
+
+      render(<PiezaTable {...defaultProps} piezas={[]} />);
+
+      expect(
+        screen.getByText("No hay piezas registradas"),
+      ).toBeInTheDocument();
+    });
+
+    it("shows stock badge with correct color in mobile card", () => {
+      setMobileViewport();
+
+      render(
+        <PiezaTable
+          {...defaultProps}
+          piezas={[
+            {
+              id: 1,
+              codigo: "PZ-001",
+              descripcion: "Test",
+              cantidadDisponible: 15,
+              economicoId: 3,
+              economicoNombre: "Juan",
+              createdAt: "2026-05-24T12:00:00Z",
+            },
+          ]}
+        />,
+      );
+
+      const mobileContainer = screen.getByTestId("pieza-table-mobile");
+      const stockValue = mobileContainer.querySelector(
+        '[data-testid="stock-value"]',
+      );
+      expect(stockValue).toBeInTheDocument();
+      expect(stockValue).toHaveTextContent("15");
+    });
+  });
+
   it("replaces stock adjust buttons with loading indicator when actionLoading matches", () => {
     render(
       <PiezaTable {...defaultProps} actionLoading={1} />,

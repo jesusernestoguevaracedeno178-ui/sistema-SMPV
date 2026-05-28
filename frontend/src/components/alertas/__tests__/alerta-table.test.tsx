@@ -1,4 +1,20 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+});
 import { render, screen, fireEvent } from "@testing-library/react";
 import { AlertaTable } from "../alerta-table";
 import type { Alerta } from "@/lib/alertas/types";
@@ -176,6 +192,86 @@ describe("AlertaTable", () => {
 
     fireEvent.click(screen.getByLabelText("Siguiente"));
     expect(onPageChange).toHaveBeenCalledWith(3);
+  });
+
+  describe("AlertaTable — mobile cards", () => {
+    function setMobileViewport() {
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn().mockImplementation((query: string) => ({
+          matches: query === "(max-width: 767px)",
+          media: query,
+          onchange: null,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      );
+    }
+
+    it("renders mobile card grid when viewport < 768px", () => {
+      setMobileViewport();
+
+      const alertas = [buildAlerta({ id: 5, vehiculo_matricula: "CC333CC", vehiculo_modelo: "Ranger" })];
+
+      render(
+        <AlertaTable
+          alertas={alertas}
+          loading={false}
+          page={1}
+          totalPages={1}
+          onPageChange={vi.fn()}
+        />,
+      );
+
+      expect(screen.getByTestId("alerta-table-mobile")).toBeInTheDocument();
+      expect(
+        screen.getByText((content) => content.includes("CC333CC")),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText((content) => content.includes("Ranger")),
+      ).toBeInTheDocument();
+    });
+
+    it("shows skeleton cards when loading on mobile", () => {
+      setMobileViewport();
+
+      const { container } = render(
+        <AlertaTable
+          alertas={[]}
+          loading={true}
+          page={1}
+          totalPages={1}
+          onPageChange={vi.fn()}
+        />,
+      );
+
+      const mobileContainer = screen.getByTestId("alerta-table-mobile");
+      expect(mobileContainer).toBeInTheDocument();
+
+      const skeletons = mobileContainer.querySelectorAll(".skeleton");
+      expect(skeletons.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it("shows empty state on mobile when no alertas", () => {
+      setMobileViewport();
+
+      render(
+        <AlertaTable
+          alertas={[]}
+          loading={false}
+          page={1}
+          totalPages={1}
+          onPageChange={vi.fn()}
+        />,
+      );
+
+      expect(
+        screen.getByText("No hay alertas preventivas"),
+      ).toBeInTheDocument();
+    });
   });
 
   it("renders modelo in subtitle under matricula", () => {

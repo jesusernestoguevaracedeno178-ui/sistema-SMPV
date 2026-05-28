@@ -8,6 +8,7 @@ import {
   Minus,
   Package,
 } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { Pieza } from "@/lib/piezas/types";
 
 export interface PiezaTableProps {
@@ -46,6 +47,131 @@ function SkeletonRow() {
   );
 }
 
+function SkeletonPiezaCard() {
+  return (
+    <div className="glass-card p-4">
+      <div className="flex items-center gap-3 mb-3">
+        <div className="skeleton h-4 w-24" />
+        <div className="skeleton h-3 w-32" />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="skeleton h-3 w-full rounded" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PiezaCard({
+  pieza,
+  canManage,
+  onEdit,
+  onDelete,
+  onStockAdjust,
+  actionLoading,
+}: {
+  pieza: Pieza;
+  canManage: boolean;
+  onEdit: (pieza: Pieza) => void;
+  onDelete: (pieza: Pieza) => void;
+  onStockAdjust: (pieza: Pieza, delta: number) => void | Promise<void>;
+  actionLoading: number | null;
+}) {
+  return (
+    <div className="glass-card p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="p-1.5 rounded-lg bg-bg-elevated">
+            <Package className="w-4 h-4 text-text-dim" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-text-primary">
+              {pieza.codigo}
+            </p>
+            <p className="text-xs text-text-muted">
+              {pieza.descripcion}
+            </p>
+          </div>
+        </div>
+        {canManage && (
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onEdit(pieza)}
+              className="p-1.5 rounded-lg hover:bg-bg-hover text-text-muted hover:text-amber-400 transition-all"
+              aria-label={`Editar ${pieza.codigo}`}
+            >
+              <Pencil className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onDelete(pieza)}
+              disabled={actionLoading === pieza.id}
+              className="p-1.5 rounded-lg hover:bg-bg-hover text-text-muted hover:text-rose-400 transition-all disabled:opacity-30"
+              aria-label={`Eliminar ${pieza.codigo}`}
+            >
+              {actionLoading === pieza.id ? (
+                <span className="w-4 h-4 text-text-muted text-xs">...</span>
+              ) : (
+                <Trash2 className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+        <div>
+          <span className="text-text-dim">Stock: </span>
+          <span
+            data-testid="stock-value"
+            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+              pieza.cantidadDisponible <= 0
+                ? "bg-red-500/10 text-red-400"
+                : pieza.cantidadDisponible < 5
+                  ? "bg-amber-500/10 text-amber-400"
+                  : "bg-emerald-500/10 text-emerald-400"
+            }`}
+          >
+            {pieza.cantidadDisponible}
+          </span>
+        </div>
+        <div>
+          <span className="text-text-dim">Económico: </span>
+          <span className="text-text-primary">
+            {pieza.economicoNombre}
+          </span>
+        </div>
+      </div>
+
+      {/* Stock adjust */}
+      {canManage && (
+        <div className="flex items-center gap-2 pt-1 border-t border-border-subtle">
+          <button
+            type="button"
+            onClick={() => onStockAdjust(pieza, 1)}
+            disabled={actionLoading === pieza.id}
+            className="p-1 rounded-md hover:bg-bg-hover text-text-muted hover:text-emerald-400 transition-all disabled:opacity-30"
+            aria-label={`Aumentar stock de ${pieza.codigo}`}
+          >
+            <Plus className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onStockAdjust(pieza, -1)}
+            disabled={actionLoading === pieza.id || pieza.cantidadDisponible <= 0}
+            className="p-1 rounded-md hover:bg-bg-hover text-text-muted hover:text-rose-400 transition-all disabled:opacity-30"
+            aria-label={`Reducir stock de ${pieza.codigo}`}
+          >
+            <Minus className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function PiezaTable({
   piezas,
   loading,
@@ -59,17 +185,81 @@ export function PiezaTable({
   totalCount,
   onPageChange,
 }: PiezaTableProps) {
+  const isMobile = useIsMobile();
   const [adjustingId, setAdjustingId] = useState<number | null>(null);
   const [adjustValue, setAdjustValue] = useState("1");
 
   if (loading) {
     return (
       <section className="mb-8">
-        <div
-          data-testid="loading-skeleton"
-          className="overflow-x-auto rounded-xl border border-border-subtle"
-        >
-          <table className="w-full text-sm">
+        {isMobile ? (
+          <div
+            className="grid grid-cols-1 gap-3"
+            data-testid="pieza-table-mobile"
+          >
+            {Array.from({ length: 3 }).map((_, i) => (
+              <SkeletonPiezaCard key={i} />
+            ))}
+          </div>
+        ) : (
+          <div
+            data-testid="loading-skeleton"
+            className="overflow-x-auto rounded-xl border border-border-subtle"
+          >
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border-subtle bg-bg-elevated">
+                  <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                    Código
+                  </th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                    Descripción
+                  </th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                    Stock
+                  </th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                    Económico
+                  </th>
+                  {canManage && (
+                    <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                      Acciones
+                    </th>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <SkeletonRow key={i} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  if (piezas.length === 0) {
+    return (
+      <div className="glass-card p-12 flex flex-col items-center justify-center text-center">
+        <Package className="w-12 h-12 text-text-dim mb-4" />
+        <p className="text-lg font-medium text-text-muted">
+          No hay piezas registradas
+        </p>
+        <p className="text-sm text-text-dim mt-1">
+          Las piezas aparecerán aquí una vez registradas en el sistema.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <section className="mb-8">
+      {/* Desktop Table */}
+      {!isMobile && (
+        <div className="overflow-x-auto rounded-xl border border-border-subtle">
+          <table className="w-full text-sm" data-testid="pieza-table">
             <thead>
               <tr className="border-b border-border-subtle bg-bg-elevated">
                 <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
@@ -92,61 +282,11 @@ export function PiezaTable({
               </tr>
             </thead>
             <tbody>
-              {Array.from({ length: 5 }).map((_, i) => (
-                <SkeletonRow key={i} />
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    );
-  }
-
-  if (piezas.length === 0) {
-    return (
-      <div className="glass-card p-12 flex flex-col items-center justify-center text-center">
-        <Package className="w-12 h-12 text-text-dim mb-4" />
-        <p className="text-lg font-medium text-text-muted">
-          No hay piezas registradas
-        </p>
-        <p className="text-sm text-text-dim mt-1">
-          Las piezas aparecerán aquí una vez registradas en el sistema.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <section className="mb-8">
-      <div className="overflow-x-auto rounded-xl border border-border-subtle">
-        <table className="w-full text-sm" data-testid="pieza-table">
-          <thead>
-            <tr className="border-b border-border-subtle bg-bg-elevated">
-              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                Código
-              </th>
-              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                Descripción
-              </th>
-              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                Stock
-              </th>
-              <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                Económico
-              </th>
-              {canManage && (
-                <th className="px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                  Acciones
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {piezas.map((pieza) => (
-              <tr
-                key={pieza.id}
-                className="border-b border-border-subtle hover:bg-bg-elevated transition-colors"
-              >
+              {piezas.map((pieza) => (
+                <tr
+                  key={pieza.id}
+                  className="border-b border-border-subtle hover:bg-bg-elevated transition-colors"
+                >
                 <td className="px-3 py-3 font-medium text-text-primary">
                   {pieza.codigo}
                 </td>
@@ -282,6 +422,27 @@ export function PiezaTable({
           </tbody>
         </table>
       </div>
+      )}
+
+      {/* Mobile Card Grid */}
+      {isMobile && (
+        <div
+          className="grid grid-cols-1 gap-3"
+          data-testid="pieza-table-mobile"
+        >
+          {piezas.map((pieza) => (
+            <PiezaCard
+              key={pieza.id}
+              pieza={pieza}
+              canManage={canManage}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              onStockAdjust={onStockAdjust}
+              actionLoading={actionLoading}
+            />
+          ))}
+        </div>
+      )}
 
       {/* Pagination */}
       {totalPages > 1 && (
