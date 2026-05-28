@@ -14,6 +14,7 @@ export interface AveriaHeaderProps {
   onStatusFilterChange: (value: AveriaStatus | "todos") => void;
   urgenciaFilter: NivelUrgencia | "todos";
   onUrgenciaFilterChange: (value: NivelUrgencia | "todos") => void;
+  onCreate?: () => void;
 }
 
 const STATUS_OPTIONS: { value: AveriaStatus | "todos"; label: string }[] = [
@@ -38,6 +39,7 @@ export function AveriaHeader({
   onStatusFilterChange,
   urgenciaFilter,
   onUrgenciaFilterChange,
+  onCreate,
 }: AveriaHeaderProps) {
   const { user } = useAuth();
   const canCreate =
@@ -47,7 +49,11 @@ export function AveriaHeader({
   const router = useRouter();
 
   const handleReportarClick = () => {
-    router.push("/reportes-averias/nuevo");
+    if (onCreate) {
+      onCreate();
+    } else {
+      router.push("/reportes-averias/nuevo");
+    }
   };
 
   return (

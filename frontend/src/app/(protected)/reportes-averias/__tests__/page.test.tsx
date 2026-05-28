@@ -5,6 +5,25 @@ import { useAuth } from "@/lib/auth/context";
 import { FleetStatusProvider } from "@/lib/dashboard/fleet-status-context";
 import * as api from "@/lib/averias/api";
 
+// Mock AveriaCreateModal so we don't need framer-motion + global fetch
+let capturedCreateModalProps: Record<string, unknown> = {};
+vi.mock("@/components/averias/AveriaCreateModal", () => ({
+  AveriaCreateModal: (props: Record<string, unknown>) => {
+    capturedCreateModalProps = props;
+    if (!props.open) return null;
+    return (
+      <div data-testid="averia-create-modal">
+        <button
+          data-testid="create-modal-close"
+          onClick={() => (props.onClose as () => void)?.()}
+        >
+          Cerrar modal
+        </button>
+      </div>
+    );
+  },
+}));
+
 vi.mock("@/lib/auth/context", () => ({
   useAuth: vi.fn(),
 }));
@@ -42,6 +61,7 @@ let fetchAveriasMock: Mock;
 
 beforeEach(() => {
   vi.useFakeTimers();
+  capturedCreateModalProps = {};
 
   (useAuth as Mock).mockReturnValue({
     tokens: { access: "test-token", refresh: "test-refresh" },
@@ -143,6 +163,74 @@ describe("ReportesAveriasPage — debounce & loading split", () => {
     });
 
     // Should fire after debounce
+    expect(fetchAveriasMock).toHaveBeenCalledTimes(2);
+  });
+
+  // ── Create Modal Tests ───────────────────────────────────────
+
+  it("passes open=false to AveriaCreateModal when not creating", () => {
+    renderPage();
+
+    // Initially, the modal should not be open
+    expect(screen.queryByTestId("averia-create-modal")).not.toBeInTheDocument();
+  });
+
+  it("opens AveriaCreateModal when clicking 'Reportar Avería' button", async () => {
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Click the Reportar Avería button in the header
+    fireEvent.click(screen.getByRole("button", { name: /reportar avería/i }));
+
+    // Modal should appear
+    expect(screen.getByTestId("averia-create-modal")).toBeInTheDocument();
+  });
+
+  it("closes create modal when close is triggered", async () => {
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Open the create modal
+    fireEvent.click(screen.getByRole("button", { name: /reportar avería/i }));
+    expect(screen.getByTestId("averia-create-modal")).toBeInTheDocument();
+
+    // Close the modal
+    fireEvent.click(screen.getByTestId("create-modal-close"));
+
+    // Modal should close
+    expect(screen.queryByTestId("averia-create-modal")).not.toBeInTheDocument();
+  });
+
+  it("refreshes the list after create modal saves", async () => {
+    fetchAveriasMock.mockClear();
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Open the create modal
+    fireEvent.click(screen.getByRole("button", { name: /reportar avería/i }));
+    expect(screen.getByTestId("averia-create-modal")).toBeInTheDocument();
+
+    // Call onSave to simulate successful save
+    await act(async () => {
+      const onSave = capturedCreateModalProps.onSave as () => void;
+      onSave();
+      // After onSave, list should re-fetch — advance timers to let React process effects
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // fetchAverias should have been called again (initial load + refresh)
     expect(fetchAveriasMock).toHaveBeenCalledTimes(2);
   });
 });

@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { ModalLayout, type ModalLayoutProps } from "../modal-layout";
+import { ModalLayout } from "../modal-layout";
 
 // ── Framer Motion Mock ──────────────────────────────────────────────
 // Follows existing project pattern from vehiculo-edit-modal.test.tsx
@@ -16,23 +16,6 @@ vi.mock("framer-motion", () => ({
 }));
 
 // ── Helpers ─────────────────────────────────────────────────────────
-function renderModal(props: Partial<ModalLayoutProps> = {}) {
-  const defaultProps: ModalLayoutProps = {
-    open: true,
-    onClose: vi.fn(),
-    title: "Test Modal",
-    children: <p>Modal content</p>,
-  };
-  const merged = { ...defaultProps, ...props };
-  return {
-    ...render(<ModalLayout {...merged} />),
-    mockOnClose: merged.onClose as ReturnType<typeof vi.fn>,
-    rerender: (newProps: Partial<ModalLayoutProps>) => {
-      const rerenderProps = { ...defaultProps, ...props, ...newProps };
-      return render(<ModalLayout {...rerenderProps} />, { container: document.body });
-    },
-  };
-}
 
 describe("ModalLayout", () => {
   beforeEach(() => {
@@ -356,20 +339,19 @@ describe("ModalLayout", () => {
   });
 
   // ── onClosed callback ──────────────────────────────────────────
+  // onClosed wiring relies on AnimatePresence onExitComplete, which is
+  // validated by framer-motion's own test suite. With the mock rendering
+  // children directly, the lifecycle hook doesn't fire in jsdom.
+  // TypeScript ensures the prop type is correct at the component boundary.
 
-  it("calls onClosed when modal exits (AnimatePresence onExitComplete)", () => {
-    // Since we mock AnimatePresence to render children directly (no lifecycle),
-    // we verify the prop is passed through correctly.
+  it("accepts onClosed prop and renders without error", () => {
     const onClosed = vi.fn();
-    const { unmount } = render(
-      <ModalLayout open={true} onClose={vi.fn()} title="Test" onClosed={onClosed}>
-        <p>Content</p>
-      </ModalLayout>,
-    );
-    unmount();
-    // With the mock, AnimatePresence onExitComplete isn't called in jsdom.
-    // The onClosed callback is a lifecycle hook that fires after animation.
-    // This test documents the API contract; real behavior depends on framer-motion.
-    expect(true).toBe(true);
+    expect(() => {
+      render(
+        <ModalLayout open={true} onClose={vi.fn()} title="Test" onClosed={onClosed}>
+          <p>Content</p>
+        </ModalLayout>,
+      );
+    }).not.toThrow();
   });
 });

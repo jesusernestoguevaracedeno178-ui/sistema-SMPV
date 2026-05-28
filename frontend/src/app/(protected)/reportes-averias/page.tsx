@@ -8,6 +8,7 @@ import { canManage } from "@/components/auth/route-guard";
 import { fetchAverias, updateAveriaStatus } from "@/lib/averias/api";
 import { AveriaHeader } from "@/components/averias/averia-header";
 import { AveriaTable } from "@/components/averias/averia-table";
+import { AveriaCreateModal } from "@/components/averias/AveriaCreateModal";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import type { Averia, AveriaStatus, NivelUrgencia } from "@/lib/averias/types";
 import type { NavItem } from "@/components/dashboard/sidebar";
@@ -66,6 +67,8 @@ export default function ReportesAveriasPage() {
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const initialLoadDone = useRef(false);
+
+  const [creating, setCreating] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<AveriaStatus | "todos">(
@@ -149,6 +152,14 @@ export default function ReportesAveriasPage() {
         onStatusFilterChange={setStatusFilter}
         urgenciaFilter={urgenciaFilter}
         onUrgenciaFilterChange={setUrgenciaFilter}
+        onCreate={() => setCreating(true)}
+      />
+
+      <AveriaCreateModal
+        open={creating}
+        token={token ?? ""}
+        onClose={() => setCreating(false)}
+        onSave={loadAverias}
       />
 
       <AveriaTable

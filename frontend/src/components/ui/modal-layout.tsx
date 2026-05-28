@@ -160,7 +160,6 @@ export function ModalLayout({
   function attemptClose() {
     if (loading) return;
     if (dirty) {
-      // eslint-disable-next-line no-alert
       const confirmed = window.confirm(
         "Tienes cambios sin guardar. ¿Estás seguro de que deseas cerrar?",
       );
