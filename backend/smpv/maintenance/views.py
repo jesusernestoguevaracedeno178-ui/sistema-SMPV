@@ -643,6 +643,134 @@ class InformeViewSet(mixins.CreateModelMixin,
             )
         return super().destroy(request, *args, **kwargs)
 
+    def get_serializer_class(self):
+        if self.action == 'partial_update':
+            return InformeProgresoSerializer
+        if self.action == 'solicitudes':
+            return SolicitudExtraccionCreateSerializer
+        return InformeMantenimientoSerializer
+
+    def partial_update(self, request, *args, **kwargs):
+        """Only 'estado' and 'observaciones' fields allowed.
+        Validates estado transitions: en_curso→completado, en_curso→cancelado.
+        Reverse transitions rejected. Same estado idempotent.
+        """
+        if set(request.data.keys()) - {'estado', 'observaciones'}:
+            return Response(
+                {"detail": "Solo se permite modificar los campos 'estado' y 'observaciones'."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+
+        if 'estado' in serializer.validated_data:
+            new_estado = serializer.validated_data['estado']
+            current_estado = instance.estado
+
+            # Same estado → idempotent (200)
+            if new_estado == current_estado:
+                pass
+            # Valid forward transitions: en_curso → completado/cancelado
+            elif current_estado == InformeMantenimiento.Estado.EN_CURSO and new_estado in (
+                InformeMantenimiento.Estado.COMPLETADO,
+                InformeMantenimiento.Estado.CANCELADO,
+            ):
+                pass
+            # Invalid reverse transition
+            else:
+                return Response(
+                    {
+                        "detail": (
+                            f"No se puede cambiar el estado de "
+                            f"'{current_estado}' a '{new_estado}'."
+                        )
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        self.perform_update(serializer)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=["post"])
+    def completar(self, request, pk=None):
+        """Mark informe as COMPLETADO and linked alerta as COMPLETADA."""
+        informe = self.get_object()
+
+        if informe.estado == InformeMantenimiento.Estado.COMPLETADO:
+            return Response(
+                {"detail": "El informe ya está completado."},
+                status=status.HTTP_200_OK,
+            )
+
+        if informe.estado != InformeMantenimiento.Estado.EN_CURSO:
+            return Response(
+                {"detail": "Solo se puede completar un informe en curso."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        informe.estado = InformeMantenimiento.Estado.COMPLETADO
+        informe.save(update_fields=['estado'])
+
+        # Mark linked alerta as COMPLETADA
+        alerta = informe.alerta_preventiva
+        if alerta.estado != AlertaPreventiva.Estado.COMPLETADA:
+            alerta.estado = AlertaPreventiva.Estado.COMPLETADA
+            alerta.save(update_fields=['estado'])
+
+        return Response({"detail": "Informe completado exitosamente."})
+
+    @action(detail=True, methods=["get", "post"])
+    def solicitudes(self, request, pk=None):
+        """GET: list solicitudes. POST: create solicitud with piezas."""
+        informe = self.get_object()
+
+        if request.method == "POST":
+            # Validate informe is not completed or cancelled
+            if informe.estado in (
+                InformeMantenimiento.Estado.COMPLETADO,
+                InformeMantenimiento.Estado.CANCELADO,
+            ):
+                return Response(
+                    {
+                        "detail": (
+                            "No se pueden agregar solicitudes a un informe "
+                            f"'{informe.estado}'."
+                        )
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            serializer = SolicitudExtraccionCreateSerializer(data=request.data)
+            if not serializer.is_valid():
+                return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+            # Create SolicitudExtraccion
+            solicitud = SolicitudExtraccion.objects.create(
+                informe_mantenimiento=informe,
+            )
+
+            # Create SolicitudExtraccionPieza rows
+            for item in serializer.validated_data['piezas']:
+                SolicitudExtraccionPieza.objects.create(
+                    solicitud_extraccion=solicitud,
+                    pieza_id=item['pieza_id'],
+                    cantidad_solicitada=item['cantidad_solicitada'],
+                )
+
+            return Response(
+                SolicitudExtraccionDetailSerializer(solicitud).data,
+                status=status.HTTP_201_CREATED,
+            )
+
+        # GET — return list of solicitudes for this informe
+        queryset = SolicitudExtraccion.objects.filter(
+            informe_mantenimiento=informe,
+        )
+        serializer = SolicitudExtraccionListSerializer(queryset, many=True)
+        return Response(serializer.data)
+
 
 class DashboardView(APIView):
     """Aggregates dashboard KPI, fleet status, recent activity, and vehicle data."""
