@@ -1,7 +1,23 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { UserList } from "../UserList";
 import type { User } from "@/lib/usuarios/types";
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+});
 
 const mockUsers: User[] = [
   {
@@ -202,5 +218,58 @@ describe("UserList", () => {
 
     expect(screen.getByTestId("delete-user-1")).toBeInTheDocument();
     expect(screen.getByTestId("delete-user-2")).toBeInTheDocument();
+  });
+
+  describe("UserList — mobile cards", () => {
+    function setMobileViewport() {
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn().mockImplementation((query: string) => ({
+          matches: query === "(max-width: 767px)",
+          media: query,
+          onchange: null,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      );
+    }
+
+    it("renders mobile card grid when viewport < 768px", () => {
+      setMobileViewport();
+
+      render(<UserList {...defaultProps} />);
+
+      expect(screen.getByTestId("userlist-table-mobile")).toBeInTheDocument();
+      expect(screen.getByText("director1")).toBeInTheDocument();
+      expect(screen.getByText("operador1")).toBeInTheDocument();
+      expect(screen.getByText("Carlos García")).toBeInTheDocument();
+    });
+
+    it("shows skeleton cards when loading on mobile", () => {
+      setMobileViewport();
+
+      const { container } = render(
+        <UserList {...defaultProps} users={[]} loading={true} />,
+      );
+
+      const mobileContainer = screen.getByTestId("userlist-table-mobile");
+      expect(mobileContainer).toBeInTheDocument();
+
+      const skeletons = mobileContainer.querySelectorAll(".skeleton");
+      expect(skeletons.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it("shows empty state on mobile when no users", () => {
+      setMobileViewport();
+
+      render(<UserList {...defaultProps} users={[]} />);
+
+      expect(
+        screen.getByText("No hay usuarios registrados"),
+      ).toBeInTheDocument();
+    });
   });
 });

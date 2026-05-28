@@ -1,6 +1,22 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ActivityTable } from "../activity-table";
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+});
 
 describe("ActivityTable", () => {
   const mockActivity = [
@@ -80,5 +96,56 @@ describe("ActivityTable", () => {
 
     // Both sub-label and badge should render "desconocido" as fallback
     expect(screen.getAllByText("desconocido")).toHaveLength(2);
+  });
+
+  describe("ActivityTable — mobile cards", () => {
+    function setMobileViewport() {
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn().mockImplementation((query: string) => ({
+          matches: query === "(max-width: 767px)",
+          media: query,
+          onchange: null,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      );
+    }
+
+    it("renders mobile card grid when viewport < 768px", () => {
+      setMobileViewport();
+
+      render(<ActivityTable activities={mockActivity} loading={false} />);
+
+      expect(screen.getByTestId("activity-table-mobile")).toBeInTheDocument();
+      expect(screen.getByText("Fallo en motor")).toBeInTheDocument();
+      expect(screen.getByText("Cambio de aceite")).toBeInTheDocument();
+      expect(screen.getByText("Mantenimiento preventivo")).toBeInTheDocument();
+    });
+
+    it("shows skeleton cards when loading on mobile", () => {
+      setMobileViewport();
+
+      const { container } = render(<ActivityTable activities={[]} loading={true} />);
+
+      const mobileContainer = screen.getByTestId("activity-table-mobile");
+      expect(mobileContainer).toBeInTheDocument();
+
+      const skeletons = mobileContainer.querySelectorAll(".skeleton");
+      expect(skeletons.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it("shows empty state on mobile when no activities", () => {
+      setMobileViewport();
+
+      render(<ActivityTable activities={[]} loading={false} />);
+
+      expect(
+        screen.getByText("Sin actividad reciente"),
+      ).toBeInTheDocument();
+    });
   });
 });

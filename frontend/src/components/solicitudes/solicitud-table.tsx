@@ -126,30 +126,43 @@ export function SolicitudTable({
   onPageChange,
   onSelectSolicitud,
 }: SolicitudTableProps) {
+  const isMobile = useIsMobile();
+
   if (loading) {
     return (
       <section className="mb-8">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border-subtle">
-                {COLUMNS.map((col) => (
-                  <th
-                    key={col.key}
-                    className={`px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider ${col.className || ""}`}
-                  >
-                    {col.label}
-                  </th>
+        {isMobile ? (
+          <div
+            className="grid grid-cols-1 gap-3"
+            data-testid="solicitud-table-mobile"
+          >
+            {Array.from({ length: 3 }).map((_, i) => (
+              <SkeletonSolicitudCard key={i} />
+            ))}
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border-subtle">
+                  {COLUMNS.map((col) => (
+                    <th
+                      key={col.key}
+                      className={`px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider ${col.className || ""}`}
+                    >
+                      {col.label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <SkeletonRow key={i} />
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {Array.from({ length: 5 }).map((_, i) => (
-                <SkeletonRow key={i} />
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     );
   }
@@ -173,50 +186,69 @@ export function SolicitudTable({
 
   return (
     <section className="mb-8">
-      <div className="overflow-x-auto rounded-xl border border-border-subtle">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border-subtle bg-bg-elevated">
-              {COLUMNS.map((col) => (
-                <th
-                  key={col.key}
-                  className={`px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider ${col.className || ""}`}
-                >
-                  {col.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {solicitudes.map((solicitud) => (
-              <tr
-                key={solicitud.id}
-                onClick={() => onSelectSolicitud(solicitud)}
-                className="border-b border-border-subtle hover:bg-bg-elevated transition-colors cursor-pointer"
-              >
-                <td className="px-3 py-3 text-text-primary/60">{solicitud.id}</td>
-                <td className="px-3 py-3">
-                  <div className="font-medium text-text-primary">
-                    {solicitud.vehiculo_dominio}
-                  </div>
-                </td>
-                <td className="px-3 py-3 text-text-primary/70">
-                  {solicitud.tecnico_nombre}
-                </td>
-                <td className="px-3 py-3 text-text-primary/70">
-                  {solicitud.piezas_count} piezas
-                </td>
-                <td className="px-3 py-3 text-text-primary/60">
-                  {formatDate(solicitud.fecha_solicitud)}
-                </td>
-                <td className="px-3 py-3">
-                  <EstadoBadge estado={solicitud.estado} />
-                </td>
+      {/* Desktop Table */}
+      {!isMobile && (
+        <div className="overflow-x-auto rounded-xl border border-border-subtle">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border-subtle bg-bg-elevated">
+                {COLUMNS.map((col) => (
+                  <th
+                    key={col.key}
+                    className={`px-3 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider ${col.className || ""}`}
+                  >
+                    {col.label}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {solicitudes.map((solicitud) => (
+                <tr
+                  key={solicitud.id}
+                  onClick={() => onSelectSolicitud(solicitud)}
+                  className="border-b border-border-subtle hover:bg-bg-elevated transition-colors cursor-pointer"
+                >
+                  <td className="px-3 py-3 text-text-primary/60">{solicitud.id}</td>
+                  <td className="px-3 py-3">
+                    <div className="font-medium text-text-primary">
+                      {solicitud.vehiculo_dominio}
+                    </div>
+                  </td>
+                  <td className="px-3 py-3 text-text-primary/70">
+                    {solicitud.tecnico_nombre}
+                  </td>
+                  <td className="px-3 py-3 text-text-primary/70">
+                    {solicitud.piezas_count} piezas
+                  </td>
+                  <td className="px-3 py-3 text-text-primary/60">
+                    {formatDate(solicitud.fecha_solicitud)}
+                  </td>
+                  <td className="px-3 py-3">
+                    <EstadoBadge estado={solicitud.estado} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Mobile Card Grid */}
+      {isMobile && (
+        <div
+          className="grid grid-cols-1 gap-3"
+          data-testid="solicitud-table-mobile"
+        >
+          {solicitudes.map((solicitud) => (
+            <SolicitudCard
+              key={solicitud.id}
+              solicitud={solicitud}
+              onSelectSolicitud={onSelectSolicitud}
+            />
+          ))}
+        </div>
+      )}
 
       <div className="flex items-center justify-between mt-4 px-1">
         <p className="text-sm text-text-muted">

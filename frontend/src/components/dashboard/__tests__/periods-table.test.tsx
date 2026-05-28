@@ -1,7 +1,23 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { PeriodsTable } from "../periods-table";
 import type { PeriodKpi } from "@/lib/dashboard/types";
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+});
 
 describe("PeriodsTable", () => {
   const mockPeriods: PeriodKpi[] = [
@@ -57,5 +73,56 @@ describe("PeriodsTable", () => {
 
     const skeletons = container.querySelectorAll(".skeleton");
     expect(skeletons.length).toBeGreaterThanOrEqual(3);
+  });
+
+  describe("PeriodsTable — mobile cards", () => {
+    function setMobileViewport() {
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn().mockImplementation((query: string) => ({
+          matches: query === "(max-width: 767px)",
+          media: query,
+          onchange: null,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      );
+    }
+
+    it("renders mobile card grid when viewport < 768px", () => {
+      setMobileViewport();
+
+      render(<PeriodsTable periods={mockPeriods} loading={false} />);
+
+      expect(screen.getByTestId("periods-table-mobile")).toBeInTheDocument();
+      expect(screen.getByText("Ene-Mar")).toBeInTheDocument();
+      expect(screen.getByText("Abr-Jun")).toBeInTheDocument();
+      expect(screen.getByText("Jul-Sep")).toBeInTheDocument();
+    });
+
+    it("shows skeleton cards when loading on mobile", () => {
+      setMobileViewport();
+
+      const { container } = render(<PeriodsTable periods={[]} loading={true} />);
+
+      const mobileContainer = screen.getByTestId("periods-table-mobile");
+      expect(mobileContainer).toBeInTheDocument();
+
+      const skeletons = mobileContainer.querySelectorAll(".skeleton");
+      expect(skeletons.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it("shows empty state on mobile when no periods", () => {
+      setMobileViewport();
+
+      render(<PeriodsTable periods={[]} loading={false} />);
+
+      expect(
+        screen.getByText(/No hay registros de mantenimiento/i),
+      ).toBeInTheDocument();
+    });
   });
 });
