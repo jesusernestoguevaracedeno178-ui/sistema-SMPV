@@ -1,7 +1,23 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { SolicitudTable } from "../solicitud-table";
 import type { SolicitudExtraccion } from "@/lib/solicitudes/types";
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn().mockImplementation(() => ({
+      matches: false,
+      media: "",
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+});
 
 const mockSolicitud = (overrides: Partial<SolicitudExtraccion> = {}): SolicitudExtraccion => ({
   id: 1,
@@ -180,5 +196,83 @@ describe("SolicitudTable", () => {
 
     expect(screen.getByText("Pendiente")).toBeInTheDocument();
     expect(screen.getByText("Aprobada")).toBeInTheDocument();
+  });
+});
+
+describe("SolicitudTable — mobile cards", () => {
+  function setMobileViewport() {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockImplementation((query: string) => ({
+        matches: query === "(max-width: 767px)",
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    );
+  }
+
+  it("renders mobile card grid when viewport < 768px", () => {
+    setMobileViewport();
+
+    render(
+      <SolicitudTable
+        solicitudes={[mockSolicitud()]}
+        loading={false}
+        page={1}
+        totalPages={1}
+        onPageChange={vi.fn()}
+        onSelectSolicitud={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId("solicitud-table-mobile")).toBeInTheDocument();
+    expect(screen.getByText("AA001AA")).toBeInTheDocument();
+    expect(screen.getByText("Carlos López")).toBeInTheDocument();
+    expect(screen.getByText("3 piezas")).toBeInTheDocument();
+  });
+
+  it("shows skeleton cards when loading on mobile", () => {
+    setMobileViewport();
+
+    const { container } = render(
+      <SolicitudTable
+        solicitudes={[]}
+        loading={true}
+        page={1}
+        totalPages={1}
+        onPageChange={vi.fn()}
+        onSelectSolicitud={vi.fn()}
+      />,
+    );
+
+    const mobileContainer = screen.getByTestId("solicitud-table-mobile");
+    expect(mobileContainer).toBeInTheDocument();
+
+    const skeletons = mobileContainer.querySelectorAll(".skeleton");
+    expect(skeletons.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("shows empty state on mobile when no solicitudes", () => {
+    setMobileViewport();
+
+    render(
+      <SolicitudTable
+        solicitudes={[]}
+        loading={false}
+        page={1}
+        totalPages={1}
+        onPageChange={vi.fn()}
+        onSelectSolicitud={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByText("No hay solicitudes pendientes"),
+    ).toBeInTheDocument();
   });
 });

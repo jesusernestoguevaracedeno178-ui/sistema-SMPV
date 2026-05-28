@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { EstadoBadge } from "./estado-badge";
 import type { SolicitudExtraccion } from "@/lib/solicitudes/types";
 
@@ -37,6 +38,74 @@ function SkeletonRow() {
         </td>
       ))}
     </tr>
+  );
+}
+
+function SkeletonSolicitudCard() {
+  return (
+    <div className="glass-card p-4">
+      <div className="flex items-center gap-3 mb-3">
+        <div className="skeleton h-4 w-16" />
+        <div className="skeleton h-5 w-20 rounded-full" />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="skeleton h-3 w-full rounded" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SolicitudCard({
+  solicitud,
+  onSelectSolicitud,
+}: {
+  solicitud: SolicitudExtraccion;
+  onSelectSolicitud: (solicitud: SolicitudExtraccion) => void;
+}) {
+  return (
+    <div
+      className="glass-card p-4 space-y-3 cursor-pointer"
+      onClick={() => onSelectSolicitud(solicitud)}
+    >
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="p-1.5 rounded-lg bg-bg-elevated">
+            <AlertTriangle className="w-4 h-4 text-text-dim" />
+          </div>
+          <p className="text-sm font-semibold text-text-primary">
+            {solicitud.id}
+          </p>
+        </div>
+        <EstadoBadge estado={solicitud.estado} />
+      </div>
+
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+        <div>
+          <span className="text-text-dim">Vehículo: </span>
+          <span className="text-text-primary font-medium">
+            {solicitud.vehiculo_dominio}
+          </span>
+        </div>
+        <div>
+          <span className="text-text-dim">Técnico: </span>
+          <span className="text-text-primary">{solicitud.tecnico_nombre}</span>
+        </div>
+        <div>
+          <span className="text-text-dim">Piezas: </span>
+          <span className="text-text-primary">
+            {solicitud.piezas_count} piezas
+          </span>
+        </div>
+        <div>
+          <span className="text-text-dim">Fecha: </span>
+          <span className="text-text-primary">
+            {formatDate(solicitud.fecha_solicitud)}
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }
 

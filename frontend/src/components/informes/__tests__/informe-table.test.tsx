@@ -1,7 +1,23 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { InformeTable } from "../informe-table";
 import type { Informe } from "@/lib/informes/types";
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn().mockImplementation(() => ({
+      matches: false,
+      media: "",
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+});
 
 function buildInforme(
   overrides: Partial<Informe> = {},
@@ -289,5 +305,80 @@ describe("InformeTable — vehículo column", () => {
     const dashes = screen.getAllByText("—");
     // There are at least as many dashes as rows (other columns might also have dashes)
     expect(dashes.length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("InformeTable — mobile cards", () => {
+  function setMobileViewport() {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockImplementation((query: string) => ({
+        matches: query === "(max-width: 767px)",
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    );
+  }
+
+  it("renders mobile card grid when viewport < 768px (RQ-TABLE-07)", () => {
+    setMobileViewport();
+
+    render(
+      <InformeTable
+        informes={[buildInforme()]}
+        loading={false}
+        page={1}
+        totalPages={1}
+        onPageChange={() => {}}
+      />,
+    );
+
+    expect(screen.getByTestId("informe-table-mobile")).toBeInTheDocument();
+    expect(screen.getByText((content) => content.includes("AA001AA"))).toBeInTheDocument();
+    expect(screen.getByText((content) => content.includes("Hilux"))).toBeInTheDocument();
+    expect(screen.getByText("#1")).toBeInTheDocument();
+  });
+
+  it("shows skeleton cards when loading on mobile", () => {
+    setMobileViewport();
+
+    const { container } = render(
+      <InformeTable
+        informes={[]}
+        loading={true}
+        page={1}
+        totalPages={1}
+        onPageChange={() => {}}
+      />,
+    );
+
+    const mobileContainer = screen.getByTestId("informe-table-mobile");
+    expect(mobileContainer).toBeInTheDocument();
+
+    const skeletons = mobileContainer.querySelectorAll(".skeleton");
+    expect(skeletons.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("shows empty state on mobile when no informes", () => {
+    setMobileViewport();
+
+    render(
+      <InformeTable
+        informes={[]}
+        loading={false}
+        page={1}
+        totalPages={1}
+        onPageChange={() => {}}
+      />,
+    );
+
+    expect(
+      screen.getByText("No hay informes de mantenimiento"),
+    ).toBeInTheDocument();
   });
 });
