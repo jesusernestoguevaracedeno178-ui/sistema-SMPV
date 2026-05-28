@@ -6,6 +6,25 @@ import { useRouter } from "next/navigation";
 import { FleetStatusProvider } from "@/lib/dashboard/fleet-status-context";
 import * as api from "@/lib/vehiculos/api";
 
+// Mock VehiculoCreateModal so we don't need framer-motion + global fetch
+let capturedCreateModalProps: Record<string, unknown> = {};
+vi.mock("@/components/vehiculos/VehiculoCreateModal", () => ({
+  VehiculoCreateModal: (props: Record<string, unknown>) => {
+    capturedCreateModalProps = props;
+    if (!props.open) return null;
+    return (
+      <div data-testid="vehiculo-create-modal">
+        <button
+          data-testid="create-modal-close"
+          onClick={() => (props.onClose as () => void)?.()}
+        >
+          Cerrar modal
+        </button>
+      </div>
+    );
+  },
+}));
+
 // Mock modules
 vi.mock("@/lib/auth/context", () => ({
   useAuth: vi.fn(),
@@ -272,6 +291,89 @@ describe("VehiculosPage — edit modal", () => {
 
     // fetchVehiculos should be called again (initial load + refresh)
     expect(fetchVehiculosMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("VehiculosPage — create modal", () => {
+  function renderPage() {
+    return render(
+      <FleetStatusProvider>
+        <VehiculosPage />
+      </FleetStatusProvider>,
+    );
+  }
+
+  beforeEach(() => {
+    capturedCreateModalProps = {};
+  });
+
+  it("opens VehiculoCreateModal when clicking 'Registrar Vehículo' button", async () => {
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Click the Registrar Vehículo button in the header
+    fireEvent.click(screen.getByRole("button", { name: /registrar vehículo/i }));
+
+    // Modal should appear
+    expect(screen.getByTestId("vehiculo-create-modal")).toBeInTheDocument();
+  });
+
+  it("closes create modal when close is triggered", async () => {
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Open the create modal
+    fireEvent.click(screen.getByRole("button", { name: /registrar vehículo/i }));
+    expect(screen.getByTestId("vehiculo-create-modal")).toBeInTheDocument();
+
+    // Close the modal
+    fireEvent.click(screen.getByTestId("create-modal-close"));
+
+    // Modal should close
+    expect(screen.queryByTestId("vehiculo-create-modal")).not.toBeInTheDocument();
+  });
+
+  it("refreshes the list after create modal saves", async () => {
+    fetchVehiculosMock.mockClear();
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Open the create modal
+    fireEvent.click(screen.getByRole("button", { name: /registrar vehículo/i }));
+    expect(screen.getByTestId("vehiculo-create-modal")).toBeInTheDocument();
+
+    // Call onSave to simulate successful save
+    await act(async () => {
+      const onSave = capturedCreateModalProps.onSave as () => void;
+      onSave();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // The modal should close and list should refresh
+    expect(screen.queryByTestId("vehiculo-create-modal")).not.toBeInTheDocument();
+
+    // fetchVehiculos should have been called again (initial load + refresh)
+    expect(fetchVehiculosMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("passes open=false to VehiculoCreateModal when not creating", () => {
+    renderPage();
+
+    // Initially, the modal should not be open
+    // We check that the mocked component didn't render (props.open is false)
+    expect(screen.queryByTestId("vehiculo-create-modal")).not.toBeInTheDocument();
   });
 });
 

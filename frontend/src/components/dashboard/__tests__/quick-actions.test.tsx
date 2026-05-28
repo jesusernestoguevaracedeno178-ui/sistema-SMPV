@@ -18,7 +18,7 @@ describe("QuickActions", () => {
     expect(links).toHaveLength(3);
 
     const hrefs = links.map((link) => link.getAttribute("href"));
-    expect(hrefs).toContain("/vehiculos/nuevo");
+    expect(hrefs).toContain("/vehiculos");
     expect(hrefs).toContain("/mantenimientos/nuevo");
     expect(hrefs).toContain("/reportes");
   });

@@ -8,6 +8,7 @@ import { VehiculoKpiGrid } from "@/components/vehiculos/vehiculo-kpi-grid";
 import { VehiculoTable } from "@/components/vehiculos/vehiculo-table";
 import { VehiculoDetailModal } from "@/components/vehiculos/vehiculo-detail-modal";
 import { VehiculoEditModal } from "@/components/vehiculos/vehiculo-edit-modal";
+import { VehiculoCreateModal } from "@/components/vehiculos/VehiculoCreateModal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useAuth } from "@/lib/auth/context";
 import { canManage } from "@/components/auth/route-guard";
@@ -95,6 +96,7 @@ export default function VehiculosPage() {
   const initialLoadDone = useRef(false);
 
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [creating, setCreating] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
   const [deletingVehicle, setDeletingVehicle] = useState<Vehicle | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -192,6 +194,11 @@ export default function VehiculosPage() {
     setDeleteError(null);
   }
 
+  function handleCreateSave() {
+    setCreating(false);
+    loadVehiculos();
+  }
+
   function handleEditClose() {
     setEditingVehicle(null);
   }
@@ -217,6 +224,7 @@ export default function VehiculosPage() {
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
         searching={searching}
+        onCreate={canEdit ? () => setCreating(true) : undefined}
       />
 
       <VehiculoKpiGrid kpi={kpi} initialLoading={initialLoading && !error} />
@@ -250,6 +258,15 @@ export default function VehiculosPage() {
           open={true}
           onClose={handleEditClose}
           onSave={handleEditSave}
+        />
+      )}
+
+      {creating && token && (
+        <VehiculoCreateModal
+          token={token}
+          open={true}
+          onClose={() => setCreating(false)}
+          onSave={handleCreateSave}
         />
       )}
 

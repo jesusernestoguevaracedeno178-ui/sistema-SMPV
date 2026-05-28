@@ -4,14 +4,25 @@ import { PlusCircle, Wrench, BarChart3 } from "lucide-react";
 import Link from "next/link";
 import { ROLE_RESTRICTED_ROUTES, canManage } from "@/components/auth/route-guard";
 
-const actions = [
+interface Action {
+  label: string;
+  icon: typeof PlusCircle;
+  href: string;
+  gradient: string;
+  iconColor: string;
+  hoverGlow: string;
+  allowedRoles?: string[];
+}
+
+const actions: Action[] = [
   {
     label: "Registrar Vehículo",
     icon: PlusCircle,
-    href: "/vehiculos/nuevo",
+    href: "/vehiculos",
     gradient: "from-cyan-500/20 to-blue-500/10 border-cyan-500/20",
     iconColor: "text-accent-cyan",
     hoverGlow: "hover:shadow-[0_0_25px_rgba(6,182,212,0.2)]",
+    allowedRoles: ["operador", "director"],
   },
   {
     label: "Crear Mantenimiento",
@@ -34,6 +45,11 @@ const actions = [
 export function QuickActions({ userRol }: { userRol?: string }) {
   const visibleActions = userRol
     ? actions.filter((action) => {
+        // Check explicit allowedRoles first (new pattern)
+        if (action.allowedRoles) {
+          return canManage(userRol, action.allowedRoles);
+        }
+        // Fallback: check ROLE_RESTRICTED_ROUTES by href prefix
         for (const [prefix, allowedRoles] of Object.entries(ROLE_RESTRICTED_ROUTES)) {
           if (action.href.startsWith(prefix)) {
             return canManage(userRol, allowedRoles);

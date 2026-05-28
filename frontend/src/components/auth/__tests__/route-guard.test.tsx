@@ -154,22 +154,6 @@ describe("RouteGuard", () => {
         expect(screen.getByText("Protected Content")).toBeInTheDocument();
       });
 
-      it("shows 403 for tecnico on /vehiculos/nuevo with 2-role message", () => {
-        mockPathname.mockReturnValue("/vehiculos/nuevo");
-        mockUseAuth.mockReturnValue({
-          isAuthenticated: true,
-          isValidating: false,
-          user: { id: 5, rol: "tecnico", full_name: "Tec", username: "tec", email: "t@test.com", first_name: "", last_name: "", rol_display: "Técnico" },
-        });
-
-        renderRouteGuard();
-
-        expect(screen.getByText("Acceso Denegado")).toBeInTheDocument();
-        expect(screen.getByText(/Operador/)).toBeInTheDocument();
-        expect(screen.getByText(/Director/)).toBeInTheDocument();
-        expect(screen.queryByText("Protected Content")).not.toBeInTheDocument();
-      });
-
       it("renders children for director on /reportes-averias/nuevo", () => {
         mockPathname.mockReturnValue("/reportes-averias/nuevo");
         mockUseAuth.mockReturnValue({
@@ -195,7 +179,6 @@ describe("RouteGuard", () => {
       expect(ROLE_RESTRICTED_ROUTES).toBeDefined();
       expect(ROLE_RESTRICTED_ROUTES["/usuarios"]).toEqual(["director"]);
       expect(ROLE_RESTRICTED_ROUTES["/mantenimientos/nuevo"]).toEqual(["tecnico", "director"]);
-      expect(ROLE_RESTRICTED_ROUTES["/vehiculos/nuevo"]).toEqual(["operador", "director"]);
       expect(ROLE_RESTRICTED_ROUTES["/reportes-averias/nuevo"]).toEqual(["operador", "tecnico", "director"]);
     });
   });

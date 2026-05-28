@@ -13,6 +13,7 @@ export interface VehiculoHeaderProps {
   statusFilter: VehicleStatus | "todos";
   onStatusFilterChange: (value: VehicleStatus | "todos") => void;
   searching?: boolean;
+  onCreate?: () => void;
 }
 
 const STATUS_OPTIONS: { value: VehicleStatus | "todos"; label: string }[] = [
@@ -28,13 +29,18 @@ export function VehiculoHeader({
   statusFilter,
   onStatusFilterChange,
   searching = false,
+  onCreate,
 }: VehiculoHeaderProps) {
   const { user } = useAuth();
   const canCreate = user?.rol === "director" || user?.rol === "operador";
   const router = useRouter();
 
   const handleRegistrarClick = () => {
-    router.push("/vehiculos/nuevo");
+    if (onCreate) {
+      onCreate();
+    } else {
+      router.push("/vehiculos/nuevo");
+    }
   };
 
   return (

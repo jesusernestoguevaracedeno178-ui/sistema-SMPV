@@ -8,7 +8,6 @@ import { ShieldOff } from "lucide-react";
 const ROLE_RESTRICTED_ROUTES: Record<string, string[]> = {
   "/usuarios": ["director"],
   "/mantenimientos/nuevo": ["tecnico", "director"],
-  "/vehiculos/nuevo": ["operador", "director"],
   "/reportes-averias/nuevo": ["operador", "tecnico", "director"],
 };
 
