@@ -7,24 +7,7 @@ import { useAuth } from "@/lib/auth/context";
 import { fetchAlertas } from "@/lib/alertas/api";
 import { AlertaTable } from "@/components/alertas/alerta-table";
 import type { Alerta, AlertaStatus } from "@/lib/alertas/types";
-import type { NavItem } from "@/components/dashboard/sidebar";
-
-const navItems: NavItem[] = [
-  { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
-  { label: "Vehículos", icon: "Truck", href: "/vehiculos" },
-  { label: "Mantenimientos", icon: "Wrench", href: "/mantenimientos" },
-  {
-    label: "Reportes de averías",
-    icon: "AlertTriangle",
-    href: "/reportes-averias",
-  },
-  { label: "Alertas preventivas", icon: "Bell", href: "/alertas" },
-  { label: "Solicitudes de extracción", icon: "FileText", href: "/solicitudes" },
-  { label: "Piezas y repuestos", icon: "Package", href: "/piezas" },
-  { label: "Usuarios y roles", icon: "Users", href: "/usuarios" },
-  { label: "Reportes", icon: "BarChart3", href: "/reportes" },
-  { label: "Configuración", icon: "Settings", href: "/configuracion" },
-];
+import { navItems } from "@/lib/navigation";
 
 const STATUS_OPTIONS: { value: AlertaStatus | "todos"; label: string }[] = [
   { value: "todos", label: "Todos" },

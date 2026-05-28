@@ -9,26 +9,9 @@ import { canManage } from "@/components/auth/route-guard";
 import { fetchInformes } from "@/lib/informes/api";
 import { InformeTable } from "@/components/informes/informe-table";
 import type { Informe, SolicitudExtraccionInfo } from "@/lib/informes/types";
-import type { NavItem } from "@/components/dashboard/sidebar";
 import type { SolicitudEstado } from "@/lib/solicitudes/types";
 import { ESTADO_COLORS, ESTADO_LABELS } from "@/lib/solicitudes/types";
-
-const navItems: NavItem[] = [
-  { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
-  { label: "Vehículos", icon: "Truck", href: "/vehiculos" },
-  { label: "Mantenimientos", icon: "Wrench", href: "/mantenimientos" },
-  {
-    label: "Reportes de averías",
-    icon: "AlertTriangle",
-    href: "/reportes-averias",
-  },
-  { label: "Alertas preventivas", icon: "Bell", href: "/alertas" },
-  { label: "Solicitudes de extracción", icon: "FileText", href: "/solicitudes" },
-  { label: "Piezas y repuestos", icon: "Package", href: "/piezas" },
-  { label: "Usuarios y roles", icon: "Users", href: "/usuarios" },
-  { label: "Reportes", icon: "BarChart3", href: "/reportes" },
-  { label: "Configuración", icon: "Settings", href: "/configuracion" },
-];
+import { navItems } from "@/lib/navigation";
 
 function ErrorBanner({
   message,

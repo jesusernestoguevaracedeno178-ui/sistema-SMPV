@@ -1,34 +1,31 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, RefreshCw } from "lucide-react";
 import { Shell } from "@/components/dashboard/shell";
 import { useAuth } from "@/lib/auth/context";
 import { canManage } from "@/components/auth/route-guard";
-import { fetchAverias, updateAveriaStatus } from "@/lib/averias/api";
+import { fetchAverias, updateAveriaStatus, updateAveria, deleteAveria } from "@/lib/averias/api";
 import { AveriaHeader } from "@/components/averias/averia-header";
 import { AveriaTable } from "@/components/averias/averia-table";
 import { AveriaCreateModal } from "@/components/averias/AveriaCreateModal";
+import { AveriaForm } from "@/components/averias/AveriaForm";
+import { ModalLayout } from "@/components/ui/modal-layout";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import type { Averia, AveriaStatus, NivelUrgencia } from "@/lib/averias/types";
-import type { NavItem } from "@/components/dashboard/sidebar";
+import { navItems } from "@/lib/navigation";
 
-const navItems: NavItem[] = [
-  { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
-  { label: "Vehículos", icon: "Truck", href: "/vehiculos" },
-  { label: "Mantenimientos", icon: "Wrench", href: "/mantenimientos" },
-  {
-    label: "Reportes de averías",
-    icon: "AlertTriangle",
-    href: "/reportes-averias",
-  },
-  { label: "Alertas preventivas", icon: "Bell", href: "/alertas" },
-  { label: "Solicitudes de extracción", icon: "FileText", href: "/solicitudes" },
-  { label: "Piezas y repuestos", icon: "Package", href: "/piezas" },
-  { label: "Usuarios y roles", icon: "Users", href: "/usuarios" },
-  { label: "Reportes", icon: "BarChart3", href: "/reportes" },
-  { label: "Configuración", icon: "Settings", href: "/configuracion" },
-];
+function SuccessBanner({ message }: { message: string }) {
+  return (
+    <div
+      className="mb-6 flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3
+        text-sm text-emerald-300"
+    >
+      <CheckCircle2 className="h-5 w-5 shrink-0" />
+      <span className="flex-1">{message}</span>
+    </div>
+  );
+}
 
 function ErrorBanner({
   message,
@@ -69,6 +66,8 @@ export default function ReportesAveriasPage() {
   const initialLoadDone = useRef(false);
 
   const [creating, setCreating] = useState(false);
+  const [editingAveria, setEditingAveria] = useState<Averia | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<AveriaStatus | "todos">(
@@ -120,6 +119,8 @@ export default function ReportesAveriasPage() {
 
   const canChangeStatus =
     canManage(user?.rol ?? "", ["tecnico", "director"]);
+  const canManageAveria =
+    canManage(user?.rol ?? "", ["director", "operador"]);
 
   const handleStatusChange = useCallback(
     async (averia: Averia, newStatus: AveriaStatus) => {
@@ -137,6 +138,39 @@ export default function ReportesAveriasPage() {
     [token, canChangeStatus, loadAverias],
   );
 
+  const handleEdit = useCallback(
+    async (averia: Averia) => {
+      setEditingAveria(averia);
+    },
+    [],
+  );
+
+  const handleEditSave = useCallback(() => {
+    setEditingAveria(null);
+    setSuccessMessage("Avería actualizada correctamente.");
+    loadAverias();
+    setTimeout(() => setSuccessMessage(null), 3000);
+  }, [loadAverias]);
+
+  const handleDelete = useCallback(
+    async (averia: Averia) => {
+      if (!token) return;
+      const confirmed = window.confirm(
+        `¿Estás seguro de que deseas eliminar la avería #${averia.id} de ${averia.vehiculo_matricula}?`,
+      );
+      if (!confirmed) return;
+      try {
+        await deleteAveria(averia.id, token);
+        setSuccessMessage("Avería eliminada correctamente.");
+        loadAverias();
+        setTimeout(() => setSuccessMessage(null), 3000);
+      } catch (err) {
+        setError(err instanceof Error ? err : new Error("Error al eliminar la avería"));
+      }
+    },
+    [token, loadAverias],
+  );
+
   return (
     <Shell
       navItems={navItems}
@@ -144,6 +178,7 @@ export default function ReportesAveriasPage() {
       userRol={user?.rol}
     >
       {error && <ErrorBanner message={error.message} onRetry={loadAverias} />}
+      {successMessage && <SuccessBanner message={successMessage} />}
 
       <AveriaHeader
         searchQuery={searchQuery}
@@ -162,6 +197,22 @@ export default function ReportesAveriasPage() {
         onSave={loadAverias}
       />
 
+      {/* Edit Averia Modal */}
+      <ModalLayout
+        open={editingAveria !== null}
+        onClose={() => setEditingAveria(null)}
+        title="Editar Avería"
+      >
+        {editingAveria && (
+          <AveriaForm
+            token={token ?? ""}
+            onSave={handleEditSave}
+            initialData={editingAveria}
+            mode="edit"
+          />
+        )}
+      </ModalLayout>
+
       <AveriaTable
         averias={averias}
         loading={initialLoading && !error}
@@ -169,6 +220,9 @@ export default function ReportesAveriasPage() {
         totalPages={totalPages}
         onPageChange={setPage}
         onStatusChange={canChangeStatus ? handleStatusChange : () => {}}
+        canManage={canManageAveria}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
       />
     </Shell>
   );

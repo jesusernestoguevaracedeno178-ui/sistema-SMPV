@@ -15,21 +15,9 @@ import { VehicleCardsGrid } from "@/components/dashboard/vehicle-cards-grid";
 import { ActivityTable } from "@/components/dashboard/activity-table";
 import { QuickActions } from "@/components/dashboard/quick-actions";
 import { AlertTriangle, RefreshCw } from "lucide-react";
-import type { NavItem, FleetStatusItem } from "@/components/dashboard/sidebar";
+import { navItems } from "@/lib/navigation";
+import type { FleetStatusItem } from "@/components/dashboard/sidebar";
 import { useRouter } from "next/navigation";
-
-const navItems: NavItem[] = [
-  { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
-  { label: "Vehículos", icon: "Truck", href: "/vehiculos" },
-  { label: "Mantenimientos", icon: "Wrench", href: "/mantenimientos" },
-  { label: "Reportes de averías", icon: "AlertTriangle", href: "/reportes-averias" },
-  { label: "Alertas preventivas", icon: "Bell", href: "/alertas" },
-  { label: "Solicitudes de extracción", icon: "FileText", href: "/solicitudes" },
-  { label: "Piezas y repuestos", icon: "Package", href: "/piezas" },
-  { label: "Usuarios y roles", icon: "Users", href: "/usuarios" },
-  { label: "Reportes", icon: "BarChart3", href: "/reportes" },
-  { label: "Configuración", icon: "Settings", href: "/configuracion" },
-];
 
 function ErrorBanner({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
