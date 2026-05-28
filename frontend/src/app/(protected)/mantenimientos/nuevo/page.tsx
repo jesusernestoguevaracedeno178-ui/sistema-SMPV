@@ -155,7 +155,7 @@ export default function NuevoInformePage() {
       await createInforme(token, Number(alertaId), payload);
 
       setSubmitSuccess(true);
-      router.push("/mantenimientos");
+      router.push("/flota/mantenimientos");
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : "Error al crear el informe",
@@ -168,7 +168,7 @@ export default function NuevoInformePage() {
   return (
     <Shell
       navItems={navItems}
-      activeItem="/mantenimientos"
+      activeItem="/flota/mantenimientos"
       userRol={user?.rol}
     >
       <div className="mb-8">
@@ -440,7 +440,7 @@ export default function NuevoInformePage() {
 
           <button
             type="button"
-            onClick={() => router.push("/mantenimientos")}
+            onClick={() => router.push("/flota/mantenimientos")}
             disabled={submitting}
             className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium
               text-text-muted hover:text-text-primary bg-bg-elevated hover:bg-bg-hover transition-all

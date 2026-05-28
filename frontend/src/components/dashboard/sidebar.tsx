@@ -256,13 +256,23 @@ export function Sidebar({
     prevOpen.current = isOpen;
   }, [isMobile, isOpen]);
 
+  // Normalize activeItem by stripping /flota prefix for comparison
+  // This tolerates both prefixed (e.g. "/flota/vehiculos") and
+  // un-prefixed (e.g. "/vehiculos") values
+  const normalizedActive = activeItem.replace(/^\/flota/, "") || "/";
+
+  const isActiveItem = (href: string) => {
+    const normalizedHref = href.replace(/^\/flota/, "") || "/";
+    return normalizedActive === normalizedHref;
+  };
+
   const navContent = (
     <nav className="flex-1 overflow-y-auto py-3 scrollbar-thin min-h-0">
       {filteredNavItems.map((item) => (
         <NavItemLink
           key={item.href}
           item={item}
-          isActive={activeItem === item.href}
+          isActive={isActiveItem(item.href)}
           collapsed={collapsed || isMobile}
         />
       ))}
@@ -290,7 +300,7 @@ export function Sidebar({
                 <NavItemLink
                   key={item.href}
                   item={item}
-                  isActive={activeItem === item.href}
+                  isActive={isActiveItem(item.href)}
                 />
               ))}
             </nav>

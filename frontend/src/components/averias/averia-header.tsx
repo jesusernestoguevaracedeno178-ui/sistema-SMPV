@@ -52,7 +52,7 @@ export function AveriaHeader({
     if (onCreate) {
       onCreate();
     } else {
-      router.push("/reportes-averias/nuevo");
+      router.push("/flota/reportes-averias/nuevo");
     }
   };
 

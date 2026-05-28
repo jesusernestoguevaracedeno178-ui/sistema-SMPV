@@ -174,7 +174,7 @@ export default function VehiculoConsumoPage() {
     setDeleteError(null);
     try {
       await deleteVehiculo(vehicleId, token);
-      router.push("/vehiculos");
+      router.push("/flota/vehiculos");
     } catch (err: unknown) {
       setDeleteError(err instanceof Error ? err.message : "Error al eliminar vehículo");
     } finally {
@@ -209,7 +209,7 @@ export default function VehiculoConsumoPage() {
   return (
     <Shell
       navItems={navItems}
-      activeItem="/vehiculos"
+      activeItem="/flota/vehiculos"
       userRol={user?.rol}
     >
       <div className="mb-6">

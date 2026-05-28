@@ -9,7 +9,7 @@ const mockNotifications: NotificationItem[] = [
     id: 1,
     tipo: "alerta",
     mensaje: "Alerta preventiva para vehículo ABC-123",
-    url: "/alertas/1",
+    url: "/flota/alertas/1",
     leida: false,
     fecha_creacion: new Date(Date.now() - 1000 * 60 * 5).toISOString(), // 5 min ago
   },
@@ -17,7 +17,7 @@ const mockNotifications: NotificationItem[] = [
     id: 2,
     tipo: "averia",
     mensaje: "Avería reportada en vehículo XYZ-789",
-    url: "/reportes-averias/2",
+    url: "/flota/reportes-averias/2",
     leida: false,
     fecha_creacion: new Date(Date.now() - 1000 * 60 * 60).toISOString(), // 1 hour ago
   },
@@ -25,7 +25,7 @@ const mockNotifications: NotificationItem[] = [
     id: 3,
     tipo: "informe",
     mensaje: "Informe de mantenimiento completado",
-    url: "/mantenimientos/3",
+    url: "/flota/mantenimientos/3",
     leida: false,
     fecha_creacion: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), // 2 hours ago
   },

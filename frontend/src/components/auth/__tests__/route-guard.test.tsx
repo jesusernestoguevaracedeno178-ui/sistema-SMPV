@@ -69,8 +69,8 @@ describe("RouteGuard", () => {
   });
 
   describe("Role-based access control", () => {
-    it("renders children for director on /usuarios route", () => {
-      mockPathname.mockReturnValue("/usuarios");
+    it("renders children for director on /flota/usuarios route", () => {
+      mockPathname.mockReturnValue("/flota/usuarios");
       mockUseAuth.mockReturnValue({
         isAuthenticated: true,
         isValidating: false,
@@ -82,8 +82,8 @@ describe("RouteGuard", () => {
       expect(screen.getByText("Protected Content")).toBeInTheDocument();
     });
 
-    it("shows 403 page for non-director on /usuarios route with dynamic role name", () => {
-      mockPathname.mockReturnValue("/usuarios");
+    it("shows 403 page for non-director on /flota/usuarios route with dynamic role name", () => {
+      mockPathname.mockReturnValue("/flota/usuarios");
       mockUseAuth.mockReturnValue({
         isAuthenticated: true,
         isValidating: false,
@@ -97,8 +97,8 @@ describe("RouteGuard", () => {
       expect(screen.queryByText("Protected Content")).not.toBeInTheDocument();
     });
 
-    it("does not restrict non-/usuarios routes for non-director", () => {
-      mockPathname.mockReturnValue("/vehiculos");
+    it("does not restrict non-/flota/usuarios routes for non-director", () => {
+      mockPathname.mockReturnValue("/flota/vehiculos");
       mockUseAuth.mockReturnValue({
         isAuthenticated: true,
         isValidating: false,
@@ -110,9 +110,9 @@ describe("RouteGuard", () => {
       expect(screen.getByText("Protected Content")).toBeInTheDocument();
     });
 
-    describe("/reportes-averias/nuevo route", () => {
-      it("shows 403 for economico on /reportes-averias/nuevo with dynamic role names", () => {
-        mockPathname.mockReturnValue("/reportes-averias/nuevo");
+    describe("/flota/reportes-averias/nuevo route", () => {
+      it("shows 403 for economico on /flota/reportes-averias/nuevo with dynamic role names", () => {
+        mockPathname.mockReturnValue("/flota/reportes-averias/nuevo");
         mockUseAuth.mockReturnValue({
           isAuthenticated: true,
           isValidating: false,
@@ -128,8 +128,8 @@ describe("RouteGuard", () => {
         expect(screen.queryByText("Protected Content")).not.toBeInTheDocument();
       });
 
-      it("renders children for operador on /reportes-averias/nuevo", () => {
-        mockPathname.mockReturnValue("/reportes-averias/nuevo");
+      it("renders children for operador on /flota/reportes-averias/nuevo", () => {
+        mockPathname.mockReturnValue("/flota/reportes-averias/nuevo");
         mockUseAuth.mockReturnValue({
           isAuthenticated: true,
           isValidating: false,
@@ -141,8 +141,8 @@ describe("RouteGuard", () => {
         expect(screen.getByText("Protected Content")).toBeInTheDocument();
       });
 
-      it("renders children for tecnico on /reportes-averias/nuevo", () => {
-        mockPathname.mockReturnValue("/reportes-averias/nuevo");
+      it("renders children for tecnico on /flota/reportes-averias/nuevo", () => {
+        mockPathname.mockReturnValue("/flota/reportes-averias/nuevo");
         mockUseAuth.mockReturnValue({
           isAuthenticated: true,
           isValidating: false,
@@ -154,8 +154,8 @@ describe("RouteGuard", () => {
         expect(screen.getByText("Protected Content")).toBeInTheDocument();
       });
 
-      it("renders children for director on /reportes-averias/nuevo", () => {
-        mockPathname.mockReturnValue("/reportes-averias/nuevo");
+      it("renders children for director on /flota/reportes-averias/nuevo", () => {
+        mockPathname.mockReturnValue("/flota/reportes-averias/nuevo");
         mockUseAuth.mockReturnValue({
           isAuthenticated: true,
           isValidating: false,
@@ -170,16 +170,16 @@ describe("RouteGuard", () => {
   });
 
   describe("Exported configs (NAV_ACCESS_CONFIG, ROLE_RESTRICTED_ROUTES)", () => {
-    it("exports NAV_ACCESS_CONFIG with /usuarios restricted to director", () => {
+    it("exports NAV_ACCESS_CONFIG with /flota/usuarios restricted to director", () => {
       expect(NAV_ACCESS_CONFIG).toBeDefined();
-      expect(NAV_ACCESS_CONFIG["/usuarios"]).toEqual(["director"]);
+      expect(NAV_ACCESS_CONFIG["/flota/usuarios"]).toEqual(["director"]);
     });
 
     it("exports ROLE_RESTRICTED_ROUTES with all restricted routes", () => {
       expect(ROLE_RESTRICTED_ROUTES).toBeDefined();
-      expect(ROLE_RESTRICTED_ROUTES["/usuarios"]).toEqual(["director"]);
-      expect(ROLE_RESTRICTED_ROUTES["/mantenimientos/nuevo"]).toEqual(["tecnico", "director"]);
-      expect(ROLE_RESTRICTED_ROUTES["/reportes-averias/nuevo"]).toEqual(["operador", "tecnico", "director"]);
+      expect(ROLE_RESTRICTED_ROUTES["/flota/usuarios"]).toEqual(["director"]);
+      expect(ROLE_RESTRICTED_ROUTES["/flota/mantenimientos/nuevo"]).toEqual(["tecnico", "director"]);
+      expect(ROLE_RESTRICTED_ROUTES["/flota/reportes-averias/nuevo"]).toEqual(["operador", "tecnico", "director"]);
     });
   });
 

@@ -95,7 +95,7 @@ function DashboardHome() {
   return (
     <Shell
       navItems={navItems}
-      activeItem="/"
+      activeItem="/flota"
       userRol={user?.rol}
     >
       {/* Error Banner */}

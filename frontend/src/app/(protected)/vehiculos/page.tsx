@@ -198,7 +198,7 @@ export default function VehiculosPage() {
   return (
     <Shell
       navItems={navItems}
-      activeItem="/vehiculos"
+      activeItem="/flota/vehiculos"
       userRol={user?.rol}
     >
       {error && (

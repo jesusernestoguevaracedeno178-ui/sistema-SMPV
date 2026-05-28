@@ -18,7 +18,7 @@ const actions: Action[] = [
   {
     label: "Registrar Vehículo",
     icon: PlusCircle,
-    href: "/vehiculos",
+    href: "/flota/vehiculos",
     gradient: "from-cyan-500/20 to-blue-500/10 border-cyan-500/20",
     iconColor: "text-accent-cyan",
     hoverGlow: "hover:shadow-[0_0_25px_rgba(6,182,212,0.2)]",
@@ -27,7 +27,7 @@ const actions: Action[] = [
   {
     label: "Crear Mantenimiento",
     icon: Wrench,
-    href: "/mantenimientos/nuevo",
+    href: "/flota/mantenimientos/nuevo",
     gradient: "from-amber-500/20 to-orange-500/10 border-amber-500/20",
     iconColor: "text-amber-400",
     hoverGlow: "hover:shadow-[0_0_25px_rgba(245,158,11,0.2)]",
@@ -35,7 +35,7 @@ const actions: Action[] = [
   {
     label: "Ver Reportes",
     icon: BarChart3,
-    href: "/reportes",
+    href: "/flota/reportes",
     gradient: "from-violet-500/20 to-purple-500/10 border-violet-500/20",
     iconColor: "text-violet-400",
     hoverGlow: "hover:shadow-[0_0_25px_rgba(139,92,246,0.2)]",

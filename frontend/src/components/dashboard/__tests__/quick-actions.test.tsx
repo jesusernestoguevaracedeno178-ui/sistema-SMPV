@@ -18,9 +18,9 @@ describe("QuickActions", () => {
     expect(links).toHaveLength(3);
 
     const hrefs = links.map((link) => link.getAttribute("href"));
-    expect(hrefs).toContain("/vehiculos");
-    expect(hrefs).toContain("/mantenimientos/nuevo");
-    expect(hrefs).toContain("/reportes");
+    expect(hrefs).toContain("/flota/vehiculos");
+    expect(hrefs).toContain("/flota/mantenimientos/nuevo");
+    expect(hrefs).toContain("/flota/reportes");
   });
 
   describe("role-based filtering", () => {

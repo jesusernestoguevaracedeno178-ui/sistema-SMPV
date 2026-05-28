@@ -32,7 +32,7 @@ vi.mock("@/components/piezas/PiezaCreateEditModal", () => ({
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/piezas",
+  usePathname: () => "/flota/piezas",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));

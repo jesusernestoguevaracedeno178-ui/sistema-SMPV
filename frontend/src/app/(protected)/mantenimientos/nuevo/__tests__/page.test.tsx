@@ -10,7 +10,7 @@ function renderPage(ui: React.ReactElement) {
 // Mock next/navigation
 const mockPush = vi.fn();
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/mantenimientos/nuevo",
+  usePathname: () => "/flota/mantenimientos/nuevo",
   useRouter: () => ({ push: mockPush, replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -246,7 +246,7 @@ describe("NuevoInformePage", () => {
     fireEvent.click(screen.getByRole("button", { name: /crear informe/i }));
 
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith("/mantenimientos");
+      expect(mockPush).toHaveBeenCalledWith("/flota/mantenimientos");
     });
   });
 

@@ -7,15 +7,15 @@ import { useSidebarStore } from "@/stores/sidebar";
 
 const mockNavItems = [
   { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
-  { label: "Vehículos", icon: "Truck", href: "/vehiculos" },
-  { label: "Mantenimientos", icon: "Wrench", href: "/mantenimientos" },
-  { label: "Reportes de averías", icon: "AlertTriangle", href: "/reportes-averias" },
-  { label: "Alertas preventivas", icon: "Bell", href: "/alertas" },
-  { label: "Solicitudes de extracción", icon: "FileText", href: "/solicitudes" },
-  { label: "Piezas y repuestos", icon: "Package", href: "/piezas" },
-  { label: "Usuarios y roles", icon: "Users", href: "/usuarios" },
-  { label: "Reportes", icon: "BarChart3", href: "/reportes" },
-  { label: "Configuración", icon: "Settings", href: "/configuracion" },
+  { label: "Vehículos", icon: "Truck", href: "/flota/vehiculos" },
+  { label: "Mantenimientos", icon: "Wrench", href: "/flota/mantenimientos" },
+  { label: "Reportes de averías", icon: "AlertTriangle", href: "/flota/reportes-averias" },
+  { label: "Alertas preventivas", icon: "Bell", href: "/flota/alertas" },
+  { label: "Solicitudes de extracción", icon: "FileText", href: "/flota/solicitudes" },
+  { label: "Piezas y repuestos", icon: "Package", href: "/flota/piezas" },
+  { label: "Usuarios y roles", icon: "Users", href: "/flota/usuarios" },
+  { label: "Reportes", icon: "BarChart3", href: "/flota/reportes" },
+  { label: "Configuración", icon: "Settings", href: "/flota/configuracion" },
 ];
 
 function renderSidebar(props?: { collapsed?: boolean }) {
@@ -100,11 +100,22 @@ describe("Sidebar", () => {
     });
 
     it("marks the active item with active class", () => {
+      renderSidebarWithActive("/flota/vehiculos");
+
+      const allLinks = screen.getAllByRole("link");
+      const vehiculosLink = allLinks.find(
+        (link) => link.getAttribute("href") === "/flota/vehiculos"
+      );
+      expect(vehiculosLink).toBeTruthy();
+      expect(vehiculosLink!.className).toContain("active");
+    });
+
+    it("normalizes legacy un-prefixed activeItem", () => {
       renderSidebarWithActive("/vehiculos");
 
       const allLinks = screen.getAllByRole("link");
       const vehiculosLink = allLinks.find(
-        (link) => link.getAttribute("href") === "/vehiculos"
+        (link) => link.getAttribute("href") === "/flota/vehiculos"
       );
       expect(vehiculosLink).toBeTruthy();
       expect(vehiculosLink!.className).toContain("active");

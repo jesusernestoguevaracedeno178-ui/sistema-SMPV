@@ -43,7 +43,7 @@ class NotificacionSignalAlertaTest(TestCase):
         notif = notifs.first()
         self.assertEqual(notif.tipo, Notificacion.Tipo.ALERTA)
         self.assertIn("Cambio de aceite", notif.mensaje)
-        self.assertEqual(notif.url, '/alertas')
+        self.assertEqual(notif.url, '/flota/alertas')
 
     def test_alerta_notificacion_tipo_mensaje(self):
         """Notification has correct tipo-alerta and descriptive mensaje."""
@@ -88,7 +88,7 @@ class NotificacionSignalAveriaTest(TestCase):
         notif = notifs.first()
         self.assertEqual(notif.tipo, Notificacion.Tipo.AVERIA)
         self.assertIn("Motor sobrecalentado", notif.mensaje)
-        self.assertEqual(notif.url, '/reportes-averias')
+        self.assertEqual(notif.url, '/flota/reportes-averias')
 
     def test_averia_notificacion_tipo(self):
         """Notification tipo is 'averia' with correct usuario."""

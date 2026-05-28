@@ -6,9 +6,9 @@ import { useAuth } from "@/lib/auth/context";
 import { ShieldOff } from "lucide-react";
 
 const ROLE_RESTRICTED_ROUTES: Record<string, string[]> = {
-  "/usuarios": ["director"],
-  "/mantenimientos/nuevo": ["tecnico", "director"],
-  "/reportes-averias/nuevo": ["operador", "tecnico", "director"],
+  "/flota/usuarios": ["director"],
+  "/flota/mantenimientos/nuevo": ["tecnico", "director"],
+  "/flota/reportes-averias/nuevo": ["operador", "tecnico", "director"],
 };
 
 export { ROLE_RESTRICTED_ROUTES };
@@ -21,7 +21,7 @@ const ROLE_LABEL_MAP: Record<string, string> = {
 };
 
 export const NAV_ACCESS_CONFIG: Record<string, string[]> = {
-  "/usuarios": ["director"],
+  "/flota/usuarios": ["director"],
 };
 
 /**

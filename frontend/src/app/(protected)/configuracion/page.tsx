@@ -32,7 +32,7 @@ export default function ConfiguracionPage() {
   return (
     <Shell
       navItems={navItems}
-      activeItem="/configuracion"
+      activeItem="/flota/configuracion"
       userRol={user?.rol}
     >
       {/* Page header */}

@@ -13,7 +13,7 @@ function renderPage() {
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/usuarios",
+  usePathname: () => "/flota/usuarios",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));

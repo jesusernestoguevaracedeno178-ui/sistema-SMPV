@@ -170,13 +170,13 @@ describe("LoginPage", () => {
       mockIsAuthenticated = true;
     });
 
-    it("redirects TECNICO with from=/usuarios to / (blocked route)", () => {
+    it("redirects TECNICO with from=/usuarios to /usuarios (legacy URL, 301 redirect handles)", () => {
       mockUser = { rol: "tecnico" };
       mockSearchParams = new URLSearchParams("from=/usuarios");
 
       render(<LoginPage />);
 
-      expect(mockPush).toHaveBeenCalledWith("/");
+      expect(mockPush).toHaveBeenCalledWith("/usuarios");
     });
 
     it("redirects TECNICO with from=/mantenimientos/nuevo to /mantenimientos/nuevo (allowed route)", () => {

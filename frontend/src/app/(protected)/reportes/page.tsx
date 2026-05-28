@@ -352,7 +352,7 @@ export default function ReportesPage() {
   const selectedVehicle = vehicles.find((v) => v.id === selectedId);
 
   return (
-    <Shell navItems={navItems} activeItem="/reportes" userRol={user?.rol}>
+    <Shell navItems={navItems} activeItem="/flota/reportes" userRol={user?.rol}>
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-text-primary">Reportes</h1>
         <p className="text-sm text-text-muted mt-1">

@@ -156,7 +156,7 @@ export default function MantenimientosPage() {
   return (
     <Shell
       navItems={navItems}
-      activeItem="/mantenimientos"
+      activeItem="/flota/mantenimientos"
       userRol={user?.rol}
     >
       {error && <ErrorBanner message={error.message} onRetry={loadInformes} />}

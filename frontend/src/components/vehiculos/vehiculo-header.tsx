@@ -39,7 +39,7 @@ export function VehiculoHeader({
     if (onCreate) {
       onCreate();
     } else {
-      router.push("/vehiculos/nuevo");
+      router.push("/flota/vehiculos/nuevo");
     }
   };
 

@@ -37,7 +37,7 @@ vi.mock("@/lib/auth/context", () => ({
 
 const mockNavItems = [
   { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
-  { label: "Vehículos", icon: "Truck", href: "/vehiculos" },
+  { label: "Vehículos", icon: "Truck", href: "/flota/vehiculos" },
 ];
 
 function renderShell(activeItem?: string) {
@@ -96,18 +96,18 @@ describe("Shell", () => {
     });
 
     it("renders sidebar navigation items", () => {
-      renderShell("/vehiculos");
+      renderShell("/flota/vehiculos");
 
       expect(screen.getByText("Dashboard")).toBeInTheDocument();
       expect(screen.getByText("Vehículos")).toBeInTheDocument();
     });
 
     it("marks active nav item", () => {
-      renderShell("/vehiculos");
+      renderShell("/flota/vehiculos");
 
       const links = screen.getAllByRole("link");
       const vehiculosLink = links.find(
-        (link) => link.getAttribute("href") === "/vehiculos"
+        (link) => link.getAttribute("href") === "/flota/vehiculos"
       );
       expect(vehiculosLink?.className).toContain("active");
     });

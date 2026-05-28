@@ -160,7 +160,7 @@ export default function SolicitudesPage() {
   return (
     <Shell
       navItems={navItems}
-      activeItem="/solicitudes"
+      activeItem="/flota/solicitudes"
       userRol={user?.rol}
     >
       {error && (

@@ -137,7 +137,7 @@ export default function PiezasPage() {
   return (
     <Shell
       navItems={navItems}
-      activeItem="/piezas"
+      activeItem="/flota/piezas"
       userRol={user?.rol}
     >
       {error && (

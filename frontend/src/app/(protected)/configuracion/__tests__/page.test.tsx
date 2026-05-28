@@ -7,7 +7,7 @@ import ConfiguracionPage from "../page";
 // Mock next/navigation
 const mockPush = vi.fn();
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/configuracion",
+  usePathname: () => "/flota/configuracion",
   useRouter: () => ({ push: mockPush }),
 }));
 

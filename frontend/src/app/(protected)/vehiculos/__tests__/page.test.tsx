@@ -32,7 +32,7 @@ vi.mock("@/lib/auth/context", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: vi.fn(),
-  usePathname: vi.fn(() => "/vehiculos"),
+  usePathname: vi.fn(() => "/flota/vehiculos"),
   useSearchParams: vi.fn(() => new URLSearchParams()),
 }));
 

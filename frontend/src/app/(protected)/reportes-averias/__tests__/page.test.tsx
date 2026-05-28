@@ -30,7 +30,7 @@ vi.mock("@/lib/auth/context", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: vi.fn(),
-  usePathname: vi.fn(() => "/reportes-averias"),
+  usePathname: vi.fn(() => "/flota/reportes-averias"),
   useSearchParams: vi.fn(() => new URLSearchParams()),
 }));
 

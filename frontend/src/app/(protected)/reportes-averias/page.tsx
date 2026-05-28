@@ -174,7 +174,7 @@ export default function ReportesAveriasPage() {
   return (
     <Shell
       navItems={navItems}
-      activeItem="/reportes-averias"
+      activeItem="/flota/reportes-averias"
       userRol={user?.rol}
     >
       {error && <ErrorBanner message={error.message} onRetry={loadAverias} />}

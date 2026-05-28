@@ -50,7 +50,7 @@ export default function UsuariosPage() {
   };
 
   return (
-    <Shell navItems={navItems} activeItem="/usuarios" userRol={user?.rol}>
+    <Shell navItems={navItems} activeItem="/flota/usuarios" userRol={user?.rol}>
       {/* Feedback banner */}
       {feedback && (
         <div

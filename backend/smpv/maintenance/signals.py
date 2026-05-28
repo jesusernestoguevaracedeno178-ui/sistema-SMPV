@@ -115,7 +115,7 @@ def notificar_alerta_preventiva(sender, instance, created, **kwargs):
         usuario=operador,
         tipo=Notificacion.Tipo.ALERTA,
         mensaje=f'Alerta: {instance.detalle or instance.get_tipo_alerta_display()}',
-        url=f'/alertas',
+        url=f'/flota/alertas',
     )
 
 
@@ -135,5 +135,5 @@ def notificar_averia(sender, instance, created, **kwargs):
         usuario=operador,
         tipo=Notificacion.Tipo.AVERIA,
         mensaje=f'Avería: {instance.descripcion or instance.get_nivel_urgencia_display()}',
-        url=f'/reportes-averias',
+        url=f'/flota/reportes-averias',
     )

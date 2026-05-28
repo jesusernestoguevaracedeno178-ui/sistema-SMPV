@@ -91,7 +91,7 @@ export default function AlertasPage() {
   return (
     <Shell
       navItems={navItems}
-      activeItem="/alertas"
+      activeItem="/flota/alertas"
       userRol={user?.rol}
     >
       {error && <ErrorBanner message={error.message} onRetry={loadAlertas} />}

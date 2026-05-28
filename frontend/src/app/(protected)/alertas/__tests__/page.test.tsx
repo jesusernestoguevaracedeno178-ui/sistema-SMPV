@@ -9,7 +9,7 @@ function renderPage(ui: React.ReactElement) {
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/alertas",
+  usePathname: () => "/flota/alertas",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
