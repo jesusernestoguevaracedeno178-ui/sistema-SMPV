@@ -85,6 +85,13 @@ class Averia(TimeStampedModel):
     estado = models.CharField(max_length=20, choices=Estado.choices, default=Estado.REPORTADA)
     descripcion = models.TextField(blank=True)
     fecha_reporte = models.DateTimeField(auto_now_add=True)
+    creado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='averias_reportadas',
+    )
 
     def __str__(self):
         return f'Avería #{self.pk} - {self.vehiculo.matricula} ({self.get_nivel_urgencia_display()})'
@@ -114,6 +121,11 @@ class AlertaPreventiva(TimeStampedModel):
 
 
 class InformeMantenimiento(TimeStampedModel):
+    class Estado(models.TextChoices):
+        EN_CURSO = 'en_curso', 'En Curso'
+        COMPLETADO = 'completado', 'Completado'
+        CANCELADO = 'cancelado', 'Cancelado'
+
     alerta_preventiva = models.ForeignKey(AlertaPreventiva, on_delete=models.CASCADE, related_name='informes')
     tecnico = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -127,6 +139,9 @@ class InformeMantenimiento(TimeStampedModel):
         null=True,
         blank=True,
         related_name='informes_creados',
+    )
+    estado = models.CharField(
+        max_length=20, choices=Estado.choices, default=Estado.EN_CURSO,
     )
     observaciones = models.TextField(blank=True)
     fecha_mantenimiento = models.DateField()

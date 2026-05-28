@@ -27,6 +27,7 @@ from smpv.maintenance.models import (
     Pieza,
     RegistroDiario,
     SolicitudExtraccion,
+    SolicitudExtraccionPieza,
     Vehiculo,
 )
 
@@ -34,11 +35,14 @@ from smpv.maintenance.serializers import (
     AlertaPreventivaSerializer,
     AprobacionSerializer,
     AveriaCreateSerializer,
+    AveriaFullEditSerializer,
     AveriaSerializer,
     AveriaUpdateSerializer,
     DashboardSerializer,
     GlobalReliabilitySerializer,
     InformeMantenimientoSerializer,
+    InformeProgresoSerializer,
+    SolicitudExtraccionCreateSerializer,
     NotificacionSerializer,
     PiezaCreateSerializer,
     PiezaSerializer,
@@ -52,7 +56,7 @@ from smpv.maintenance.serializers import (
     VehiculoWriteSerializer,
 )
 from smpv.maintenance.permissions import (
-    CanCreateAveria,
+    CanManageAveria,
     CanManageAlerta,
     CanManageInforme,
     CanManagePieza,
@@ -356,29 +360,45 @@ class AveriaViewSet(mixins.CreateModelMixin,
                      mixins.RetrieveModelMixin,
                      mixins.ListModelMixin,
                      mixins.UpdateModelMixin,
+                     mixins.DestroyModelMixin,
                      viewsets.GenericViewSet):
     """
     GET    /api/averias/        — lista paginada y filtrable
     GET    /api/averias/{id}/   — detalle de una avería
     POST   /api/averias/        — crear avería (OPE, TEC, DIR)
+    PUT    /api/averias/{id}/   — full-edit (DIR, OPE)
     PATCH  /api/averias/{id}/   — cambiar estado (solo TEC, DIR)
+    DELETE /api/averias/{id}/   — eliminar (DIR, OPE)
     """
 
     queryset = Averia.objects.all()
     pagination_class = VehiculoPagination
-    permission_classes = [CanCreateAveria]
+    permission_classes = [CanManageAveria]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['vehiculo', 'nivel_urgencia', 'estado']
 
     def get_serializer_class(self):
         if self.action == 'create':
             return AveriaCreateSerializer
-        if self.action in ('update', 'partial_update'):
+        if self.action == 'update':
+            return AveriaFullEditSerializer
+        if self.action == 'partial_update':
             return AveriaUpdateSerializer
         return AveriaSerializer
 
     def get_queryset(self):
         return Averia.objects.all().select_related('vehiculo').order_by('id')
+
+    def perform_create(self, serializer):
+        serializer.save(creado_por=self.request.user)
+
+    def create(self, request, *args, **kwargs):
+        """Override to return full read serializer data after creation."""
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        read_serializer = AveriaSerializer(serializer.instance)
+        return Response(read_serializer.data, status=status.HTTP_201_CREATED)
 
     def partial_update(self, request, *args, **kwargs):
         """Only 'estado' field is allowed for PATCH."""

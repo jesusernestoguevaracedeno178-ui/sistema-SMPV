@@ -144,3 +144,53 @@ export async function updateAveriaStatus(
   const updated: AveriaApiItem = await response.json();
   return mapApiItem(updated);
 }
+
+/**
+ * Full-edit an averia via PUT request (DIR/OPE only).
+ */
+export async function updateAveria(
+  id: number,
+  data: CreateAveriaParams & { estado?: AveriaStatus },
+  token: string,
+): Promise<Averia> {
+  const response = await fetch(`${API_URL}/api/averias/${id}/`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(
+      body.detail || body.message || "Error al actualizar la avería",
+    );
+  }
+
+  const updated: AveriaApiItem = await response.json();
+  return mapApiItem(updated);
+}
+
+/**
+ * Delete an averia via DELETE request (DIR/OPE only).
+ */
+export async function deleteAveria(
+  id: number,
+  token: string,
+): Promise<void> {
+  const response = await fetch(`${API_URL}/api/averias/${id}/`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(
+      body.detail || body.message || "Error al eliminar la avería",
+    );
+  }
+}

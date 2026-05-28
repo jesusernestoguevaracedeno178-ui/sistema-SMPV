@@ -5,8 +5,10 @@ import * as api from "@/lib/averias/api";
 
 // ── Mock API ────────────────────────────────────────────────────────
 const mockCreateAveria = vi.fn();
+const mockUpdateAveria = vi.fn();
 vi.mock("@/lib/averias/api", () => ({
   createAveria: (...args: unknown[]) => mockCreateAveria(...args),
+  updateAveria: (...args: unknown[]) => mockUpdateAveria(...args),
 }));
 
 const mockOnSave = vi.fn();
@@ -260,10 +262,183 @@ describe("AveriaForm", () => {
     fireEvent.submit(form!);
 
     await waitFor(() => {
-      const submitBtn = screen.getByRole("button", { name: /creando\.\.\./i });
+      const submitBtn = screen.getByRole("button", { name: /guardando\.\.\./i });
       expect(submitBtn).toBeDisabled();
     });
 
     resolvePromise({ id: 1 });
+  });
+
+  // ── Edit mode tests ───────────────────────────────────────────
+
+  it("renders edit mode with initial data pre-filled", async () => {
+    render(
+      <AveriaForm
+        {...defaultProps}
+        mode="edit"
+        initialData={{
+          id: 1,
+          vehiculo: 1,
+          vehiculo_matricula: "ABC123",
+          vehiculo_modelo: "Hilux",
+          nivel_urgencia: "alta",
+          nivel_urgencia_display: "Alta",
+          estado: "en_proceso",
+          estado_display: "En Proceso",
+          descripcion: "Fallo previo",
+          fecha_reporte: "2026-01-01",
+          creado_por: 1,
+          creado_por_nombre: "operador",
+          created_at: "2026-01-01T00:00:00Z",
+          updated_at: "2026-01-01T00:00:00Z",
+        }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/vehículo/i)).toHaveValue("1");
+    });
+    expect(screen.getByLabelText(/nivel de urgencia/i)).toHaveValue("alta");
+    expect(screen.getByLabelText(/descripción/i)).toHaveValue("Fallo previo");
+    // Estado field should be visible in edit mode
+    expect(screen.getByLabelText(/estado/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /guardar cambios/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("calls updateAveria in edit mode on submit", async () => {
+    mockUpdateAveria.mockResolvedValueOnce({ id: 1 });
+
+    render(
+      <AveriaForm
+        {...defaultProps}
+        mode="edit"
+        initialData={{
+          id: 1,
+          vehiculo: 1,
+          vehiculo_matricula: "ABC123",
+          vehiculo_modelo: "Hilux",
+          nivel_urgencia: "alta",
+          nivel_urgencia_display: "Alta",
+          estado: "en_proceso",
+          estado_display: "En Proceso",
+          descripcion: "Fallo previo",
+          fecha_reporte: "2026-01-01",
+          creado_por: 1,
+          creado_por_nombre: "operador",
+          created_at: "2026-01-01T00:00:00Z",
+          updated_at: "2026-01-01T00:00:00Z",
+        }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("ABC123 — Hilux")).toBeInTheDocument();
+    });
+
+    // Modify description
+    const descripcionInput = screen.getByLabelText(/descripción/i);
+    fireEvent.change(descripcionInput, { target: { value: "Editado" } });
+
+    // Submit
+    const form = document.querySelector("form");
+    expect(form).not.toBeNull();
+    fireEvent.submit(form!);
+
+    await waitFor(() => {
+      expect(mockUpdateAveria).toHaveBeenCalledWith(
+        1,
+        {
+          vehiculo: 1,
+          nivel_urgencia: "alta",
+          descripcion: "Editado",
+          estado: "en_proceso",
+        },
+        "test-token",
+      );
+    });
+  });
+
+  it("displays edit-specific error message on API failure", async () => {
+    mockUpdateAveria.mockRejectedValueOnce(
+      new Error("No tienes permiso para editar"),
+    );
+
+    render(
+      <AveriaForm
+        {...defaultProps}
+        mode="edit"
+        initialData={{
+          id: 1,
+          vehiculo: 1,
+          vehiculo_matricula: "ABC123",
+          vehiculo_modelo: "Hilux",
+          nivel_urgencia: "alta",
+          nivel_urgencia_display: "Alta",
+          estado: "en_proceso",
+          estado_display: "En Proceso",
+          descripcion: "Fallo",
+          fecha_reporte: "2026-01-01",
+          creado_por: 1,
+          creado_por_nombre: "operador",
+          created_at: "2026-01-01T00:00:00Z",
+          updated_at: "2026-01-01T00:00:00Z",
+        }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("ABC123 — Hilux")).toBeInTheDocument();
+    });
+
+    const form = document.querySelector("form");
+    expect(form).not.toBeNull();
+    fireEvent.submit(form!);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("No tienes permiso para editar"),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("calls onSave after successful edit", async () => {
+    mockUpdateAveria.mockResolvedValueOnce({ id: 1 });
+
+    render(
+      <AveriaForm
+        {...defaultProps}
+        mode="edit"
+        initialData={{
+          id: 1,
+          vehiculo: 1,
+          vehiculo_matricula: "ABC123",
+          vehiculo_modelo: "Hilux",
+          nivel_urgencia: "alta",
+          nivel_urgencia_display: "Alta",
+          estado: "en_proceso",
+          estado_display: "En Proceso",
+          descripcion: "Fallo",
+          fecha_reporte: "2026-01-01",
+          creado_por: 1,
+          creado_por_nombre: "operador",
+          created_at: "2026-01-01T00:00:00Z",
+          updated_at: "2026-01-01T00:00:00Z",
+        }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("ABC123 — Hilux")).toBeInTheDocument();
+    });
+
+    const form = document.querySelector("form");
+    expect(form).not.toBeNull();
+    fireEvent.submit(form!);
+
+    await waitFor(() => {
+      expect(mockOnSave).toHaveBeenCalledOnce();
+    });
   });
 });

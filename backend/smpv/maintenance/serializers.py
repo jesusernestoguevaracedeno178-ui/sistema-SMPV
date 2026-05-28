@@ -235,22 +235,27 @@ class VehiculoSimpleSerializer(serializers.ModelSerializer):
 
 
 class AveriaSerializer(serializers.ModelSerializer):
-    """Read serializer for Averia — includes display and nested fields."""
+    """Read serializer for Averia — includes display, nested fields, and creator info."""
 
     vehiculo_matricula = serializers.CharField(source='vehiculo.matricula', read_only=True)
+    vehiculo_modelo = serializers.CharField(source='vehiculo.modelo', read_only=True)
     nivel_urgencia_display = serializers.CharField(
         source='get_nivel_urgencia_display', read_only=True,
     )
     estado_display = serializers.CharField(source='get_estado_display', read_only=True)
+    creado_por_nombre = serializers.CharField(
+        source='creado_por.username', read_only=True, allow_null=True,
+    )
 
     class Meta:
         model = Averia
         fields = [
-            'id', 'vehiculo', 'vehiculo_matricula', 'nivel_urgencia',
-            'nivel_urgencia_display', 'estado', 'estado_display',
-            'descripcion', 'fecha_reporte',
+            'id', 'vehiculo', 'vehiculo_matricula', 'vehiculo_modelo',
+            'nivel_urgencia', 'nivel_urgencia_display', 'estado',
+            'estado_display', 'descripcion', 'fecha_reporte',
+            'creado_por', 'creado_por_nombre', 'created_at', 'updated_at',
         ]
-        read_only_fields = ['fecha_reporte']
+        read_only_fields = ['fecha_reporte', 'creado_por', 'created_at', 'updated_at']
 
 
 class AveriaCreateSerializer(serializers.ModelSerializer):
@@ -267,6 +272,14 @@ class AveriaUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Averia
         fields = ['estado']
+
+
+class AveriaFullEditSerializer(serializers.ModelSerializer):
+    """PUT serializer — allows full edit of all writable fields."""
+
+    class Meta:
+        model = Averia
+        fields = ['vehiculo', 'nivel_urgencia', 'descripcion', 'estado']
 
 
 # ─── Alerta Preventiva Serializers ──────────────────────────────────────
@@ -395,6 +408,8 @@ class InformeMantenimientoSerializer(serializers.ModelSerializer):
     - `tecnico` is nested read-only (auto-set on create).
     - `created_by` is nested read-only (auto-set on create).
     - `alerta_preventiva` is writable but not required (PUT/PATCH may omit).
+    - `estado` is read-write with default 'en_curso'.
+    - `estado_display` is read-only human-readable label.
     """
 
     vehiculo_info = VehiculoSimpleSerializer(
@@ -402,17 +417,22 @@ class InformeMantenimientoSerializer(serializers.ModelSerializer):
     )
     tecnico = UserBasicSerializer(read_only=True)
     created_by = UserBasicSerializer(read_only=True)
+    estado_display = serializers.CharField(
+        source='get_estado_display', read_only=True,
+    )
 
     solicitud_extraccion = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = InformeMantenimiento
-        fields = ['id', 'alerta_preventiva', 'tecnico', 'observaciones',
+        fields = ['id', 'alerta_preventiva', 'tecnico', 'estado',
+                  'estado_display', 'observaciones',
                   'fecha_mantenimiento', 'created_by', 'vehiculo_info',
                   'solicitud_extraccion']
         read_only_fields = ['id', 'tecnico', 'created_by']
         extra_kwargs = {
             'alerta_preventiva': {'required': False},
+            'estado': {'required': False},
         }
 
     def get_solicitud_extraccion(self, obj):
@@ -420,6 +440,55 @@ class InformeMantenimientoSerializer(serializers.ModelSerializer):
         if solicitud is None:
             return None
         return SolicitudExtraccionInfoSerializer(solicitud).data
+
+
+class InformeProgresoSerializer(serializers.ModelSerializer):
+    """PATCH-only serializer for InformeMantenimiento progress updates.
+
+    Only allows updating `estado` and `observaciones`.
+    """
+
+    class Meta:
+        model = InformeMantenimiento
+        fields = ['estado', 'observaciones']
+        extra_kwargs = {
+            'estado': {'required': False},
+            'observaciones': {'required': False},
+        }
+
+
+class SolicitudExtraccionCreateSerializer(serializers.Serializer):
+    """Serializer for creating a SolicitudExtraccion with piezas.
+
+    Accepts:
+        piezas: list of {pieza_id: int, cantidad_solicitada: int}
+    """
+
+    piezas = serializers.ListField(
+        child=serializers.DictField(),
+        allow_empty=False,
+    )
+
+    def validate_piezas(self, value):
+        seen_pieza_ids = set()
+        for item in value:
+            pieza_id = item.get('pieza_id')
+            cantidad = item.get('cantidad_solicitada', 0)
+
+            if not pieza_id:
+                raise serializers.ValidationError(
+                    "Cada pieza debe tener un 'pieza_id'."
+                )
+            if cantidad <= 0:
+                raise serializers.ValidationError(
+                    "La cantidad solicitada debe ser mayor a cero."
+                )
+            if pieza_id in seen_pieza_ids:
+                raise serializers.ValidationError(
+                    f"La pieza con id {pieza_id} está duplicada."
+                )
+            seen_pieza_ids.add(pieza_id)
+        return value
 
 
 # ─── Reliability / PeriodoMantenimiento Serializers ─────────────────────

@@ -62,6 +62,28 @@ class AveriaAPITest(APITestCase):
         response = self.client.get(self.LIST_URL)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
+    def test_unauthenticated_put_returns_401(self):
+        """PUT /api/averias/:id/ without auth returns 401."""
+        averia = self.averias[0]
+        payload = {
+            "vehiculo": self.vehiculo.id,
+            "nivel_urgencia": "baja",
+            "descripcion": "Sin auth",
+            "estado": "reportada",
+        }
+        response = self.client.put(
+            self.DETAIL_URL.format(pk=averia.id),
+            payload,
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_unauthenticated_delete_returns_401(self):
+        """DELETE /api/averias/:id/ without auth returns 401."""
+        averia = self.averias[0]
+        response = self.client.delete(self.DETAIL_URL.format(pk=averia.id))
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
     # ── GET: all roles allowed ──────────────────────────────────────
 
     def test_get_director_returns_200(self):
@@ -235,3 +257,187 @@ class AveriaAPITest(APITestCase):
         payload = {"vehiculo": self.vehiculo.id}
         response = self.client.post(self.LIST_URL, payload, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    # ── PUT full-edit: DIRECTOR, OPERADOR allowed ────────────────
+
+    def test_put_director_full_edit_success(self):
+        """DIRECTOR can full-edit all fields of an averia."""
+        self._auth(self.director)
+        averia = self.averias[0]
+        payload = {
+            "vehiculo": self.vehiculo.id,
+            "nivel_urgencia": "critica",
+            "descripcion": "Editado por director",
+            "estado": "en_proceso",
+        }
+        response = self.client.put(
+            self.DETAIL_URL.format(pk=averia.id),
+            payload,
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["nivel_urgencia"], "critica")
+        self.assertEqual(data["descripcion"], "Editado por director")
+        self.assertEqual(data["estado"], "en_proceso")
+        self.assertEqual(data["vehiculo"], self.vehiculo.id)
+
+    def test_put_operador_full_edit_success(self):
+        """OPERADOR can full-edit all fields of an averia."""
+        self._auth(self.operador)
+        averia = self.averias[1]
+        payload = {
+            "vehiculo": self.vehiculo.id,
+            "nivel_urgencia": "alta",
+            "descripcion": "Editado por operador",
+            "estado": "reportada",
+        }
+        response = self.client.put(
+            self.DETAIL_URL.format(pk=averia.id),
+            payload,
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["nivel_urgencia"], "alta")
+        self.assertEqual(data["descripcion"], "Editado por operador")
+
+    def test_put_tecnico_returns_403(self):
+        """TECNICO cannot full-edit an averia."""
+        self._auth(self.tecnico)
+        averia = self.averias[2]
+        payload = {
+            "vehiculo": self.vehiculo.id,
+            "nivel_urgencia": "alta",
+            "descripcion": "Intento de técnico",
+            "estado": "en_proceso",
+        }
+        response = self.client.put(
+            self.DETAIL_URL.format(pk=averia.id),
+            payload,
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_put_economico_returns_403(self):
+        """ECONOMICO cannot full-edit an averia."""
+        self._auth(self.economico)
+        averia = self.averias[3]
+        payload = {
+            "vehiculo": self.vehiculo.id,
+            "nivel_urgencia": "alta",
+            "descripcion": "Intento de económico",
+            "estado": "en_proceso",
+        }
+        response = self.client.put(
+            self.DETAIL_URL.format(pk=averia.id),
+            payload,
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_put_non_existent_returns_404(self):
+        """PUT on non-existent averia returns 404."""
+        self._auth(self.director)
+        payload = {
+            "vehiculo": self.vehiculo.id,
+            "nivel_urgencia": "baja",
+            "descripcion": "No existe",
+            "estado": "reportada",
+        }
+        response = self.client.put(
+            self.DETAIL_URL.format(pk=9999),
+            payload,
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_put_invalid_payload_returns_400(self):
+        """PUT with invalid data returns 400."""
+        self._auth(self.director)
+        averia = self.averias[4]
+        payload = {"nivel_urgencia": "invalido"}
+        response = self.client.put(
+            self.DETAIL_URL.format(pk=averia.id),
+            payload,
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    # ── DELETE: DIRECTOR, OPERADOR allowed ───────────────────────
+
+    def test_delete_director_returns_204(self):
+        """DIRECTOR can delete an averia."""
+        self._auth(self.director)
+        averia = self.averias[5]
+        response = self.client.delete(self.DETAIL_URL.format(pk=averia.id))
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_delete_operador_returns_204(self):
+        """OPERADOR can delete an averia."""
+        self._auth(self.operador)
+        a = Averia.objects.create(
+            vehiculo=self.vehiculo,
+            nivel_urgencia="baja",
+            descripcion="Para borrar por operador",
+        )
+        response = self.client.delete(self.DETAIL_URL.format(pk=a.id))
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_delete_tecnico_returns_403(self):
+        """TECNICO cannot delete an averia."""
+        self._auth(self.tecnico)
+        averia = self.averias[6]
+        response = self.client.delete(self.DETAIL_URL.format(pk=averia.id))
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_delete_economico_returns_403(self):
+        """ECONOMICO cannot delete an averia."""
+        self._auth(self.economico)
+        averia = self.averias[7]
+        response = self.client.delete(self.DETAIL_URL.format(pk=averia.id))
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_delete_non_existent_returns_404(self):
+        """DELETE on non-existent averia returns 404."""
+        self._auth(self.director)
+        response = self.client.delete(self.DETAIL_URL.format(pk=9999))
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    # ── creado_por and vehiculo_modelo in responses ─────────────
+
+    def test_retrieve_includes_creado_por_and_vehiculo_modelo(self):
+        """GET /api/averias/:id/ includes creado_por and vehiculo_modelo."""
+        self._auth(self.director)
+        averia = self.averias[0]
+        response = self.client.get(self.DETAIL_URL.format(pk=averia.id))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertIn("creado_por", data)
+        self.assertIn("vehiculo_modelo", data)
+        self.assertIn("creado_por_nombre", data)
+
+    def test_list_includes_creado_por_and_vehiculo_modelo(self):
+        """GET /api/averias/ includes creado_por and vehiculo_modelo in results."""
+        self._auth(self.director)
+        response = self.client.get(self.LIST_URL)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        for item in data["results"]:
+            with self.subTest(item=item["id"]):
+                self.assertIn("creado_por", item)
+                self.assertIn("vehiculo_modelo", item)
+
+    def test_creado_por_auto_set_on_create(self):
+        """POST sets creado_por to the authenticated user."""
+        self._auth(self.operador)
+        payload = {
+            "vehiculo": self.vehiculo.id,
+            "nivel_urgencia": "media",
+            "descripcion": "Probar creado_por",
+        }
+        response = self.client.post(self.LIST_URL, payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        data = response.json()
+        self.assertEqual(data["creado_por"], self.operador.id)
+        self.assertEqual(data["creado_por_nombre"], self.operador.username)

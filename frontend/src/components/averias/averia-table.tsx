@@ -5,6 +5,8 @@ import {
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 import { UrgenciaBadge } from "./urgencia-badge";
 import { EstadoBadge } from "./estado-badge";
@@ -17,6 +19,9 @@ export interface AveriaTableProps {
   totalPages: number;
   onPageChange: (page: number) => void;
   onStatusChange: (averia: Averia, newStatus: AveriaStatus) => void;
+  canManage?: boolean;
+  onEdit?: (averia: Averia) => void;
+  onDelete?: (averia: Averia) => void;
 }
 
 interface ColumnDef {
@@ -81,6 +86,9 @@ export function AveriaTable({
   totalPages,
   onPageChange,
   onStatusChange,
+  canManage = false,
+  onEdit,
+  onDelete,
 }: AveriaTableProps) {
   const [isMobile, setIsMobile] = useState(false);
 
@@ -187,17 +195,41 @@ export function AveriaTable({
                       {averia.creado_por_nombre || "—"}
                     </td>
                     <td className="px-3 py-3">
-                      {nextStatus && (
-                        <button
-                          type="button"
-                          onClick={() => onStatusChange(averia, nextStatus)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium
-                            bg-accent-blue/10 text-accent-blue rounded-lg hover:bg-accent-blue/20
-                            transition-all"
-                        >
-                          {STATUS_ACTION_LABEL[averia.estado]}
-                        </button>
-                      )}
+                      <div className="flex items-center gap-1.5">
+                        {nextStatus && (
+                          <button
+                            type="button"
+                            onClick={() => onStatusChange(averia, nextStatus)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium
+                              bg-accent-blue/10 text-accent-blue rounded-lg hover:bg-accent-blue/20
+                              transition-all"
+                          >
+                            {STATUS_ACTION_LABEL[averia.estado]}
+                          </button>
+                        )}
+                        {canManage && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => onEdit?.(averia)}
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-lg
+                                text-text-dim hover:text-accent-blue hover:bg-accent-blue/10 transition-all"
+                              aria-label={`Editar avería ${averia.id}`}
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onDelete?.(averia)}
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-lg
+                                text-text-dim hover:text-rose-400 hover:bg-rose-500/10 transition-all"
+                              aria-label={`Eliminar avería ${averia.id}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );
@@ -237,6 +269,28 @@ export function AveriaTable({
                     >
                       {STATUS_ACTION_LABEL[averia.estado]}
                     </button>
+                  )}
+                  {canManage && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onEdit?.(averia)}
+                        className="inline-flex items-center justify-center w-7 h-7 rounded-lg
+                          text-text-dim hover:text-accent-blue hover:bg-accent-blue/10 transition-all"
+                        aria-label={`Editar avería ${averia.id}`}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDelete?.(averia)}
+                        className="inline-flex items-center justify-center w-7 h-7 rounded-lg
+                          text-text-dim hover:text-rose-400 hover:bg-rose-500/10 transition-all"
+                        aria-label={`Eliminar avería ${averia.id}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   )}
                 </div>
 

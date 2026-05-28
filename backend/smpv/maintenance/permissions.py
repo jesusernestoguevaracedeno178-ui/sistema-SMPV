@@ -46,11 +46,13 @@ class CanManagePieza(BasePermission):
         ]
 
 
-class CanCreateAveria(BasePermission):
+class CanManageAveria(BasePermission):
     """
     GET: any authenticated user
     POST: OPERADOR, TECNICO, DIRECTOR (NOT ECONOMICO)
-    PATCH: only TECNICO and DIRECTOR
+    PUT: DIRECTOR, OPERADOR (full-edit)
+    PATCH: only TECNICO and DIRECTOR (estado-only)
+    DELETE: DIRECTOR, OPERADOR
     """
 
     def has_permission(self, request, view):
@@ -65,6 +67,12 @@ class CanCreateAveria(BasePermission):
                 Usuario.Rol.OPERADOR,
                 Usuario.Rol.TECNICO,
                 Usuario.Rol.DIRECTOR,
+            ]
+
+        if request.method in ('PUT', 'DELETE'):
+            return request.user.rol in [
+                Usuario.Rol.DIRECTOR,
+                Usuario.Rol.OPERADOR,
             ]
 
         if request.method == 'PATCH':
