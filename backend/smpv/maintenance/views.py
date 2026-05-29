@@ -374,8 +374,9 @@ class AveriaViewSet(mixins.CreateModelMixin,
     queryset = Averia.objects.all()
     pagination_class = VehiculoPagination
     permission_classes = [CanManageAveria]
-    filter_backends = [DjangoFilterBackend]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_fields = ['vehiculo', 'nivel_urgencia', 'estado']
+    search_fields = ['descripcion', 'vehiculo__matricula']
 
     def get_serializer_class(self):
         if self.action == 'create':

@@ -441,3 +441,51 @@ class AveriaAPITest(APITestCase):
         data = response.json()
         self.assertEqual(data["creado_por"], self.operador.id)
         self.assertEqual(data["creado_por_nombre"], self.operador.username)
+
+    # ── SearchFilter ─────────────────────────────────────────────────
+
+    def test_search_por_descripcion_filtra_resultados(self):
+        """GET /api/averias/?search=<term> filters by descripcion."""
+        self._auth(self.director)
+        # Create averias with distinct descripciones beyond the 25 fixtures
+        Averia.objects.create(
+            vehiculo=self.vehiculo,
+            nivel_urgencia="baja",
+            descripcion="Fallo en el motor principal",
+        )
+        Averia.objects.create(
+            vehiculo=self.vehiculo,
+            nivel_urgencia="baja",
+            descripcion="Freno delantero desgastado",
+        )
+        response = self.client.get(self.LIST_URL, {"search": "motor"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        results = data["results"]
+        # Only one averia has "motor" in its descripcion
+        self.assertEqual(len(results), 1)
+        self.assertIn("motor", results[0]["descripcion"].lower())
+
+    def test_search_por_matricula_filtra_resultados(self):
+        """GET /api/averias/?search=<matricula> filters by vehiculo__matricula."""
+        self._auth(self.director)
+        otra_vehiculo = Vehiculo.objects.create(
+            matricula="XYZ-9876",
+            modelo="Otro",
+            brand="Test",
+            estado="activo",
+            operador=self.operador,
+        )
+        # Create an averia tied to the other vehicle
+        Averia.objects.create(
+            vehiculo=otra_vehiculo,
+            nivel_urgencia="alta",
+            descripcion="Avería en vehículo distinto",
+        )
+        response = self.client.get(self.LIST_URL, {"search": "XYZ-9876"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        results = data["results"]
+        # Only one averia belongs to that vehicle
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["vehiculo"], otra_vehiculo.id)
