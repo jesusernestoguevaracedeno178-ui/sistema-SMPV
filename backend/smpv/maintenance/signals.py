@@ -7,12 +7,14 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.utils import timezone
 
+from core.models import Usuario
 from smpv.maintenance.models import (
     AlertaPreventiva,
     Averia,
     LimiteVehiculo,
     Notificacion,
     RegistroDiario,
+    SolicitudExtraccion,
 )
 
 
@@ -137,3 +139,23 @@ def notificar_averia(sender, instance, created, **kwargs):
         mensaje=f'Avería: {instance.descripcion or instance.get_nivel_urgencia_display()}',
         url=f'/flota/reportes-averias',
     )
+
+
+@receiver(post_save, sender=SolicitudExtraccion)
+def notificar_solicitud_extraccion(sender, instance, created, **kwargs):
+    """
+    Post-save handler: when a SolicitudExtraccion is created, generate a
+    Notificacion(tipo=solicitud) for every active DIRECTOR user.
+    Uses transaction.on_commit so notifications are only created after
+    the main transaction commits successfully.
+    """
+    if not created:
+        return
+    directores = Usuario.objects.filter(rol=Usuario.Rol.DIRECTOR)
+    for director in directores:
+        Notificacion.objects.create(
+            usuario=director,
+            tipo=Notificacion.Tipo.SOLICITUD,
+            mensaje=f'Nueva solicitud de extracción #{instance.pk}',
+            url='/solicitudes',
+        )

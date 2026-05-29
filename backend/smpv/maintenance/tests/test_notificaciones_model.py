@@ -64,6 +64,15 @@ class NotificacionModelTest(TestCase):
         )
         self.assertEqual(n.tipo, Notificacion.Tipo.SISTEMA)
 
+    def test_tipo_solicitud_is_valid(self):
+        """tipo='solicitud' is stored and retrievable."""
+        n = Notificacion.objects.create(
+            usuario=self.usuario,
+            tipo=Notificacion.Tipo.SOLICITUD,
+            mensaje="Solicitud notification",
+        )
+        self.assertEqual(n.tipo, Notificacion.Tipo.SOLICITUD)
+
     def test_invalid_tipo_raises_validation_error(self):
         """Setting tipo to an invalid value must raise ValidationError."""
         n = Notificacion(

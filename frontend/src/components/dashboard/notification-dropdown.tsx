@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Bell, X, AlertTriangle, Wrench, FileText, Info } from "lucide-react";
+import { Bell, X, AlertTriangle, Wrench, FileText, Info, ClipboardList } from "lucide-react";
 import Link from "next/link";
 import type { NotificationItem } from "@/lib/dashboard/types";
 
@@ -16,6 +16,7 @@ const TIPO_ICONS: Record<string, typeof Bell> = {
   alerta: AlertTriangle,
   averia: Wrench,
   informe: FileText,
+  solicitud: ClipboardList,
   sistema: Info,
 };
 

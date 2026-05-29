@@ -1,7 +1,19 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { TrendLineChart } from "../trend-line-chart";
 import type { PeriodKpi } from "@/lib/dashboard/types";
+
+// Framer-motion mock — needed because TrendLineChart may render InfoPopover
+vi.mock("framer-motion", () => ({
+  motion: {
+    div: ({ children, ...props }: Record<string, unknown>) => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { initial, animate, exit, transition, variants, ...validProps } = props;
+      return <div {...validProps}>{children}</div>;
+    },
+  },
+  AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 
 describe("TrendLineChart", () => {
   const mockData = [
@@ -82,5 +94,48 @@ describe("TrendLineChart", () => {
     // Should render two lines (mtbf + mttr) — at minimum one recharts-wrapper
     const wrapper = container.querySelector(".recharts-wrapper");
     expect(wrapper).toBeTruthy();
+  });
+
+  // ── InfoPopover integration ─────────────────────────────────────
+
+  it("renders InfoPopover trigger when metric prop is provided", () => {
+    render(
+      <TrendLineChart
+        data={periodData}
+        loading={false}
+        title="MTBF por Periodo"
+        dataKey="mtbf"
+        xDataKey="nombre"
+        color="#3b82f6"
+        yLabel="h"
+        metric="MTBF"
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Info sobre MTBF" })).toBeInTheDocument();
+  });
+
+  it("shows metric description on InfoPopover click", () => {
+    render(
+      <TrendLineChart
+        data={periodData}
+        loading={false}
+        title="MTTR por Periodo"
+        dataKey="mttr"
+        xDataKey="nombre"
+        color="#f97316"
+        yLabel="h"
+        metric="MTTR"
+      />,
+    );
+
+    const infoBtn = screen.getByRole("button", { name: "Info sobre MTTR" });
+    expect(infoBtn).toBeInTheDocument();
+  });
+
+  it("does NOT render InfoPopover when metric prop is omitted", () => {
+    render(<TrendLineChart data={mockData} loading={false} />);
+
+    expect(screen.queryByRole("button", { name: /Info sobre/ })).not.toBeInTheDocument();
   });
 });

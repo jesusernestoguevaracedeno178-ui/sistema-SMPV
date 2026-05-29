@@ -242,6 +242,7 @@ class Notificacion(models.Model):
         ALERTA = 'alerta', 'Alerta'
         AVERIA = 'averia', 'Avería'
         INFORME = 'informe', 'Informe'
+        SOLICITUD = 'solicitud', 'Solicitud'
         SISTEMA = 'sistema', 'Sistema'
 
     usuario = models.ForeignKey(

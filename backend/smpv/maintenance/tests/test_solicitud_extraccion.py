@@ -429,7 +429,7 @@ class SolicitudExtraccionAprobacionTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_retrieve_includes_piezas(self):
-        """Detail response includes piezas array with codigo, descripcion, cantidad."""
+        """Detail response includes piezas array with codigo, descripcion, cantidad_solicitada."""
         self._auth(self.director)
         response = self.client.get(
             self.DETAIL_URL.format(pk=self.solicitud_pendiente_1.id),
@@ -440,7 +440,7 @@ class SolicitudExtraccionAprobacionTest(APITestCase):
         pieza = data["piezas"][0]
         self.assertIn("codigo", pieza)
         self.assertIn("descripcion", pieza)
-        self.assertIn("cantidad", pieza)
+        self.assertIn("cantidad_solicitada", pieza)
 
     def test_retrieve_includes_tecnico(self):
         """Detail response includes tecnico object with id and username."""

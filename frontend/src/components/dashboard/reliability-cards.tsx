@@ -2,6 +2,8 @@
 
 import type { GlobalIndicators } from "@/lib/dashboard/types";
 import { Clock, Wrench, CheckCircle } from "lucide-react";
+import { InfoPopover } from "@/components/ui/info-popover";
+import type { MetricKey } from "@/components/ui/info-popover";
 
 export interface ReliabilityCardsProps {
   data: GlobalIndicators | null;
@@ -45,13 +47,21 @@ export function ReliabilityCards({ data, loading }: ReliabilityCardsProps) {
 
   if (!data) return null;
 
-  const cards = [
+  const cards: {
+    label: string;
+    value: string;
+    icon: React.ComponentType<{ className?: string }>;
+    color: string;
+    bgColor: string;
+    metric: MetricKey;
+  }[] = [
     {
       label: "MTBF Global",
       value: formatValue(data.mtbf),
       icon: Clock,
       color: "text-accent-cyan",
       bgColor: "bg-cyan-500/10",
+      metric: "MTBF",
     },
     {
       label: "MTTR Global",
@@ -59,6 +69,7 @@ export function ReliabilityCards({ data, loading }: ReliabilityCardsProps) {
       icon: Wrench,
       color: "text-amber-400",
       bgColor: "bg-amber-500/10",
+      metric: "MTTR",
     },
     {
       label: "Disponibilidad Global",
@@ -69,6 +80,7 @@ export function ReliabilityCards({ data, loading }: ReliabilityCardsProps) {
       icon: CheckCircle,
       color: "text-emerald-400",
       bgColor: "bg-emerald-500/10",
+      metric: "Disponibilidad",
     },
   ];
 
@@ -84,7 +96,10 @@ export function ReliabilityCards({ data, loading }: ReliabilityCardsProps) {
           >
             <div className="flex items-start justify-between">
               <div className="space-y-1 flex-1 min-w-0">
-                <p className="text-sm text-text-muted font-medium truncate">{card.label}</p>
+                <div className="flex items-center gap-1.5">
+                  <p className="text-sm text-text-muted font-medium truncate">{card.label}</p>
+                  <InfoPopover metric={card.metric} />
+                </div>
                 <p className="text-3xl font-bold text-text-primary tabular-nums">
                   {card.value}
                 </p>

@@ -163,6 +163,38 @@ describe("NotificationDropdown", () => {
       const icons = screen.getAllByTestId("notification-icon");
       expect(icons).toHaveLength(3);
     });
+
+    it("renders solicitud notification with an icon", () => {
+      const solicitudNotif: NotificationItem = {
+        id: 4,
+        tipo: "solicitud",
+        mensaje: "Nueva solicitud de extracción #1",
+        url: "/solicitudes",
+        leida: false,
+        fecha_creacion: new Date().toISOString(),
+      };
+      renderDropdown([...mockNotifications, solicitudNotif]);
+
+      const icons = screen.getAllByTestId("notification-icon");
+      expect(icons).toHaveLength(4);
+      expect(screen.getByText("Nueva solicitud de extracción #1")).toBeInTheDocument();
+    });
+
+    it("uses Bell fallback for unknown tipo", () => {
+      const unknownNotif: NotificationItem = {
+        id: 5,
+        tipo: "unknown" as NotificationItem["tipo"],
+        mensaje: "Unknown type notification",
+        url: "/unknown",
+        leida: false,
+        fecha_creacion: new Date().toISOString(),
+      };
+      renderDropdown([...mockNotifications, unknownNotif]);
+
+      const icons = screen.getAllByTestId("notification-icon");
+      expect(icons).toHaveLength(4);
+      expect(screen.getByText("Unknown type notification")).toBeInTheDocument();
+    });
   });
 
   describe("Footer", () => {

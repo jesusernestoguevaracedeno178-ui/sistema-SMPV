@@ -89,7 +89,7 @@ export interface DashboardApiError {
 /** A single notification from the backend API */
 export interface NotificationItem {
   id: number;
-  tipo: "alerta" | "averia" | "informe" | "sistema";
+  tipo: "alerta" | "averia" | "informe" | "sistema" | "solicitud";
   mensaje: string;
   url: string;
   leida: boolean;

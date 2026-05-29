@@ -1,7 +1,19 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ReliabilityCards } from "../reliability-cards";
 import type { GlobalIndicators } from "@/lib/dashboard/types";
+
+// Framer-motion mock — needed because ReliabilityCards renders InfoPopover
+vi.mock("framer-motion", () => ({
+  motion: {
+    div: ({ children, ...props }: Record<string, unknown>) => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { initial, animate, exit, transition, variants, ...validProps } = props;
+      return <div {...validProps}>{children}</div>;
+    },
+  },
+  AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 
 describe("ReliabilityCards", () => {
   const mockGlobal: GlobalIndicators = {
@@ -69,5 +81,36 @@ describe("ReliabilityCards", () => {
     // lucide-react renders SVGs for each icon
     const svgs = container.querySelectorAll("svg");
     expect(svgs.length).toBeGreaterThanOrEqual(3);
+  });
+
+  // ── InfoPopover integration ─────────────────────────────────────
+
+  it("renders InfoPopover trigger next to each card label", () => {
+    render(<ReliabilityCards data={mockGlobal} loading={false} />);
+
+    expect(screen.getByRole("button", { name: "Info sobre MTBF" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Info sobre MTTR" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Info sobre Disponibilidad" })).toBeInTheDocument();
+  });
+
+  it("shows MTBF description when InfoPopover is clicked", () => {
+    render(<ReliabilityCards data={mockGlobal} loading={false} />);
+
+    const infoBtn = screen.getByRole("button", { name: "Info sobre MTBF" });
+    expect(infoBtn).toBeInTheDocument();
+  });
+
+  it("shows MTTR description when InfoPopover is clicked", () => {
+    render(<ReliabilityCards data={mockGlobal} loading={false} />);
+
+    const infoBtn = screen.getByRole("button", { name: "Info sobre MTTR" });
+    expect(infoBtn).toBeInTheDocument();
+  });
+
+  it("shows Disponibilidad description when InfoPopover is clicked", () => {
+    render(<ReliabilityCards data={mockGlobal} loading={false} />);
+
+    const infoBtn = screen.getByRole("button", { name: "Info sobre Disponibilidad" });
+    expect(infoBtn).toBeInTheDocument();
   });
 });

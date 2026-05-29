@@ -140,6 +140,7 @@ function DashboardHome() {
             xDataKey="nombre"
             color="#3b82f6"
             yLabel="h"
+            metric="MTBF"
           />
           <TrendLineChart
             data={reliabilityData?.periods ?? []}
@@ -149,6 +150,7 @@ function DashboardHome() {
             xDataKey="nombre"
             color="#f97316"
             yLabel="h"
+            metric="MTTR"
           />
           <TrendLineChart
             data={reliabilityData?.periods ?? []}
@@ -158,6 +160,7 @@ function DashboardHome() {
             xDataKey="nombre"
             color="#22c55e"
             yLabel="%"
+            metric="Disponibilidad"
           />
         </div>
         <ReliabilityCards

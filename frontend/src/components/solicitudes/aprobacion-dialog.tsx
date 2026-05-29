@@ -131,6 +131,50 @@ export function AprobacionDialog({
             </div>
           </div>
 
+          {/* Piezas table */}
+          {solicitud.piezas && solicitud.piezas.length > 0 && (
+            <div>
+              <p className="text-text-muted text-xs uppercase tracking-wider mb-2">
+                Piezas solicitadas
+              </p>
+              <div className="overflow-x-auto rounded-lg border border-border-subtle">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-bg-elevated border-b border-border-subtle">
+                      <th className="px-3 py-2 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                        Código
+                      </th>
+                      <th className="px-3 py-2 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
+                        Descripción
+                      </th>
+                      <th className="px-3 py-2 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
+                        Cantidad
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {solicitud.piezas.map((pieza, idx) => (
+                      <tr
+                        key={idx}
+                        className="border-b border-border-subtle last:border-b-0"
+                      >
+                        <td className="px-3 py-2 text-text-primary font-mono text-xs">
+                          {pieza.codigo}
+                        </td>
+                        <td className="px-3 py-2 text-text-primary/80">
+                          {pieza.descripcion}
+                        </td>
+                        <td className="px-3 py-2 text-text-primary font-medium text-right">
+                          {pieza.cantidad_solicitada}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           <div>
             <p className="text-text-muted text-xs uppercase tracking-wider mb-1">
               Fecha de solicitud

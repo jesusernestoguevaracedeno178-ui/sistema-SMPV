@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth/context";
 import { canManage } from "@/components/auth/route-guard";
 import {
   fetchSolicitudes,
+  fetchSolicitud,
   aprobarSolicitud,
   rechazarSolicitud,
 } from "@/lib/solicitudes/api";
@@ -148,13 +149,25 @@ export default function SolicitudesPage() {
   );
 
   const handleSelectSolicitud = useCallback(
-    (solicitud: SolicitudExtraccion) => {
+    async (solicitud: SolicitudExtraccion) => {
       // Only open dialog for pendiente solicitudes if user is director
-      if (isDirector && solicitud.estado === "pendiente") {
-        setSelectedSolicitud(solicitud);
+      if (!isDirector || solicitud.estado !== "pendiente" || !token) return;
+
+      setDialogLoading(true);
+      try {
+        const detail = await fetchSolicitud(solicitud.id, token);
+        setSelectedSolicitud(detail);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err
+            : new Error("Error al obtener detalle de la solicitud"),
+        );
+      } finally {
+        setDialogLoading(false);
       }
     },
-    [isDirector],
+    [isDirector, token],
   );
 
   return (

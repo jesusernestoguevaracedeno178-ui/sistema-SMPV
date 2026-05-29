@@ -334,7 +334,7 @@ class PiezaSolicitadaSerializer(serializers.Serializer):
     """Nested pieza within solicitud detail — flattened from SEP."""
     codigo = serializers.CharField(source='pieza.codigo')
     descripcion = serializers.CharField(source='pieza.descripcion')
-    cantidad = serializers.IntegerField(source='cantidad_solicitada')
+    cantidad_solicitada = serializers.IntegerField()
 
 
 class VehiculoSolicitudSerializer(serializers.Serializer):

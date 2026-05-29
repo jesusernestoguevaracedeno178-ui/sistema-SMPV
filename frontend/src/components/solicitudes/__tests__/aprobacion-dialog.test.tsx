@@ -193,4 +193,49 @@ describe("AprobacionDialog", () => {
     expect(screen.getByText("Pedro Gómez")).toBeInTheDocument();
     expect(screen.getByText("7 piezas")).toBeInTheDocument();
   });
+
+  describe("Piezas table", () => {
+    it("renders table with piezas when solicitud has piezas", () => {
+      const solicitudConPiezas = mockSolicitud({
+        piezas: [
+          { codigo: "PZ-001", descripcion: "Filtro de aceite", cantidad_solicitada: 3 },
+          { codigo: "PZ-002", descripcion: "Pastillas de freno", cantidad_solicitada: 1 },
+        ],
+      });
+
+      render(
+        <AprobacionDialog
+          {...defaultProps}
+          solicitud={solicitudConPiezas}
+        />,
+      );
+
+      // Column headers
+      expect(screen.getByText("Código")).toBeInTheDocument();
+      expect(screen.getByText("Descripción")).toBeInTheDocument();
+      expect(screen.getByText("Cantidad")).toBeInTheDocument();
+
+      // Data rows
+      expect(screen.getByText("PZ-001")).toBeInTheDocument();
+      expect(screen.getByText("Filtro de aceite")).toBeInTheDocument();
+      expect(screen.getByText("3")).toBeInTheDocument();
+      expect(screen.getByText("PZ-002")).toBeInTheDocument();
+      expect(screen.getByText("Pastillas de freno")).toBeInTheDocument();
+      expect(screen.getByText("1")).toBeInTheDocument();
+    });
+
+    it("does not render piezas table when solicitud has no piezas", () => {
+      const solicitudSinPiezas = mockSolicitud({ piezas: undefined });
+
+      render(
+        <AprobacionDialog
+          {...defaultProps}
+          solicitud={solicitudSinPiezas}
+        />,
+      );
+
+      expect(screen.queryByText("Código")).not.toBeInTheDocument();
+      expect(screen.queryByText("Cantidad")).not.toBeInTheDocument();
+    });
+  });
 });

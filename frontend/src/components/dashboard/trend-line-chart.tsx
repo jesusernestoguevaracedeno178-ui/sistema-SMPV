@@ -10,6 +10,8 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import { InfoPopover } from "@/components/ui/info-popover";
+import type { MetricKey } from "@/components/ui/info-popover";
 
 const CHART_BLUE = "#3b82f6";
 const CHART_ORANGE = "#f97316";
@@ -30,6 +32,7 @@ export interface TrendLineChartProps {
   dataKey?: string;
   color?: string;
   yLabel?: string;
+  metric?: MetricKey;
 }
 
 export function TrendLineChart({
@@ -40,6 +43,7 @@ export function TrendLineChart({
   dataKey,
   color,
   yLabel,
+  metric,
 }: TrendLineChartProps) {
   const isGeneric = dataKey !== undefined;
   const displayTitle = title ?? "Tendencia MTBF / MTTR";
@@ -56,7 +60,10 @@ export function TrendLineChart({
   if (!data || data.length === 0) {
     return (
       <div className="glass-card p-5">
-        <h3 className="text-sm font-medium text-text-muted mb-4">{displayTitle}</h3>
+        <div className="flex items-center gap-1.5 mb-4">
+          <h3 className="text-sm font-medium text-text-muted">{displayTitle}</h3>
+          {metric && <InfoPopover metric={metric} />}
+        </div>
         <div className="h-48 flex items-center justify-center">
           <p className="text-text-dim text-sm">Sin datos disponibles</p>
         </div>
@@ -69,7 +76,10 @@ export function TrendLineChart({
 
   return (
     <div className="glass-card p-5">
-      <h3 className="text-sm font-medium text-text-muted mb-4">{displayTitle}</h3>
+      <div className="flex items-center gap-1.5 mb-4">
+        <h3 className="text-sm font-medium text-text-muted">{displayTitle}</h3>
+        {metric && <InfoPopover metric={metric} />}
+      </div>
       <ResponsiveContainer width="100%" height={240}>
         <LineChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
