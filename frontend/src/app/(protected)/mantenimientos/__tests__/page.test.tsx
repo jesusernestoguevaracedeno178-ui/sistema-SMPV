@@ -20,6 +20,8 @@ vi.mock("@/lib/auth/context", () => ({
   useAuth: () => mockUseAuth(),
 }));
 
+// ── Shared test helpers ─────────────────────────────────────────────
+
 function buildApiItem(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     id: 1,
@@ -45,6 +47,85 @@ function buildApiResponse(
     previous: null,
     results,
   };
+}
+
+/** Build solicitud detail items from list items with solicitud_extraccion data. */
+function buildSolicitudesFromItems(listItems: Record<string, unknown>[]) {
+  return listItems
+    .filter((item) => (item as Record<string, unknown>).solicitud_extraccion)
+    .map((item) => {
+      const sol = (item as Record<string, unknown>)
+        .solicitud_extraccion as Record<string, unknown>;
+      return {
+        id: sol.id,
+        estado: sol.estado,
+        fecha_solicitud: sol.fecha_solicitud,
+        aprobacion: sol.aprobacion ?? null,
+        piezas: [
+          {
+            codigo: "P001",
+            descripcion: "Pieza de prueba",
+            cantidad_solicitada: 1,
+          },
+        ],
+      };
+    });
+}
+
+/** Build a smart fetch mock that returns different data based on URL. */
+function buildSmartFetch(listItems: Record<string, unknown>[]) {
+  const listResponse = buildApiResponse({ results: listItems });
+  const solicitudes = buildSolicitudesFromItems(listItems);
+
+  return vi.fn().mockImplementation((url: string) => {
+    // Notifications endpoint (Shell)
+    if (url.includes("/api/notificaciones/")) {
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ results: [], unread_count: 0 }),
+      });
+    }
+
+    // Solicitudes list endpoint: /api/informes/{id}/solicitudes/
+    if (url.includes("/solicitudes/")) {
+      return Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve({
+            count: solicitudes.length,
+            next: null,
+            previous: null,
+            results: solicitudes,
+          }),
+      });
+    }
+
+    // Single informe detail: /api/informes/{id}/
+    const detailMatch = url.match(/\/api\/informes\/(\d+)\/$/);
+    if (detailMatch) {
+      const detailId = Number(detailMatch[1]);
+      const item = listItems.find(
+        (r) => (r as Record<string, unknown>).id === detailId,
+      );
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve(item ?? listItems[0] ?? buildApiItem()),
+      });
+    }
+
+    // Informes list: /api/informes/?page=...
+    if (url.includes("/api/informes/")) {
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve(listResponse),
+      });
+    }
+
+    return Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({}),
+    });
+  });
 }
 
 describe("MantenimientosPage", () => {
@@ -271,7 +352,7 @@ describe("MantenimientosPage", () => {
   });
 });
 
-describe("MantenimientosPage — solicitud detail panel", () => {
+describe("MantenimientosPage — informe detail drawer", () => {
   function buildWithSolicitud(id: number, estado: string) {
     return buildApiItem({
       id,
@@ -283,7 +364,10 @@ describe("MantenimientosPage — solicitud detail panel", () => {
           estado === "aprobada" || estado === "rechazada"
             ? {
                 estado,
-                observaciones: estado === "aprobada" ? "Todo bien" : "Falta presupuesto",
+                observaciones:
+                  estado === "aprobada"
+                    ? "Todo bien"
+                    : "Falta presupuesto",
                 documento_url: null,
                 director_nombre: "Director Test",
                 fecha_decision: "2026-05-25",
@@ -296,7 +380,16 @@ describe("MantenimientosPage — solicitud detail panel", () => {
   beforeEach(() => {
     mockUseAuth.mockReturnValue({
       tokens: { access: "test-token", refresh: "refresh-token" },
-      user: { id: 1, rol: "tecnico", full_name: "Carlos", username: "tecnico1", email: "t@t.com", first_name: "Carlos", last_name: "García", rol_display: "Técnico" },
+      user: {
+        id: 1,
+        rol: "tecnico",
+        full_name: "Carlos",
+        username: "tecnico1",
+        email: "t@t.com",
+        first_name: "Carlos",
+        last_name: "García",
+        rol_display: "Técnico",
+      },
       isAuthenticated: true,
       isLoading: false,
       isValidating: false,
@@ -308,14 +401,8 @@ describe("MantenimientosPage — solicitud detail panel", () => {
     global.fetch = vi.fn();
   });
 
-  it("shows solicitud badge in detail panel when a row with solicitud is clicked", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve(
-          buildApiResponse({ results: [buildWithSolicitud(1, "pendiente")] }),
-        ),
-    });
+  it("opens drawer with drawer title when a row is clicked", async () => {
+    global.fetch = buildSmartFetch([buildWithSolicitud(1, "pendiente")]);
 
     renderPage(<MantenimientosPage />);
 
@@ -323,27 +410,19 @@ describe("MantenimientosPage — solicitud detail panel", () => {
       expect(screen.getByText("Pendiente")).toBeInTheDocument();
     });
 
-    // Click the row
     const row = screen.getByText("#1").closest("tr");
     expect(row).not.toBeNull();
     fireEvent.click(row!);
 
-    // Detail panel should show
     await waitFor(() => {
       expect(
-        screen.getByText(/Solicitud de extracción/i),
+        screen.getByText(/Informe #1/),
       ).toBeInTheDocument();
     });
   });
 
-  it("shows solicitud ID and fecha in detail panel", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve(
-          buildApiResponse({ results: [buildWithSolicitud(1, "pendiente")] }),
-        ),
-    });
+  it("shows solicitud card in drawer when informe has solicitudes", async () => {
+    global.fetch = buildSmartFetch([buildWithSolicitud(1, "pendiente")]);
 
     renderPage(<MantenimientosPage />);
 
@@ -355,67 +434,13 @@ describe("MantenimientosPage — solicitud detail panel", () => {
     fireEvent.click(row!);
 
     await waitFor(() => {
-      expect(screen.getByText(/Solicitud de extracción #101/)).toBeInTheDocument();
+      expect(screen.getByText("Solicitud #101")).toBeInTheDocument();
       expect(screen.getByText("2026-05-24")).toBeInTheDocument();
     });
   });
 
-  it("shows aprobacion details when solicitud is aprobada", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve(
-          buildApiResponse({ results: [buildWithSolicitud(2, "aprobada")] }),
-        ),
-    });
-
-    renderPage(<MantenimientosPage />);
-
-    await waitFor(() => {
-      expect(screen.getByText("Aprobada")).toBeInTheDocument();
-    });
-
-    const row = screen.getByText("#2").closest("tr");
-    fireEvent.click(row!);
-
-    await waitFor(() => {
-      expect(screen.getByText("Director Test")).toBeInTheDocument();
-      expect(screen.getByText("Todo bien")).toBeInTheDocument();
-      expect(screen.getByText("2026-05-25")).toBeInTheDocument();
-    });
-  });
-
-  it("shows rechazada details with reasoning in detail panel", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve(
-          buildApiResponse({ results: [buildWithSolicitud(3, "rechazada")] }),
-        ),
-    });
-
-    renderPage(<MantenimientosPage />);
-
-    await waitFor(() => {
-      expect(screen.getByText("Rechazada")).toBeInTheDocument();
-    });
-
-    const row = screen.getByText("#3").closest("tr");
-    fireEvent.click(row!);
-
-    await waitFor(() => {
-      expect(screen.getByText("Falta presupuesto")).toBeInTheDocument();
-    });
-  });
-
-  it("hides detail panel when clicking a row without solicitud", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve(
-          buildApiResponse({ results: [buildApiItem({ id: 4 })] }), // no solicitud_extraccion
-        ),
-    });
+  it("shows drawer with basic info when clicking a row without solicitudes", async () => {
+    global.fetch = buildSmartFetch([buildApiItem({ id: 4 })]);
 
     renderPage(<MantenimientosPage />);
 
@@ -428,19 +453,16 @@ describe("MantenimientosPage — solicitud detail panel", () => {
 
     await waitFor(() => {
       expect(
-        screen.queryByText(/Solicitud de extracción/i),
-      ).not.toBeInTheDocument();
+        screen.getByText(/Informe #4/),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("No hay solicitudes de piezas para este informe."),
+      ).toBeInTheDocument();
     });
   });
 
-  it("closes detail panel when clicking the same row again", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve(
-          buildApiResponse({ results: [buildWithSolicitud(5, "pendiente")] }),
-        ),
-    });
+  it("closes drawer when clicking the same row again", async () => {
+    global.fetch = buildSmartFetch([buildWithSolicitud(5, "pendiente")]);
 
     renderPage(<MantenimientosPage />);
 
@@ -452,9 +474,7 @@ describe("MantenimientosPage — solicitud detail panel", () => {
     fireEvent.click(row!);
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/Solicitud de extracción/i),
-      ).toBeInTheDocument();
+      expect(screen.getByText("Informe #5")).toBeInTheDocument();
     });
 
     // Click again to close
@@ -462,24 +482,16 @@ describe("MantenimientosPage — solicitud detail panel", () => {
 
     await waitFor(() => {
       expect(
-        screen.queryByText(/Solicitud de extracción/i),
+        screen.queryByText("Informe #5"),
       ).not.toBeInTheDocument();
     });
   });
 
-  it("shows detail for one row and switches when clicking another row", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve(
-          buildApiResponse({
-            results: [
-              buildWithSolicitud(6, "pendiente"),
-              buildWithSolicitud(7, "aprobada"),
-            ],
-          }),
-        ),
-    });
+  it("switches drawer content when clicking a different row", async () => {
+    global.fetch = buildSmartFetch([
+      buildWithSolicitud(6, "pendiente"),
+      buildWithSolicitud(7, "aprobada"),
+    ]);
 
     renderPage(<MantenimientosPage />);
 
@@ -492,16 +504,64 @@ describe("MantenimientosPage — solicitud detail panel", () => {
     fireEvent.click(row6!);
 
     await waitFor(() => {
-      expect(screen.getByText(/Solicitud de extracción #106/)).toBeInTheDocument();
+      expect(screen.getByText("Informe #6")).toBeInTheDocument();
+      expect(screen.getByText("Solicitud #106")).toBeInTheDocument();
     });
 
-    // Click row 7 — detail should switch
+    // Click row 7 — drawer switches to row 7
     const row7 = screen.getByText("#7").closest("tr");
     fireEvent.click(row7!);
 
     await waitFor(() => {
-      expect(screen.getByText(/Solicitud de extracción #107/)).toBeInTheDocument();
-      expect(screen.getAllByText("Aprobada").length).toBeGreaterThanOrEqual(2);
+      expect(screen.getByText("Informe #7")).toBeInTheDocument();
+      expect(screen.getByText("Solicitud #107")).toBeInTheDocument();
+      expect(screen.queryByText("Informe #6")).not.toBeInTheDocument();
+    });
+  });
+
+  it("shows progress section with estado dropdown and save button", async () => {
+    global.fetch = buildSmartFetch([buildWithSolicitud(1, "pendiente")]);
+
+    renderPage(<MantenimientosPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Pendiente")).toBeInTheDocument();
+    });
+
+    const row = screen.getByText("#1").closest("tr");
+    fireEvent.click(row!);
+
+    await waitFor(() => {
+      expect(screen.getByText("Progreso")).toBeInTheDocument();
+      expect(screen.getByText("Guardar cambios")).toBeInTheDocument();
+      expect(
+        screen.getByLabelText("Estado"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByLabelText("Observaciones"),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("shows solicitudes de piezas section in drawer", async () => {
+    global.fetch = buildSmartFetch([buildWithSolicitud(1, "pendiente")]);
+
+    renderPage(<MantenimientosPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Pendiente")).toBeInTheDocument();
+    });
+
+    const row = screen.getByText("#1").closest("tr");
+    fireEvent.click(row!);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Solicitudes de piezas"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("Agregar solicitud"),
+      ).toBeInTheDocument();
     });
   });
 });

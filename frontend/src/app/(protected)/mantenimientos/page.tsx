@@ -8,9 +8,8 @@ import { useAuth } from "@/lib/auth/context";
 import { canManage } from "@/components/auth/route-guard";
 import { fetchInformes } from "@/lib/informes/api";
 import { InformeTable } from "@/components/informes/informe-table";
-import type { Informe, SolicitudExtraccionInfo } from "@/lib/informes/types";
-import type { SolicitudEstado } from "@/lib/solicitudes/types";
-import { ESTADO_COLORS, ESTADO_LABELS } from "@/lib/solicitudes/types";
+import { InformeDetailDrawer } from "@/components/informes/informe-detail-drawer";
+import type { Informe } from "@/lib/informes/types";
 import { navItems } from "@/lib/navigation";
 
 function ErrorBanner({
@@ -36,82 +35,6 @@ function ErrorBanner({
         <RefreshCw className="h-3.5 w-3.5" />
         Reintentar
       </button>
-    </div>
-  );
-}
-
-function SolicitudDetailSection({
-  solicitud,
-}: {
-  solicitud: SolicitudExtraccionInfo;
-}) {
-  const solicitudColor =
-    ESTADO_COLORS[solicitud.estado as SolicitudEstado] || ESTADO_COLORS.pendiente;
-  const solicitudLabel =
-    ESTADO_LABELS[solicitud.estado as SolicitudEstado] || solicitud.estado;
-
-  return (
-    <div className="mb-8 rounded-xl border border-border-subtle bg-bg-elevated p-5">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-text-primary">
-          Solicitud de extracción #{solicitud.id}
-        </h2>
-        <span
-          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${solicitudColor}`}
-        >
-          {solicitudLabel}
-        </span>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4 text-sm">
-        <div>
-          <p className="text-text-dim text-xs uppercase tracking-wider mb-1">
-            Fecha de solicitud
-          </p>
-          <p className="text-text-primary">{solicitud.fecha_solicitud}</p>
-        </div>
-        <div>
-          <p className="text-text-dim text-xs uppercase tracking-wider mb-1">
-            Estado
-          </p>
-          <p className="text-text-primary">{solicitudLabel}</p>
-        </div>
-      </div>
-
-      {solicitud.aprobacion && (
-        <>
-          <hr className="border-border-subtle my-4" />
-          <h3 className="text-sm font-medium text-text-primary mb-3">Aprobación</h3>
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <p className="text-text-dim text-xs uppercase tracking-wider mb-1">
-                Director
-              </p>
-              <p className="text-text-primary">
-                {solicitud.aprobacion.director_nombre}
-              </p>
-            </div>
-            <div>
-              <p className="text-text-dim text-xs uppercase tracking-wider mb-1">
-                Fecha de decisión
-              </p>
-              <p className="text-text-primary">
-                {solicitud.aprobacion.fecha_decision}
-              </p>
-            </div>
-            {solicitud.aprobacion.observaciones && (
-              <div className="col-span-2">
-                <p className="text-text-dim text-xs uppercase tracking-wider mb-1">
-                  Observaciones
-                </p>
-                <p className="text-text-primary">
-                  {solicitud.aprobacion.observaciones}
-                </p>
-              </div>
-            )}
-          </div>
-        </>
-      )}
     </div>
   );
 }
@@ -196,11 +119,14 @@ export default function MantenimientosPage() {
         onRowSelect={(id) => setSelectedId((prev) => (prev === id ? null : id))}
       />
 
-      {selectedInforme?.solicitud_extraccion && (
-        <SolicitudDetailSection
-          solicitud={selectedInforme.solicitud_extraccion}
-        />
-      )}
+      <InformeDetailDrawer
+        informe={selectedInforme}
+        open={selectedId !== null}
+        onClose={() => setSelectedId(null)}
+        onEstadoChanged={() => {
+          loadInformes();
+        }}
+      />
     </Shell>
   );
 }

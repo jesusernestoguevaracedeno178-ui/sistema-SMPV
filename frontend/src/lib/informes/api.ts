@@ -1,7 +1,11 @@
 import type {
   CreateInformeData,
+  CreateSolicitudData,
+  EstadoInforme,
   Informe,
   InformeApiItem,
+  SolicitudExtraccionDetail,
+  UpdateInformeData,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -29,6 +33,8 @@ function mapApiItem(v: InformeApiItem): Informe {
     solicitud_extraccion: v.solicitud_extraccion ?? undefined,
     vehiculo_matricula: v.vehiculo_info?.matricula,
     vehiculo_modelo: v.vehiculo_info?.modelo,
+    estado: (v.estado as EstadoInforme) || undefined,
+    estado_display: v.estado_display || undefined,
   };
 }
 
@@ -100,4 +106,149 @@ export async function createInforme(
 
   const item: InformeApiItem = await response.json();
   return mapApiItem(item);
+}
+
+/**
+ * Fetch a single InformeMantenimiento by ID via GET /api/informes/{id}/.
+ */
+export async function fetchInforme(
+  token: string,
+  id: number,
+): Promise<Informe> {
+  const response = await fetch(`${API_URL}/api/informes/${id}/`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(
+      body.detail || body.message || "Error al obtener el informe",
+    );
+  }
+
+  const item: InformeApiItem = await response.json();
+  return mapApiItem(item);
+}
+
+/**
+ * Update estado and/or observaciones via PATCH /api/informes/{id}/.
+ */
+export async function updateInforme(
+  token: string,
+  id: number,
+  data: UpdateInformeData,
+): Promise<Informe> {
+  const response = await fetch(`${API_URL}/api/informes/${id}/`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(
+      body.detail || body.message || "Error al actualizar el informe",
+    );
+  }
+
+  const item: InformeApiItem = await response.json();
+  return mapApiItem(item);
+}
+
+/**
+ * Mark informe as completado and transition linked alerta via POST /api/informes/{id}/completar/.
+ */
+export async function completarInforme(
+  token: string,
+  id: number,
+): Promise<Informe> {
+  const response = await fetch(`${API_URL}/api/informes/${id}/completar/`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(
+      body.detail || body.message || "Error al completar el informe",
+    );
+  }
+
+  const item: InformeApiItem = await response.json();
+  return mapApiItem(item);
+}
+
+/**
+ * Fetch solicitudes for an informe via GET /api/informes/{id}/solicitudes/.
+ */
+export async function fetchSolicitudes(
+  token: string,
+  informeId: number,
+): Promise<SolicitudExtraccionDetail[]> {
+  const response = await fetch(
+    `${API_URL}/api/informes/${informeId}/solicitudes/`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    },
+  );
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(
+      body.detail || body.message || "Error al obtener solicitudes",
+    );
+  }
+
+  const raw = await response.json();
+  // DRF paginated response
+  if (raw && typeof raw === "object" && "results" in raw) {
+    return raw.results as SolicitudExtraccionDetail[];
+  }
+  // Plain array response
+  if (Array.isArray(raw)) return raw as SolicitudExtraccionDetail[];
+  return [];
+}
+
+/**
+ * Create a new solicitud for an informe via POST /api/informes/{id}/solicitudes/.
+ */
+export async function createSolicitud(
+  token: string,
+  informeId: number,
+  data: CreateSolicitudData,
+): Promise<SolicitudExtraccionDetail> {
+  const response = await fetch(
+    `${API_URL}/api/informes/${informeId}/solicitudes/`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    },
+  );
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(
+      body.detail || body.message || "Error al crear la solicitud",
+    );
+  }
+
+  return (await response.json()) as SolicitudExtraccionDetail;
 }
