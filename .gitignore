@@ -4,6 +4,8 @@ __pycache__/
 *.pyo
 *.egg-info/
 backend/.coverage
+backend/htmlcov/
+.pytest_cache/
 .venv/
 venv/
 
@@ -11,6 +13,8 @@ venv/
 frontend/node_modules/
 frontend/.next/
 frontend/coverage/
+node_modules/
+test-results/
 
 # Environment
 .env
@@ -34,3 +38,5 @@ sdd-verify-report-*
 
 # Repo-specific
 .atl/
+backend/activar_todas_alarmas.py
+backend/db_dump_pre_migrate.json
