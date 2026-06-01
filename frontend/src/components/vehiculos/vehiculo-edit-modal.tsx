@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { updateVehiculo } from "@/lib/vehiculos/api";
-import type { Vehicle } from "@/lib/vehiculos/types";
+import type { Vehicle, VehicleType, VehicleStatus } from "@/lib/vehiculos/types";
 
 export interface VehiculoEditModalProps {
   vehicle: Vehicle;
@@ -56,8 +56,8 @@ export function VehiculoEditModal({
   const [brand, setBrand] = useState(vehicle.brand);
   const [modelo, setModelo] = useState(vehicle.model);
   const [year, setYear] = useState(String(vehicle.year));
-  const [type, setType] = useState(vehicle.type);
-  const [estado, setEstado] = useState(vehicle.status);
+  const [type, setType] = useState<VehicleType>(vehicle.type);
+  const [estado, setEstado] = useState<VehicleStatus>(vehicle.status);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -192,7 +192,7 @@ export function VehiculoEditModal({
                 <Select
                   label="Tipo"
                   value={type}
-                  onChange={(e) => setType(e.target.value)}
+                  onChange={(e) => setType(e.target.value as VehicleType)}
                   disabled={saving}
                 >
                   {VEHICLE_TYPES.map((t) => (
@@ -204,7 +204,7 @@ export function VehiculoEditModal({
                 <Select
                   label="Estado"
                   value={estado}
-                  onChange={(e) => setEstado(e.target.value)}
+                  onChange={(e) => setEstado(e.target.value as VehicleStatus)}
                   disabled={saving}
                 >
                   {VEHICLE_STATUSES.map((s) => (

@@ -11,7 +11,7 @@ import {
 import { useAuth } from "@/lib/auth/context";
 import { fetchPreferences, updatePreferences } from "@/lib/config/api";
 
-// ─── Types ──────────────────────────────────────────────────────────────────
+// ─── Tipos ──────────────────────────────────────────────────────────────────
 
 export interface ThemeContextValue {
   theme: "dark" | "light";
@@ -20,7 +20,7 @@ export interface ThemeContextValue {
   setFontSize: (fontSize: "small" | "normal" | "large") => void;
 }
 
-// ─── Constants ──────────────────────────────────────────────────────────────
+// ─── Constantes ─────────────────────────────────────────────────────────────
 
 const STORAGE_KEY_THEME = "smpv-theme";
 const STORAGE_KEY_FONT_SIZE = "smpv-font-size";
@@ -37,7 +37,7 @@ const VALID_FONT_SIZES = new Set(["small", "normal", "large"]);
 const DEFAULT_THEME: ThemeContextValue["theme"] = "dark";
 const DEFAULT_FONT_SIZE: ThemeContextValue["fontSize"] = "normal";
 
-// ─── Helpers ────────────────────────────────────────────────────────────────
+// ─── Funciones auxiliares ───────────────────────────────────────────────────
 
 function readStoredTheme(): ThemeContextValue["theme"] {
   try {
@@ -67,16 +67,16 @@ function applyTheme(theme: string): void {
   document.documentElement.setAttribute("data-theme", theme);
 }
 
-function applyFontSize(fontSize: string): void {
+function applyFontSize(fontSize: ThemeContextValue["fontSize"]): void {
   const rem = FONT_SIZE_MAP[fontSize] ?? "1rem";
   document.documentElement.style.setProperty("--font-size-base", rem);
 }
 
-// ─── Context ────────────────────────────────────────────────────────────────
+// ─── Contexto ───────────────────────────────────────────────────────────────
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-// ─── Provider ───────────────────────────────────────────────────────────────
+// ─── Proveedor ──────────────────────────────────────────────────────────────
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const { tokens } = useAuth();
@@ -89,8 +89,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     DEFAULT_FONT_SIZE,
   );
 
-  // ── Mount: read localStorage → apply immediately ──────────────────────
-  // ── Then sync from API if token available ─────────────────────────────
+  // ── Montar: leer localStorage → aplicar inmediatamente ──────────────
+  // ── Luego sincronizar desde API si hay token ────────────────────────
   useEffect(() => {
     const storedTheme = readStoredTheme();
     const storedFontSize = readStoredFontSize();
@@ -122,7 +122,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  // ── Cross-tab sync via StorageEvent ───────────────────────────────────
+  // ── Sincronización entre pestañas vía StorageEvent ──────────────────
   useEffect(() => {
     function handleStorageChange(e: StorageEvent) {
       if (e.key === STORAGE_KEY_THEME && e.newValue && VALID_THEMES.has(e.newValue)) {
@@ -141,7 +141,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", handleStorageChange);
   }, []);
 
-  // ── Setters: optimistic update + API sync ─────────────────────────────
+  // ── Setters: actualización optimista + sincronización con API ──────
   const setTheme = useCallback(
     (newTheme: ThemeContextValue["theme"]) => {
       setThemeState(newTheme);

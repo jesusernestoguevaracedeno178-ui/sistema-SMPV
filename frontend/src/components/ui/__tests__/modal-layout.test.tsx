@@ -2,20 +2,20 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ModalLayout } from "../modal-layout";
 
-// ── Framer Motion Mock ──────────────────────────────────────────────
-// Follows existing project pattern from vehiculo-edit-modal.test.tsx
+// ── Mock de Framer Motion ──────────────────────────────────────────
+// Sigue el patrón existente del proyecto desde vehiculo-edit-modal.test.tsx
 vi.mock("framer-motion", () => ({
   motion: {
     div: ({ children, ...props }: Record<string, unknown>) => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { initial, animate, exit, transition, variants, whileHover, whileTap, onAnimationComplete, ...validProps } = props;
-      return <div {...validProps}>{children}</div>;
+      return <div {...validProps}>{children as React.ReactNode}</div>;
     },
   },
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-// ── Helpers ─────────────────────────────────────────────────────────
+// ── Ayudantes ─────────────────────────────────────────────────────
 
 describe("ModalLayout", () => {
   beforeEach(() => {
@@ -23,7 +23,7 @@ describe("ModalLayout", () => {
     document.body.style.overflow = "";
   });
 
-  // ── Open / Closed renders ──────────────────────────────────────
+  // ── Renderizado abierto/cerrado ────────────────────────────────
 
   it("renders nothing when open is false", () => {
     const { container } = render(
@@ -54,7 +54,7 @@ describe("ModalLayout", () => {
     expect(closeBtn).toBeInTheDocument();
   });
 
-  // ── ARIA attributes ────────────────────────────────────────────
+  // ── Atributos ARIA ─────────────────────────────────────────────
 
   it("sets role=dialog, aria-modal=true, and aria-label from title", () => {
     render(
@@ -67,7 +67,7 @@ describe("ModalLayout", () => {
     expect(dialog).toHaveAttribute("aria-label", "Accessible Modal");
   });
 
-  // ── Close button calls onClose ─────────────────────────────────
+  // ── Botón de cerrar llama a onClose ────────────────────────────
 
   it("calls onClose when close button is clicked", () => {
     const onClose = vi.fn();
@@ -80,7 +80,7 @@ describe("ModalLayout", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  // ── ESC key handler ────────────────────────────────────────────
+  // ── Manejador de tecla ESC ─────────────────────────────────────
 
   it("calls onClose when Escape key is pressed", () => {
     const onClose = vi.fn();
@@ -104,7 +104,7 @@ describe("ModalLayout", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  // ── Backdrop click ─────────────────────────────────────────────
+  // ── Clic en el fondo ───────────────────────────────────────────
 
   it("calls onClose when backdrop (overlay) is clicked", () => {
     const onClose = vi.fn();
@@ -132,7 +132,7 @@ describe("ModalLayout", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  // ── closeOnOverlay prop ────────────────────────────────────────
+  // ── Prop closeOnOverlay ───────────────────────────────────────
 
   it("does NOT call onClose on backdrop click when closeOnOverlay is false", () => {
     const onClose = vi.fn();
@@ -148,7 +148,7 @@ describe("ModalLayout", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  // ── loading prop ───────────────────────────────────────────────
+  // ── Prop loading ──────────────────────────────────────────────
 
   it("disables close button when loading is true", () => {
     render(
@@ -171,7 +171,7 @@ describe("ModalLayout", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  // ── Body scroll lock ───────────────────────────────────────────
+  // ── Bloqueo de scroll del body ─────────────────────────────────
 
   it("sets body overflow hidden when open", () => {
     const { unmount } = render(
@@ -201,7 +201,7 @@ describe("ModalLayout", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
-  // ── Dirty guard ────────────────────────────────────────────────
+  // ── Guardia de cambios sin guardar ────────────────────────────
 
   it("shows confirm dialog before closing when dirty is true and confirms", () => {
     const onClose = vi.fn();
@@ -254,7 +254,7 @@ describe("ModalLayout", () => {
     window.confirm = originalConfirm;
   });
 
-  // ── Focus trap ─────────────────────────────────────────────────
+  // ── Trampa de foco ────────────────────────────────────────────
 
   it("traps Tab focus within the modal (wraps last to first)", async () => {
     render(
@@ -307,7 +307,7 @@ describe("ModalLayout", () => {
     });
   });
 
-  // ── Icon prop ──────────────────────────────────────────────────
+  // ── Prop Icon ─────────────────────────────────────────────────
 
   it("renders icon when provided", () => {
     render(
@@ -318,7 +318,7 @@ describe("ModalLayout", () => {
     expect(screen.getByTestId("custom-icon")).toBeInTheDocument();
   });
 
-  // ── Header and Footer slots ────────────────────────────────────
+  // ── Slots de Encabezado y Pie ─────────────────────────────────
 
   it("renders header slot content", () => {
     render(
@@ -338,11 +338,11 @@ describe("ModalLayout", () => {
     expect(screen.getByTestId("footer-slot")).toHaveTextContent("Footer actions");
   });
 
-  // ── onClosed callback ──────────────────────────────────────────
-  // onClosed wiring relies on AnimatePresence onExitComplete, which is
-  // validated by framer-motion's own test suite. With the mock rendering
-  // children directly, the lifecycle hook doesn't fire in jsdom.
-  // TypeScript ensures the prop type is correct at the component boundary.
+  // ── Callback onClosed ──────────────────────────────────────────
+  // La conexión de onClosed depende de AnimatePresence onExitComplete, que es
+  // validado por la propia suite de tests de framer-motion. Con el mock renderizando
+  // hijos directamente, el hook de ciclo de vida no se dispara en jsdom.
+  // TypeScript asegura que el tipo de la prop es correcto en el límite del componente.
 
   it("accepts onClosed prop and renders without error", () => {
     const onClosed = vi.fn();

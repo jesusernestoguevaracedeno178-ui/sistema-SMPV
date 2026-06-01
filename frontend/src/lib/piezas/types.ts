@@ -9,6 +9,14 @@ export interface PiezaApiItem {
   created_at: string;
 }
 
+/** Usuario económico (viene del endpoint /api/economicos/). */
+export interface EconomicoUser {
+  id: number;
+  username: string;
+  first_name: string;
+  last_name: string;
+}
+
 /** Pieza in camelCase for UI consumption. */
 export interface Pieza {
   id: number;
@@ -28,7 +36,7 @@ export interface PiezaFormData {
   economico: number;
 }
 
-/** DRF paginated response shape (snake_case from backend). */
+/** Forma de respuesta paginada de DRF (snake_case del backend). */
 export interface PiezasApiResponse {
   count: number;
   next: string | null;

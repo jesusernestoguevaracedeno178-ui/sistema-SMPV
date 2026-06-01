@@ -7,7 +7,7 @@ function renderPage(ui: React.ReactElement) {
   return render(<FleetStatusProvider>{ui}</FleetStatusProvider>);
 }
 
-// Mock next/navigation
+// Mock de next/navigation
 const mockPush = vi.fn();
 vi.mock("next/navigation", () => ({
   usePathname: () => "/flota/mantenimientos/nuevo",
@@ -15,13 +15,13 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-// Mock useAuth
+// Mock de useAuth
 const mockUseAuth = vi.fn();
 vi.mock("@/lib/auth/context", () => ({
   useAuth: () => mockUseAuth(),
 }));
 
-/** Helper: build an alerta API item for the pendiente alertas dropdown */
+/** Helper: construye un item de alerta API para el dropdown de alertas pendientes */
 function buildAlertaApiItem(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     id: 1,
@@ -94,7 +94,7 @@ describe("NuevoInformePage", () => {
       clearError: vi.fn(),
     });
 
-    // Default fetch: return empty notification response for Shell's fetchNotifications
+    // Default fetch: devuelve respuesta de notificación vacía para fetchNotifications del Shell
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: () => Promise.resolve({ results: [], unread_count: 0 }),
@@ -189,7 +189,7 @@ describe("NuevoInformePage", () => {
   it("submits the form and redirects on success", async () => {
     const mockFetch = vi
       .fn()
-      // Shell notification fetch
+      // Fetch de notificación del Shell
       .mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({ results: [], unread_count: 0 }),
@@ -201,7 +201,7 @@ describe("NuevoInformePage", () => {
             buildAlertaApiResponse([buildAlertaApiItem({ id: 5 })]),
           ),
       })
-      // Piezas fetch (loadPiezas fires in parallel with loadAlertas)
+      // Fetch de piezas (loadPiezas se dispara en paralelo con loadAlertas)
       .mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve(buildPiezaApiResponse()),
@@ -253,7 +253,7 @@ describe("NuevoInformePage", () => {
   it("shows error banner on submission failure", async () => {
     const mockFetch = vi
       .fn()
-      // Shell notification fetch
+      // Fetch de notificación del Shell
       .mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({ results: [], unread_count: 0 }),
@@ -306,10 +306,10 @@ describe("NuevoInformePage", () => {
   });
 
   it("disables submit button while submitting", async () => {
-    // Create a fetch that never resolves to keep loading=true
+    // Crear un fetch que nunca resuelve para mantener loading=true
     const mockFetch = vi
       .fn()
-      // Shell notification fetch
+      // Fetch de notificación del Shell
       .mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({ results: [], unread_count: 0 }),
@@ -325,7 +325,7 @@ describe("NuevoInformePage", () => {
         ok: true,
         json: () => Promise.resolve(buildPiezaApiResponse()),
       })
-      .mockReturnValueOnce(new Promise(() => {})); // never resolves
+      .mockReturnValueOnce(new Promise(() => {})); // nunca resuelve
 
     (global.fetch as ReturnType<typeof vi.fn>) = mockFetch;
 
@@ -374,7 +374,7 @@ describe("NuevoInformePage", () => {
     it("loads piezas into the pieza selector dropdown", async () => {
       const mockFetch = vi
         .fn()
-        // Shell notification fetch
+        // Fetch de notificación del Shell
         .mockResolvedValueOnce({
           ok: true,
           json: () => Promise.resolve({ results: [], unread_count: 0 }),
@@ -424,7 +424,7 @@ describe("NuevoInformePage", () => {
     it("adds a pieza to the list when clicking Agregar", async () => {
       const mockFetch = vi
         .fn()
-        // Shell notification fetch
+        // Fetch de notificación del Shell
         .mockResolvedValueOnce({
           ok: true,
           json: () => Promise.resolve({ results: [], unread_count: 0 }),
@@ -482,7 +482,7 @@ describe("NuevoInformePage", () => {
     it("removes a pieza from the list when clicking Quitar", async () => {
       const mockFetch = vi
         .fn()
-        // Shell notification fetch
+        // Fetch de notificación del Shell
         .mockResolvedValueOnce({
           ok: true,
           json: () => Promise.resolve({ results: [], unread_count: 0 }),
@@ -546,7 +546,7 @@ describe("NuevoInformePage", () => {
     it("includes solicitud_extraccion in the POST payload on submit", async () => {
       const mockFetch = vi
         .fn()
-        // Shell notification fetch
+        // Fetch de notificación del Shell
         .mockResolvedValueOnce({
           ok: true,
           json: () => Promise.resolve({ results: [], unread_count: 0 }),
@@ -628,10 +628,10 @@ describe("NuevoInformePage", () => {
         expect(mockPush).toHaveBeenCalled();
       });
 
-      // Verify the POST body included solicitud_extraccion
+      // Verificar que el POST body incluyó solicitud_extraccion
       const createCall = mockFetch.mock.calls.find(
-        (call: [string, RequestInit]) =>
-          (call[0] as string).includes("/api/alertas/5/informe/"),
+        (call: unknown[]) =>
+          typeof call[0] === "string" && call[0].includes("/api/alertas/5/informe/"),
       );
       const body = JSON.parse(
         (createCall as [string, RequestInit])[1].body as string,

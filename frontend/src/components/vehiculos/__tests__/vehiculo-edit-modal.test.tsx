@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { VehiculoEditModal } from "../vehiculo-edit-modal";
 import type { Vehicle } from "@/lib/vehiculos/types";
 
-// Mock framer-motion to render children directly
+// Mock de framer-motion para renderizar children directamente
 vi.mock("framer-motion", () => ({
   motion: {
     div: ({ children, ..._props }: Record<string, unknown>) => {
@@ -17,7 +17,7 @@ vi.mock("framer-motion", () => ({
         whileTap: _whileTap,
         ...validProps
       } = _props;
-      return <div {...validProps}>{children}</div>;
+      return <div {...validProps}>{children as React.ReactNode}</div>;
     },
   },
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,

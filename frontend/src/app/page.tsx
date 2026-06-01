@@ -114,7 +114,7 @@ function DashboardHome() {
         <h2 className="text-lg font-semibold text-text-primary/80 mb-4">Gráficos</h2>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2">
-            <TrendLineChart data={data?.consumoMensual ?? []} loading={loading && !error} dataKey="consumo" xDataKey="month" title="Consumo Mensual" yLabel="L" />
+            <TrendLineChart data={data?.consumoMensual as unknown as Record<string, unknown>[] ?? []} loading={loading && !error} dataKey="consumo" xDataKey="month" title="Consumo Mensual" yLabel="L" />
           </div>
           <FleetPieChart
             data={data?.fleetStatus ?? []}
@@ -133,7 +133,7 @@ function DashboardHome() {
         <h2 className="text-lg font-semibold text-text-primary mb-4">Confiabilidad</h2>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
           <TrendLineChart
-            data={reliabilityData?.periods ?? []}
+            data={reliabilityData?.periods as unknown as Record<string, unknown>[] ?? []}
             loading={reliabilityLoading && !reliabilityError}
             title="MTBF por Periodo"
             dataKey="mtbf"
@@ -143,7 +143,7 @@ function DashboardHome() {
             metric="MTBF"
           />
           <TrendLineChart
-            data={reliabilityData?.periods ?? []}
+            data={reliabilityData?.periods as unknown as Record<string, unknown>[] ?? []}
             loading={reliabilityLoading && !reliabilityError}
             title="MTTR por Periodo"
             dataKey="mttr"
@@ -153,7 +153,7 @@ function DashboardHome() {
             metric="MTTR"
           />
           <TrendLineChart
-            data={reliabilityData?.periods ?? []}
+            data={reliabilityData?.periods as unknown as Record<string, unknown>[] ?? []}
             loading={reliabilityLoading && !reliabilityError}
             title="Disponibilidad por Periodo"
             dataKey="disponibilidad"

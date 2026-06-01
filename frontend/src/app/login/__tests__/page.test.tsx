@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import LoginPage from "../page";
 
-// Mock router — dynamic searchParams per test
+// Mock de router — searchParams dinámicos por test
 const mockPush = vi.fn();
 let mockSearchParams = new URLSearchParams();
 vi.mock("next/navigation", () => ({
@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => mockSearchParams,
 }));
 
-// Dynamic auth mock — user and isAuthenticated per test
+// Mock de auth dinámico — user e isAuthenticated por test
 let mockLogin = vi.fn();
 let mockIsAuthenticated = false;
 let mockUser: { rol: string } | null = null;
@@ -26,11 +26,11 @@ vi.mock("@/lib/auth/context", () => ({
   }),
 }));
 
-// Mock framer-motion to render children directly
+// Mock de framer-motion para renderizar children directamente
 vi.mock("framer-motion", () => ({
   motion: {
     div: ({ children, ..._props }: Record<string, unknown>) => {
-      // Strip framer-motion specific props
+      // Quita props específicas de framer-motion
       const {
         initial: _initial,
         animate: _animate,
@@ -41,7 +41,7 @@ vi.mock("framer-motion", () => ({
         whileTap: _whileTap,
         ...validProps
       } = _props;
-      return <div {...validProps}>{children}</div>;
+      return <div {...validProps}>{children as React.ReactNode}</div>;
     },
   },
 }));
@@ -112,9 +112,9 @@ describe("LoginPage", () => {
 
   it("wraps login form in Suspense boundary", () => {
     const { container } = render(<LoginPage />);
-    // The component renders the form (content inside Suspense resolves immediately)
+    // El componente renderiza el formulario (el contenido dentro de Suspense resuelve inmediato)
     expect(screen.getByLabelText("Usuario")).toBeInTheDocument();
-    // Suspense boundary is present
+    // El boundary de Suspense está presente
     expect(container.querySelector("div")).toBeTruthy();
   });
 
@@ -127,7 +127,7 @@ describe("LoginPage", () => {
       render(<LoginPage />);
       fillAndSubmitForm();
 
-      // Wait for the async login to resolve
+      // Esperar a que el login asíncrono resuelva
       await vi.waitFor(() => {
         expect(mockPush).toHaveBeenCalledWith("/");
       });
@@ -141,7 +141,7 @@ describe("LoginPage", () => {
       render(<LoginPage />);
       fillAndSubmitForm();
 
-      // Give async time to settle — handleSubmit should only call login(), no redirect
+      // Dar tiempo para que el async se asiente — handleSubmit solo llama login(), sin redirect
       await vi.waitFor(() => {
         expect(mockLogin).toHaveBeenCalled();
       });
@@ -156,7 +156,7 @@ describe("LoginPage", () => {
       render(<LoginPage />);
       fillAndSubmitForm();
 
-      // Give async time to settle — catch block should prevent redirect
+      // Dar tiempo para que el async se asiente — el catch debería prevenir el redirect
       await vi.waitFor(() => {
         expect(mockLogin).toHaveBeenCalled();
       });

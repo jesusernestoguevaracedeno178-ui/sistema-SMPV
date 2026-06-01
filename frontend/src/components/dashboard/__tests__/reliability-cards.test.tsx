@@ -3,13 +3,13 @@ import { render, screen } from "@testing-library/react";
 import { ReliabilityCards } from "../reliability-cards";
 import type { GlobalIndicators } from "@/lib/dashboard/types";
 
-// Framer-motion mock — needed because ReliabilityCards renders InfoPopover
+// Mock de framer-motion — necesario porque ReliabilityCards renderiza InfoPopover
 vi.mock("framer-motion", () => ({
   motion: {
     div: ({ children, ...props }: Record<string, unknown>) => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { initial, animate, exit, transition, variants, ...validProps } = props;
-      return <div {...validProps}>{children}</div>;
+      return <div {...validProps}>{children as React.ReactNode}</div>;
     },
   },
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -83,7 +83,7 @@ describe("ReliabilityCards", () => {
     expect(svgs.length).toBeGreaterThanOrEqual(3);
   });
 
-  // ── InfoPopover integration ─────────────────────────────────────
+  // ── Integración con InfoPopover ────────────────────────────────
 
   it("renders InfoPopover trigger next to each card label", () => {
     render(<ReliabilityCards data={mockGlobal} loading={false} />);

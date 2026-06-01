@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { VehiculoCreateModal } from "../VehiculoCreateModal";
 
-// ── Framer Motion Mock (M-LAYOUT-20) ─────────────────────────────────
-// Follows existing project pattern
+// ── Mock de Framer Motion (M-LAYOUT-20) ─────────────────────────────
+// Sigue el patrón existente del proyecto
 vi.mock("framer-motion", () => ({
   motion: {
     div: ({ children, ..._props }: Record<string, unknown>) => {
@@ -17,7 +17,7 @@ vi.mock("framer-motion", () => ({
         whileTap: _whileTap,
         ...validProps
       } = _props;
-      return <div {...validProps}>{children}</div>;
+      return <div {...validProps}>{children as React.ReactNode}</div>;
     },
   },
   AnimatePresence: ({ children }: { children: React.ReactNode }) => (
@@ -25,7 +25,7 @@ vi.mock("framer-motion", () => ({
   ),
 }));
 
-// ── Mock API ────────────────────────────────────────────────────────
+// ── Mock de API ─────────────────────────────────────────────────────
 const mockCreateVehiculo = vi.fn();
 vi.mock("@/lib/vehiculos/api", () => ({
   createVehiculo: (...args: unknown[]) => mockCreateVehiculo(...args),
@@ -44,7 +44,7 @@ const defaultProps = {
 describe("VehiculoCreateModal", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Mock fetch for operadores list
+    // Mock de fetch para la lista de operadores
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
@@ -58,7 +58,7 @@ describe("VehiculoCreateModal", () => {
     );
   });
 
-  // ── Open / Closed renders ─────────────────────────────────────
+  // ── Renderizado abierto/cerrado ───────────────────────────────
 
   it("does not render when open is false", () => {
     const { container } = render(
@@ -70,7 +70,7 @@ describe("VehiculoCreateModal", () => {
   it("renders the modal with title and form fields when open", async () => {
     render(<VehiculoCreateModal {...defaultProps} />);
 
-    // ModalLayout renders accessible title via aria-label on dialog
+    // ModalLayout renderiza el título accesible vía aria-label en el diálogo
     await waitFor(() => {
       expect(screen.getByRole("dialog")).toHaveAttribute(
         "aria-label",
@@ -78,7 +78,7 @@ describe("VehiculoCreateModal", () => {
       );
     });
 
-    // Form fields should be visible (labels from Input component)
+    // Los campos del formulario deben ser visibles (labels del componente Input)
     expect(screen.getByLabelText("Matrícula")).toBeInTheDocument();
     expect(screen.getByLabelText("Marca")).toBeInTheDocument();
     expect(screen.getByLabelText("Modelo")).toBeInTheDocument();
@@ -89,7 +89,7 @@ describe("VehiculoCreateModal", () => {
     expect(screen.getByLabelText("Operador Asignado")).toBeInTheDocument();
   });
 
-  // ── Operadores fetch ──────────────────────────────────────────
+  // ── Fetch de operadores ───────────────────────────────────────
 
   it("fetches operadores list on mount", async () => {
     render(<VehiculoCreateModal {...defaultProps} />);
@@ -100,19 +100,19 @@ describe("VehiculoCreateModal", () => {
     });
   });
 
-  // ── Submit calls API ──────────────────────────────────────────
+  // ── Enviar llama a API ───────────────────────────────────────
 
   it("calls createVehiculo with form data on submit", async () => {
     mockCreateVehiculo.mockResolvedValueOnce({ id: 1 });
 
     render(<VehiculoCreateModal {...defaultProps} />);
 
-    // Wait for operadores to load
+    // Esperar a que carguen los operadores
     await waitFor(() => {
       expect(screen.getByText("jperez (Juan Pérez)")).toBeInTheDocument();
     });
 
-    // Fill in form fields
+    // Completar campos del formulario
     fireEvent.change(screen.getByLabelText(/Matrícula/i), {
       target: { value: "ABC123" },
     });
@@ -129,7 +129,7 @@ describe("VehiculoCreateModal", () => {
       target: { value: "CHASIS-001" },
     });
 
-    // Submit the form directly (using getByRole might not find form role)
+    // Enviar el formulario directamente (getByRole podría no encontrar el form)
     const form = document.querySelector("form");
     expect(form).not.toBeNull();
     fireEvent.submit(form!);
@@ -148,7 +148,7 @@ describe("VehiculoCreateModal", () => {
     });
   });
 
-  // ── onSave / onClose callbacks ─────────────────────────────────
+  // ── Callbacks onSave / onClose ────────────────────────────────
 
   it("calls onSave and onClose after successful submit", async () => {
     mockCreateVehiculo.mockResolvedValueOnce({ id: 1 });
@@ -179,7 +179,7 @@ describe("VehiculoCreateModal", () => {
     expect(mockOnClose).toHaveBeenCalledOnce();
   });
 
-  // ── Error display (M-LAYOUT-19) ───────────────────────────────
+  // ── Visualización de errores (M-LAYOUT-19) ────────────────────
 
   it("displays server error with data-testid='modal-error' when API fails", async () => {
     mockCreateVehiculo.mockRejectedValueOnce(new Error("Error del servidor"));
@@ -237,7 +237,7 @@ describe("VehiculoCreateModal", () => {
     );
   });
 
-  // ── Loading / submit guard (M-LAYOUT-18) ──────────────────────
+  // ── Carga / guardia de envío (M-LAYOUT-18) ────────────────────
 
   it("disables close button while submitting", async () => {
     let resolvePromise!: (v: unknown) => void;
@@ -264,7 +264,7 @@ describe("VehiculoCreateModal", () => {
     expect(form).not.toBeNull();
     fireEvent.submit(form!);
 
-    // Close button should be disabled while submitting
+    // Botón de cerrar debe estar deshabilitado mientras se envía
     await waitFor(() => {
       const closeBtn = screen.getByRole("button", { name: "Cerrar" });
       expect(closeBtn).toBeDisabled();
@@ -307,7 +307,7 @@ describe("VehiculoCreateModal", () => {
     resolvePromise({ id: 1 });
   });
 
-  // ── Validation ───────────────────────────────────────────────
+  // ── Validación ────────────────────────────────────────────────
 
   it("requires matricula field (form has required attribute)", async () => {
     render(<VehiculoCreateModal {...defaultProps} />);

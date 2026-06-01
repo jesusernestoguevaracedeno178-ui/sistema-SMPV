@@ -1,10 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, type Mock, type MockedFunction } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { VehiculoHeader } from "../vehiculo-header";
 import { useAuth } from "@/lib/auth/context";
 import { useRouter } from "next/navigation";
 
-// Mock the useAuth and useRouter hooks
+// Mock de los hooks useAuth y useRouter
 vi.mock("@/lib/auth/context", () => ({
   useAuth: vi.fn()
 }));
@@ -21,24 +21,36 @@ describe("VehiculoHeader", () => {
   };
 
   beforeEach(() => {
-    // Mock useAuth to return a user with DIRECTOR role by default
-    (useAuth as vi.MockedFunction<typeof useAuth>).mockReturnValue({
+    // Mock de useAuth para devolver usuario con rol DIRECTOR por defecto
+    (useAuth as Mock).mockReturnValue({
       user: {
         id: 1,
         username: "testuser",
-        rol: "director",
+        email: "test@test.com",
+        full_name: "Test User",
         first_name: "Test",
         last_name: "User",
-        tokens: {
-          access: "test-token",
-          refresh: "test-refresh"
-        }
-      }
+        rol: "director",
+        rol_display: "Director",
+      },
+      tokens: { access: "test-token", refresh: "test-refresh" },
+      isAuthenticated: true,
+      isLoading: false,
+      isValidating: false,
+      error: null,
+      login: vi.fn(),
+      logout: vi.fn(),
+      clearError: vi.fn(),
     });
     
-    // Mock useRouter
-    (useRouter as vi.MockedFunction<typeof useRouter>).mockReturnValue({
-      push: vi.fn()
+    // Mock de useRouter
+    (useRouter as Mock).mockReturnValue({
+      push: vi.fn(),
+      back: vi.fn(),
+      forward: vi.fn(),
+      refresh: vi.fn(),
+      replace: vi.fn(),
+      prefetch: vi.fn(),
     });
   });
 

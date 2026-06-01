@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { PiezaCreateEditModal } from "../PiezaCreateEditModal";
 
-// ── Framer Motion Mock ──────────────────────────────────────────────
-// Follows existing project pattern (vehiculo-edit-modal / modal-layout tests)
+// ── Mock de Framer Motion ──────────────────────────────────────────
+// Sigue el patrón existente del proyecto (tests de vehiculo-edit-modal / modal-layout)
 vi.mock("framer-motion", () => ({
   motion: {
     div: ({ children, ..._props }: Record<string, unknown>) => {
@@ -17,7 +17,7 @@ vi.mock("framer-motion", () => ({
         whileTap: _whileTap,
         ...validProps
       } = _props;
-      return <div {...validProps}>{children}</div>;
+      return <div {...validProps}>{children as React.ReactNode}</div>;
     },
   },
   AnimatePresence: ({ children }: { children: React.ReactNode }) => (
@@ -25,7 +25,7 @@ vi.mock("framer-motion", () => ({
   ),
 }));
 
-// ── Mock API ────────────────────────────────────────────────────────
+// ── Mock de API ─────────────────────────────────────────────────────
 const mockCreatePieza = vi.fn();
 const mockUpdatePieza = vi.fn();
 vi.mock("@/lib/piezas/api", () => ({
@@ -75,7 +75,7 @@ describe("PiezaCreateEditModal", () => {
     );
   });
 
-  // ── Open / Closed renders ─────────────────────────────────────
+  // ── Renderizado abierto/cerrado ───────────────────────────────
 
   it("does not render when open is false", () => {
     const { container } = render(
@@ -111,7 +111,7 @@ describe("PiezaCreateEditModal", () => {
     });
   });
 
-  // ── Submit calls API ──────────────────────────────────────────
+  // ── Enviar llama a API ───────────────────────────────────────
 
   it("calls createPieza and onSave on successful create submit", async () => {
     mockCreatePieza.mockResolvedValueOnce({ id: 1 });
@@ -174,7 +174,7 @@ describe("PiezaCreateEditModal", () => {
     expect(mockOnSave).toHaveBeenCalledOnce();
   });
 
-  // ── Error display ────────────────────────────────────────────
+  // ── Visualización de errores ─────────────────────────────────
 
   it("shows server error with data-testid='modal-error' when API fails", async () => {
     mockCreatePieza.mockRejectedValueOnce(new Error("Error del servidor"));
@@ -209,7 +209,7 @@ describe("PiezaCreateEditModal", () => {
     );
   });
 
-  // ── Loading / submit guard ──────────────────────────────────
+  // ── Carga / guardia de envío ─────────────────────────────────
 
   it("disables close button while submitting", async () => {
     let resolvePromise!: (v: unknown) => void;
@@ -254,7 +254,7 @@ describe("PiezaCreateEditModal", () => {
     resolvePromise({ id: 1 });
   });
 
-  // ── Create vs Edit mode ─────────────────────────────────────
+  // ── Modo crear vs editar ─────────────────────────────────────
 
   it("shows create title for create mode", () => {
     render(<PiezaCreateEditModal {...createProps} />);

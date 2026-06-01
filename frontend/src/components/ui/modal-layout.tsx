@@ -12,15 +12,15 @@ export interface ModalLayoutProps {
   variant?: "centered" | "slide-in";
   size?: "sm" | "md" | "lg" | "xl";
   children: React.ReactNode;
-  /** Optional extra content rendered next to the title in the header bar */
+  /** Contenido opcional adicional junto al título en la barra del encabezado */
   header?: React.ReactNode;
-  /** Optional footer section rendered below the body with a separator */
+  /** Sección de pie opcional renderizada debajo del contenido con un separador */
   footer?: React.ReactNode;
   loading?: boolean;
   closeOnOverlay?: boolean;
-  /** When true, shows unsaved-changes confirm before closing */
+  /** Cuando es true, muestra confirmación de cambios sin guardar antes de cerrar */
   dirty?: boolean;
-  /** Called after exit animation completes */
+  /** Se llama después de que la animación de salida se completa */
   onClosed?: () => void;
 }
 
@@ -66,7 +66,7 @@ export function ModalLayout({
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  // ── Store trigger element on open ─────────────────────────────
+  // ── Guardar elemento disparador al abrir ─────────────────────
 
   useEffect(() => {
     if (open) {
@@ -74,7 +74,7 @@ export function ModalLayout({
     }
   }, [open]);
 
-  // ── Restore focus on close ────────────────────────────────────
+  // ── Restaurar foco al cerrar ─────────────────────────────────
 
   useEffect(() => {
     if (!open && previousFocusRef.current) {
@@ -83,7 +83,7 @@ export function ModalLayout({
     }
   }, [open]);
 
-  // ── Body scroll lock ──────────────────────────────────────────
+  // ── Bloqueo de scroll del body ────────────────────────────────
 
   useEffect(() => {
     if (open) {
@@ -96,7 +96,7 @@ export function ModalLayout({
     };
   }, [open]);
 
-  // ── ESC key handler ───────────────────────────────────────────
+  // ── Manejador de tecla ESC ────────────────────────────────────
 
   useEffect(() => {
     if (!open) return;
@@ -111,7 +111,7 @@ export function ModalLayout({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, loading, dirty, onClose]);
 
-  // ── Focus trap + auto-focus ───────────────────────────────────
+  // ── Trampa de foco + auto-foco ────────────────────────────────
 
   useEffect(() => {
     if (!open) return;
@@ -124,6 +124,7 @@ export function ModalLayout({
 
     function handleTab(e: KeyboardEvent) {
       if (e.key !== "Tab") return;
+      if (!dialog) return;
 
       const focusableElements = dialog.querySelectorAll<HTMLElement>(FOCUSABLE);
       if (focusableElements.length === 0) return;
@@ -144,8 +145,8 @@ export function ModalLayout({
       }
     }
 
-    // Auto-focus the first focusable element when modal opens,
-    // but only if focus isn't already inside the dialog
+    // Auto-foco al primer elemento enfocable cuando se abre el modal,
+    // pero solo si el foco no está ya dentro del diálogo
     const focusableElements = dialog.querySelectorAll<HTMLElement>(FOCUSABLE);
     if (focusableElements.length > 0 && !dialog.contains(document.activeElement)) {
       focusableElements[0].focus();
@@ -155,7 +156,7 @@ export function ModalLayout({
     return () => dialog.removeEventListener("keydown", handleTab);
   }, [open]);
 
-  // ── Close logic ───────────────────────────────────────────────
+  // ── Lógica de cierre ──────────────────────────────────────────
 
   function attemptClose() {
     if (loading) return;
@@ -173,7 +174,7 @@ export function ModalLayout({
     attemptClose();
   }
 
-  // ── Variants & sizing ─────────────────────────────────────────
+  // ── Variantes y tamaños ──────────────────────────────────────
 
   const modalVariants = variant === "slide-in" ? slideInVariants : centeredVariants;
 
@@ -182,7 +183,7 @@ export function ModalLayout({
       ? "relative w-full max-w-2xl h-full overflow-y-auto border-l border-border bg-background shadow-2xl"
       : `relative w-full ${sizeMap[size] ?? sizeMap.md} mx-4 rounded-xl border border-border bg-[#0a0f1e] shadow-2xl overflow-hidden`;
 
-  // ── Render ────────────────────────────────────────────────────
+  // ── Renderizar ────────────────────────────────────────────────
 
   return (
     <AnimatePresence onExitComplete={onClosed}>
@@ -194,7 +195,7 @@ export function ModalLayout({
             justifyContent: variant === "slide-in" ? "flex-end" : "center",
           }}
         >
-          {/* Overlay / Backdrop */}
+          {/* Superposición / Fondo */}
           <motion.div
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             variants={overlayVariants}
@@ -205,7 +206,7 @@ export function ModalLayout({
             onClick={handleOverlayClick}
           />
 
-          {/* Modal Panel */}
+          {/* Panel del Modal */}
           <motion.div
             ref={dialogRef}
             className={panelClasses}
@@ -223,7 +224,7 @@ export function ModalLayout({
             aria-label={title}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* ── Default Header ──────────────────────────────── */}
+            {/* ── Encabezado por defecto ──────────────────────── */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
               <div className="flex items-center gap-3">
                 {icon && (
@@ -245,10 +246,10 @@ export function ModalLayout({
               </button>
             </div>
 
-            {/* ── Body ────────────────────────────────────────── */}
+            {/* ── Contenido ──────────────────────────────────── */}
             <div className="px-6 py-5">{children}</div>
 
-            {/* ── Footer ──────────────────────────────────────── */}
+            {/* ── Pie ────────────────────────────────────────── */}
             {footer && (
               <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-border-subtle">
                 {footer}

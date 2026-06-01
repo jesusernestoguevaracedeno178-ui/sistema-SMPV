@@ -3,13 +3,13 @@ import { render, screen } from "@testing-library/react";
 import { TrendLineChart } from "../trend-line-chart";
 import type { PeriodKpi } from "@/lib/dashboard/types";
 
-// Framer-motion mock — needed because TrendLineChart may render InfoPopover
+// Mock de framer-motion — necesario porque TrendLineChart puede renderizar InfoPopover
 vi.mock("framer-motion", () => ({
   motion: {
     div: ({ children, ...props }: Record<string, unknown>) => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { initial, animate, exit, transition, variants, ...validProps } = props;
-      return <div {...validProps}>{children}</div>;
+      return <div {...validProps}>{children as React.ReactNode}</div>;
     },
   },
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -65,7 +65,7 @@ describe("TrendLineChart", () => {
   it("renders single line with a custom dataKey using period data", () => {
     const { container } = render(
       <TrendLineChart
-        data={periodData}
+        data={periodData as unknown as Record<string, unknown>[]}
         loading={false}
         title="Disponibilidad por Periodo"
         dataKey="disponibilidad"
@@ -96,12 +96,12 @@ describe("TrendLineChart", () => {
     expect(wrapper).toBeTruthy();
   });
 
-  // ── InfoPopover integration ─────────────────────────────────────
+  // ── Integración con InfoPopover ────────────────────────────────
 
   it("renders InfoPopover trigger when metric prop is provided", () => {
     render(
       <TrendLineChart
-        data={periodData}
+        data={periodData as unknown as Record<string, unknown>[]}
         loading={false}
         title="MTBF por Periodo"
         dataKey="mtbf"
@@ -118,7 +118,7 @@ describe("TrendLineChart", () => {
   it("shows metric description on InfoPopover click", () => {
     render(
       <TrendLineChart
-        data={periodData}
+        data={periodData as unknown as Record<string, unknown>[]}
         loading={false}
         title="MTTR por Periodo"
         dataKey="mttr"

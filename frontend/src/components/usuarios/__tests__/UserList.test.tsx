@@ -188,6 +188,7 @@ describe("UserList", () => {
         first_name: "María",
         last_name: "Pérez",
         full_name: "María Pérez",
+        display_name: "María Pérez",
         rol_display: "Director",
       },
     ];

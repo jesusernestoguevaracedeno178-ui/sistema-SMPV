@@ -2,14 +2,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { InfoPopover, METRIC_DESCRIPTIONS, type MetricKey } from "../info-popover";
 
-// ── Framer Motion Mock ──────────────────────────────────────────────
-// Same pattern as modal-layout.test.tsx
+// ── Mock de Framer Motion ──────────────────────────────────────────
+// Mismo patrón que modal-layout.test.tsx
 vi.mock("framer-motion", () => ({
   motion: {
     div: ({ children, ...props }: Record<string, unknown>) => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { initial, animate, exit, transition, variants, ...validProps } = props;
-      return <div {...validProps}>{children}</div>;
+      return <div {...validProps}>{children as React.ReactNode}</div>;
     },
   },
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -20,7 +20,7 @@ describe("InfoPopover", () => {
     vi.clearAllMocks();
   });
 
-  // ── Render trigger icon ──────────────────────────────────────────
+  // ── Renderizar ícono del trigger ───────────────────────────────
 
   it("renders an Info icon trigger button for each metric", () => {
     const metrics: MetricKey[] = ["MTBF", "MTTR", "Disponibilidad"];
@@ -32,25 +32,25 @@ describe("InfoPopover", () => {
     }
   });
 
-  // ── Toggle on click ──────────────────────────────────────────────
+  // ── Alternar al hacer clic ──────────────────────────────────────
 
   it("shows popover description when trigger is clicked", () => {
     render(<InfoPopover metric="MTBF" />);
     const button = screen.getByRole("button", { name: "Info sobre MTBF" });
 
-    // Initially closed — description not visible
+    // Inicialmente cerrado — descripción no visible
     expect(screen.queryByText(METRIC_DESCRIPTIONS.MTBF)).not.toBeInTheDocument();
 
-    // Click to open
+    // Clic para abrir
     fireEvent.click(button);
     expect(screen.getByText(METRIC_DESCRIPTIONS.MTBF)).toBeInTheDocument();
 
-    // Click again to close
+    // Clic otra vez para cerrar
     fireEvent.click(button);
     expect(screen.queryByText(METRIC_DESCRIPTIONS.MTBF)).not.toBeInTheDocument();
   });
 
-  // ── Correct descriptions per metric ──────────────────────────────
+  // ── Descripciones correctas por métrica ─────────────────────────
 
   it("displays MTBF description when trigger is clicked", () => {
     render(<InfoPopover metric="MTBF" />);
@@ -70,7 +70,7 @@ describe("InfoPopover", () => {
     expect(screen.getByText(METRIC_DESCRIPTIONS.Disponibilidad)).toBeInTheDocument();
   });
 
-  // ── Close on outside click ───────────────────────────────────────
+  // ── Cerrar al hacer clic fuera ──────────────────────────────────
 
   it("closes popover when clicking outside", () => {
     render(
@@ -85,7 +85,7 @@ describe("InfoPopover", () => {
     fireEvent.click(button);
     expect(screen.getByText(METRIC_DESCRIPTIONS.MTBF)).toBeInTheDocument();
 
-    // Click outside the popover
+    // Clic fuera del popover
     fireEvent.mouseDown(screen.getByTestId("outside"));
     expect(screen.queryByText(METRIC_DESCRIPTIONS.MTBF)).not.toBeInTheDocument();
   });
@@ -99,12 +99,12 @@ describe("InfoPopover", () => {
     const description = screen.getByText(METRIC_DESCRIPTIONS.MTTR);
     expect(description).toBeInTheDocument();
 
-    // Click inside the popover content
+    // Clic dentro del contenido del popover
     fireEvent.mouseDown(description);
     expect(screen.getByText(METRIC_DESCRIPTIONS.MTTR)).toBeInTheDocument();
   });
 
-  // ── Keyboard toggle (Enter / Space) ──────────────────────────────
+  // ── Alternar por teclado (Enter / Espacio) ──────────────────────
 
   it("opens popover when Enter key is pressed on trigger", () => {
     render(<InfoPopover metric="MTBF" />);
@@ -133,7 +133,7 @@ describe("InfoPopover", () => {
     expect(screen.queryByText(METRIC_DESCRIPTIONS.Disponibilidad)).not.toBeInTheDocument();
   });
 
-  // ── METRIC_DESCRIPTIONS constant ─────────────────────────────────
+  // ── Constante METRIC_DESCRIPTIONS ───────────────────────────────
 
   it("has exact descriptions matching spec for all three metrics", () => {
     expect(METRIC_DESCRIPTIONS).toEqual({

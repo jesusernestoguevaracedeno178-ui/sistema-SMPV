@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { AveriaCreateModal } from "../AveriaCreateModal";
 
-// ── Framer Motion Mock (M-LAYOUT-20) ─────────────────────────────────
+// ── Mock de Framer Motion (M-LAYOUT-20) ─────────────────────────────
 vi.mock("framer-motion", () => ({
   motion: {
     div: ({ children, ..._props }: Record<string, unknown>) => {
@@ -16,7 +16,7 @@ vi.mock("framer-motion", () => ({
         whileTap: _whileTap,
         ...validProps
       } = _props;
-      return <div {...validProps}>{children}</div>;
+      return <div {...validProps}>{children as React.ReactNode}</div>;
     },
   },
   AnimatePresence: ({ children }: { children: React.ReactNode }) => (
@@ -24,7 +24,7 @@ vi.mock("framer-motion", () => ({
   ),
 }));
 
-// ── Mock createAveria ───────────────────────────────────────────────
+// ── Mock de createAveria ────────────────────────────────────────────
 const mockCreateAveria = vi.fn();
 vi.mock("@/lib/averias/api", () => ({
   createAveria: (...args: unknown[]) => mockCreateAveria(...args),
@@ -41,7 +41,7 @@ const defaultProps = {
 };
 
 /**
- * Mock vehicle list response for the AveriaForm sub-component.
+ * Respuesta mock de lista de vehículos para el subcomponente AveriaForm.
  */
 const mockVehicleResponse = {
   results: [
@@ -65,7 +65,7 @@ describe("AveriaCreateModal", () => {
     vi.unstubAllGlobals();
   });
 
-  // ── Open / Closed renders ─────────────────────────────────────
+  // ── Renderizado abierto/cerrado ───────────────────────────────
 
   it("does not render when open is false", () => {
     const { container } = render(
@@ -94,7 +94,7 @@ describe("AveriaCreateModal", () => {
     expect(screen.getByLabelText(/descripción/i)).toBeInTheDocument();
   });
 
-  // ── Submit propagates through form ────────────────────────────
+  // ── Envío se propaga a través del formulario ──────────────────
 
   it("calls createAveria with form data on submit", async () => {
     mockCreateAveria.mockResolvedValueOnce({ id: 1 });
@@ -127,7 +127,7 @@ describe("AveriaCreateModal", () => {
     });
   });
 
-  // ── onSave / onClose callbacks ─────────────────────────────────
+  // ── Callbacks onSave / onClose ────────────────────────────────
 
   it("calls onSave after successful submit", async () => {
     mockCreateAveria.mockResolvedValueOnce({ id: 1 });
@@ -177,7 +177,7 @@ describe("AveriaCreateModal", () => {
     });
   });
 
-  // ── Server error display (M-LAYOUT-19) ────────────────────────
+  // ── Visualización de errores del servidor (M-LAYOUT-19) ───────
 
   it("displays server error with data-testid='modal-error' when API fails", async () => {
     mockCreateAveria.mockRejectedValueOnce(new Error("Error del servidor"));
@@ -206,7 +206,7 @@ describe("AveriaCreateModal", () => {
     );
   });
 
-  // ── Loading disables close (M-LAYOUT-18) ──────────────────────
+  // ── Carga deshabilita cerrar (M-LAYOUT-18) ────────────────────
 
   it("disables close button while submitting", async () => {
     let resolvePromise!: (v: unknown) => void;

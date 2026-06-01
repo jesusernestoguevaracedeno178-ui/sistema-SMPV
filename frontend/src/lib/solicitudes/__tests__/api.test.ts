@@ -293,7 +293,7 @@ describe("fetchSolicitud", () => {
     expect(result.id).toBe(7);
     expect(result.estado).toBe("aprobada");
     expect(result.piezas).toHaveLength(1);
-    expect(result.piezas[0].codigo).toBe("PZ-002");
+    expect(result.piezas![0].codigo).toBe("PZ-002");
     expect(result.aprobacion?.estado).toBe("aprobada");
     expect(result.aprobacion?.documento_url).toBe(
       "/media/docs/aprobacion.pdf",
