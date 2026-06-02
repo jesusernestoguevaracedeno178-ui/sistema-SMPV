@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone as dt_timezone
+from datetime import date, datetime, timedelta, timezone as dt_timezone
 from decimal import Decimal
 
 from django.db.models import Avg, Count, OuterRef, Q, Subquery, Sum
@@ -42,6 +42,7 @@ from smpv.maintenance.serializers import (
     GlobalReliabilitySerializer,
     InformeMantenimientoSerializer,
     InformeProgresoSerializer,
+    LimiteVehiculoSerializer,
     SolicitudExtraccionCreateSerializer,
     NotificacionSerializer,
     PiezaCreateSerializer,
@@ -353,6 +354,133 @@ class VehiculoViewSet(mixins.CreateModelMixin,
             'limite_km': float(limite.max_kilometraje_mensual),
             'excede_limite': excede_limite,
             'alertas': list(alertas_qs),
+        })
+
+    @action(detail=True, methods=["delete"],
+            url_path="registros/(?P<registro_id>[^/.]+)",
+            permission_classes=[IsAuthenticated])
+    def delete_registro(self, request, pk=None, registro_id=None):
+        """DELETE /api/vehiculos/{id}/registros/{registro_id}/
+
+        Operador can delete own today's entries.
+        Director can delete any entry.
+        Others are forbidden.
+        """
+        self.get_object()  # 404 if vehicle doesn't exist
+        try:
+            registro = RegistroDiario.objects.get(pk=registro_id, vehiculo_id=pk)
+        except RegistroDiario.DoesNotExist:
+            return Response(
+                {"detail": "Registro no encontrado."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        user = request.user
+        if user.rol == 'director':
+            registro.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
+        if registro.created_by == user and registro.fecha == date.today():
+            registro.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
+        return Response(
+            {"detail": "No tienes permiso para eliminar este registro."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    @action(detail=True, methods=["get", "put", "patch"],
+            url_path="limites",
+            permission_classes=[IsAuthenticated])
+    def limites(self, request, pk=None):
+        """GET/PUT/PATCH /api/vehiculos/{id}/limites/
+
+        GET:   200 with existing limits, 404 if no LimiteVehiculo.
+        PUT:   create (201) or replace (200) limits.
+        PATCH: partial update (200).
+        """
+        self.get_object()  # 404 if vehicle doesn't exist
+
+        if request.method == "GET":
+            try:
+                limite = LimiteVehiculo.objects.get(vehiculo_id=pk)
+            except LimiteVehiculo.DoesNotExist:
+                return Response(
+                    {"detail": "No se encontraron límites para este vehículo."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+            serializer = LimiteVehiculoSerializer(limite)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+
+        # PUT or PATCH — only directors can modify limits
+        user = request.user
+        if user.rol != 'director':
+            return Response(
+                {"detail": "No tienes permiso para modificar los límites."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        try:
+            limite = LimiteVehiculo.objects.get(vehiculo_id=pk)
+            existing = True
+        except LimiteVehiculo.DoesNotExist:
+            limite = None
+            existing = False
+
+        partial = request.method == "PATCH"
+        serializer = LimiteVehiculoSerializer(
+            limite, data=request.data, partial=partial,
+        )
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        if limite is None:
+            limite = serializer.save(vehiculo_id=pk)
+        else:
+            limite = serializer.save()
+
+        status_code = status.HTTP_201_CREATED if not existing else status.HTTP_200_OK
+        return Response(serializer.data, status=status_code)
+
+    @action(detail=True, methods=["get"],
+            url_path="consumo",
+            permission_classes=[IsAuthenticated])
+    def consumo(self, request, pk=None):
+        """GET /api/vehiculos/{id}/consumo/
+
+        Returns aggregated fuel consumption data for the vehicle.
+        """
+        self.get_object()  # 404 if vehicle doesn't exist
+
+        records = RegistroDiario.objects.filter(
+            vehiculo_id=pk,
+        ).order_by('fecha')
+
+        accumulated_total = records.aggregate(
+            total=Sum('litros_combustible'),
+        )['total'] or 0.0
+
+        record_list = list(records)
+        km_difference = 0
+        current_stretch_liters = 0.0
+
+        if record_list:
+            first_km = record_list[0].km_lectura
+            last_km = record_list[-1].km_lectura
+            km_difference = last_km - first_km if last_km >= first_km else 0
+
+            # Current stretch: sum of liters since last km drop
+            current_stretch_liters = record_list[-1].litros_combustible
+            for i in range(len(record_list) - 2, -1, -1):
+                if record_list[i].km_lectura <= record_list[i + 1].km_lectura:
+                    current_stretch_liters += record_list[i].litros_combustible
+                else:
+                    break
+
+        return Response({
+            'current_stretch_liters': float(current_stretch_liters),
+            'accumulated_total': float(accumulated_total),
+            'km_difference': km_difference,
         })
 
 
@@ -974,7 +1102,7 @@ class NotificacionViewSet(mixins.ListModelMixin,
         """Only return the authenticated user's own notifications."""
         return Notificacion.objects.filter(
             usuario=self.request.user,
-        ).order_by('-fecha_creacion')
+        ).select_related('usuario').order_by('-fecha_creacion')
 
     def list(self, request, *args, **kwargs):
         """Return unread notifications with unread_count."""

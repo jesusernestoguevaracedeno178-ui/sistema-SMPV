@@ -78,7 +78,7 @@ class UserMeSerializer(serializers.ModelSerializer):
         return obj.get_rol_display()
 
     def get_full_name(self, obj):
-        return obj.get_full_name()
+        return obj.get_full_name() or obj.username
 
 
 class ChangePasswordSerializer(serializers.Serializer):
@@ -111,15 +111,15 @@ class DirectorResetPasswordSerializer(serializers.Serializer):
 
 
 class UserMeUpdateSerializer(serializers.ModelSerializer):
-    """Serializer for PATCH /api/auth/me/ — email-only writable.
+    """Serializer for PATCH /api/auth/me/ — email and username writable.
 
-    Allows changing the user's email. The view returns the full
+    Allows changing the user's email and username. The view returns the full
     profile via ``UserMeSerializer`` on success.
     """
 
     class Meta:
         model = Usuario
-        fields = ('email',)
+        fields = ('email', 'username')
 
     def validate_email(self, value):
         if not value or not value.strip():
@@ -129,6 +129,18 @@ class UserMeUpdateSerializer(serializers.ModelSerializer):
         if Usuario.objects.filter(email=value).exclude(pk=user.pk).exists():
             raise serializers.ValidationError(
                 _('A user with this email already exists.')
+            )
+        return value
+
+    def validate_username(self, value):
+        if not re.match(r'^[a-zA-Z0-9._-]{3,30}$', value):
+            raise serializers.ValidationError(
+                _('Username must be 3-30 characters and contain only letters, numbers, dots, hyphens, or underscores.')
+            )
+        user = self.instance
+        if Usuario.objects.filter(username=value).exclude(pk=user.pk).exists():
+            raise serializers.ValidationError(
+                _('A user with that username already exists.')
             )
         return value
 

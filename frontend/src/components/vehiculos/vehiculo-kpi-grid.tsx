@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { KpiCard } from "@/components/dashboard/kpi-card";
 import type { VehicleKpi } from "@/lib/vehiculos/types";
 
@@ -69,7 +70,7 @@ const cardConfig: {
   },
 ];
 
-export function VehiculoKpiGrid({ kpi, initialLoading }: VehiculoKpiGridProps) {
+export const VehiculoKpiGrid = memo(function VehiculoKpiGrid({ kpi, initialLoading }: VehiculoKpiGridProps) {
   if (initialLoading) {
     return (
       <section className="mb-8">
@@ -125,4 +126,4 @@ export function VehiculoKpiGrid({ kpi, initialLoading }: VehiculoKpiGridProps) {
       </div>
     </section>
   );
-}
+});

@@ -9,6 +9,7 @@ from smpv.maintenance.models import (
     Aprobacion,
     Averia,
     InformeMantenimiento,
+    LimiteVehiculo,
     Notificacion,
     PeriodoMantenimiento,
     Pieza,
@@ -563,6 +564,31 @@ class GlobalReliabilitySerializer(serializers.Serializer):
             return 100.0
         value = (obj['total_horas_operacion'] / total) * Decimal('100')
         return float(value.quantize(Decimal('0.1'), rounding=ROUND_HALF_UP))
+
+
+# ─── LimiteVehiculo Serializer ─────────────────────────────────────────
+
+
+class LimiteVehiculoSerializer(serializers.ModelSerializer):
+    """Read/write serializer for LimiteVehiculo — validates positive values."""
+
+    class Meta:
+        model = LimiteVehiculo
+        fields = ['max_combustible_mensual', 'max_kilometraje_mensual']
+
+    def validate_max_combustible_mensual(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "El límite de combustible mensual debe ser mayor a cero."
+            )
+        return value
+
+    def validate_max_kilometraje_mensual(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "El límite de kilometraje mensual debe ser mayor a cero."
+            )
+        return value
 
 
 # ─── Notificacion Serializers ─────────────────────────────────────────

@@ -51,8 +51,8 @@ describe("VehiculoCreateModal", () => {
         ok: true,
         json: () =>
           Promise.resolve([
-            { id: 1, username: "jperez", first_name: "Juan", last_name: "Pérez", rol: "operador" },
-            { id: 2, username: "mgomez", first_name: "María", last_name: "Gómez", rol: "operador" },
+            { id: 1, username: "jperez", display_name: "Juan Pérez" },
+            { id: 2, username: "mgomez", display_name: "María Gómez" },
           ]),
       }),
     );
@@ -95,8 +95,8 @@ describe("VehiculoCreateModal", () => {
     render(<VehiculoCreateModal {...defaultProps} />);
 
     await waitFor(() => {
-      expect(screen.getByText("jperez (Juan Pérez)")).toBeInTheDocument();
-      expect(screen.getByText("mgomez (María Gómez)")).toBeInTheDocument();
+      expect(screen.getByText("Juan Pérez")).toBeInTheDocument();
+      expect(screen.getByText("María Gómez")).toBeInTheDocument();
     });
   });
 
@@ -109,7 +109,7 @@ describe("VehiculoCreateModal", () => {
 
     // Esperar a que carguen los operadores
     await waitFor(() => {
-      expect(screen.getByText("jperez (Juan Pérez)")).toBeInTheDocument();
+      expect(screen.getByText("Juan Pérez")).toBeInTheDocument();
     });
 
     // Completar campos del formulario
@@ -156,7 +156,7 @@ describe("VehiculoCreateModal", () => {
     render(<VehiculoCreateModal {...defaultProps} />);
 
     await waitFor(() => {
-      expect(screen.getByText("jperez (Juan Pérez)")).toBeInTheDocument();
+      expect(screen.getByText("Juan Pérez")).toBeInTheDocument();
     });
 
     fireEvent.change(screen.getByLabelText(/Matrícula/i), {
@@ -187,7 +187,7 @@ describe("VehiculoCreateModal", () => {
     render(<VehiculoCreateModal {...defaultProps} />);
 
     await waitFor(() => {
-      expect(screen.getByText("jperez (Juan Pérez)")).toBeInTheDocument();
+      expect(screen.getByText("Juan Pérez")).toBeInTheDocument();
     });
 
     fireEvent.change(screen.getByLabelText(/Matrícula/i), {
@@ -215,7 +215,7 @@ describe("VehiculoCreateModal", () => {
     render(<VehiculoCreateModal {...defaultProps} />);
 
     await waitFor(() => {
-      expect(screen.getByText("jperez (Juan Pérez)")).toBeInTheDocument();
+      expect(screen.getByText("Juan Pérez")).toBeInTheDocument();
     });
 
     fireEvent.change(screen.getByLabelText(/Matrícula/i), {
@@ -250,7 +250,7 @@ describe("VehiculoCreateModal", () => {
     render(<VehiculoCreateModal {...defaultProps} />);
 
     await waitFor(() => {
-      expect(screen.getByText("jperez (Juan Pérez)")).toBeInTheDocument();
+      expect(screen.getByText("Juan Pérez")).toBeInTheDocument();
     });
 
     fireEvent.change(screen.getByLabelText(/Matrícula/i), {
@@ -284,7 +284,7 @@ describe("VehiculoCreateModal", () => {
     render(<VehiculoCreateModal {...defaultProps} />);
 
     await waitFor(() => {
-      expect(screen.getByText("jperez (Juan Pérez)")).toBeInTheDocument();
+      expect(screen.getByText("Juan Pérez")).toBeInTheDocument();
     });
 
     fireEvent.change(screen.getByLabelText(/Matrícula/i), {
@@ -313,7 +313,7 @@ describe("VehiculoCreateModal", () => {
     render(<VehiculoCreateModal {...defaultProps} />);
 
     await waitFor(() => {
-      expect(screen.getByText("jperez (Juan Pérez)")).toBeInTheDocument();
+      expect(screen.getByText("Juan Pérez")).toBeInTheDocument();
     });
 
     const matriculaInput = screen.getByLabelText("Matrícula");

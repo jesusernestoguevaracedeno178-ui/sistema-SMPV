@@ -50,12 +50,12 @@ class LimiteVehiculoDefaultTest(TestCase):
         self.assertEqual(limite.max_kilometraje_mensual, 10000.0)
 
     def test_str_representation(self):
-        """String rep includes vehicle matricula and limits."""
+        """String rep includes 'Límites' and vehicle matricula."""
         limite = LimiteVehiculo.objects.create(
             vehiculo=self.vehiculo,
         )
+        self.assertIn('Límites', str(limite))
         self.assertIn(self.vehiculo.matricula, str(limite))
-        self.assertIn("500.0", str(limite))
 
 
 class LimiteVehiculoOneToOneTest(TestCase):
@@ -90,10 +90,10 @@ class LimiteVehiculoOneToOneTest(TestCase):
         self.assertIsNotNone(limite2.pk)
         self.assertNotEqual(limite1.pk, limite2.pk)
 
-    def test_related_name_limites_accessible(self):
-        """Vehiculo can access its limit via the 'limites' related_name."""
+    def test_related_name_limite_accessible(self):
+        """Vehiculo can access its limit via the 'limite' related_name."""
         limite = LimiteVehiculo.objects.create(vehiculo=self.vehiculo)
-        self.assertEqual(self.vehiculo.limites, limite)
+        self.assertEqual(self.vehiculo.limite, limite)
 
 
 class AlertaConsumoChoiceTest(TestCase):

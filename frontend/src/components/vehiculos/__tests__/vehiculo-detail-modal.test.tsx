@@ -170,11 +170,12 @@ describe("VehiculoDetailModal", () => {
         TEST_VEHICLE.id,
         expect.objectContaining({ page: 1, page_size: 30 }),
       );
+      const currentMonth = new Date().getMonth() + 1;
       expect(mockFetchConsumoMensual).toHaveBeenCalledWith(
         TEST_TOKEN,
         TEST_VEHICLE.id,
         2026,
-        5,
+        currentMonth,
       );
       expect(mockFetchLimites).toHaveBeenCalledWith(
         TEST_TOKEN,

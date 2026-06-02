@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { Search, Loader } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,9 @@ export interface VehiculoHeaderProps {
   onStatusFilterChange: (value: VehicleStatus | "todos") => void;
   searching?: boolean;
   onCreate?: () => void;
+  onExport?: () => void;
+  onToggleFilters?: () => void;
+  showAdvancedFilters?: boolean;
 }
 
 const STATUS_OPTIONS: { value: VehicleStatus | "todos"; label: string }[] = [
@@ -23,13 +27,16 @@ const STATUS_OPTIONS: { value: VehicleStatus | "todos"; label: string }[] = [
   { value: "fuera_de_servicio", label: "Fuera de servicio" },
 ];
 
-export function VehiculoHeader({
+export const VehiculoHeader = memo(function VehiculoHeader({
   searchQuery,
   onSearchChange,
   statusFilter,
   onStatusFilterChange,
   searching = false,
   onCreate,
+  onExport,
+  onToggleFilters,
+  showAdvancedFilters = false,
 }: VehiculoHeaderProps) {
   const { user } = useAuth();
   const canCreate = user?.rol === "director" || user?.rol === "operador";
@@ -106,11 +113,19 @@ export function VehiculoHeader({
               Registrar Vehículo
             </Button>
           )}
-          <Button variant="secondary">Exportar</Button>
-          <Button variant="ghost">Filtros</Button>
-          <Button variant="ghost">Generar Reporte</Button>
+          <Button variant="secondary" onClick={onExport}>Exportar</Button>
+          <Button
+            variant="ghost"
+            onClick={onToggleFilters}
+            data-active={showAdvancedFilters}
+          >
+            Filtros
+          </Button>
+          <Button variant="ghost" onClick={() => window.print()}>
+            Generar Reporte
+          </Button>
         </div>
       </div>
     </header>
   );
-}
+});

@@ -1076,6 +1076,66 @@ class TestUserMeUpdateIntegration(APITestCase):
         self.assertEqual(me_resp.status_code, status.HTTP_200_OK)
         self.assertEqual(me_resp.data['email'], 'jwt-test@test.com')
 
+    # ─── Username Update Tests ───────────────────────────────────────
+
+    def test_happy_path_username_update(self):
+        """PATCH with valid new username returns 200 and updated user."""
+        response = self.client.patch('/api/auth/me/', {'username': 'nuevousuario'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['username'], 'nuevousuario')
+        self.assertEqual(response.data['id'], self.user.id)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, 'nuevousuario')
+
+    def test_duplicate_username_returns_400(self):
+        """PATCH with username used by another user returns 400."""
+        response = self.client.patch('/api/auth/me/', {'username': 'other'})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('username', response.data)
+        error_str = str(response.data['username']).lower()
+        self.assertTrue('already exists' in error_str)
+
+    def test_username_too_short_returns_400(self):
+        """PATCH with username under 3 chars returns 400."""
+        response = self.client.patch('/api/auth/me/', {'username': 'ab'})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('username', response.data)
+
+    def test_username_invalid_chars_returns_400(self):
+        """PATCH with username containing invalid chars returns 400."""
+        response = self.client.patch('/api/auth/me/', {'username': 'user@name!'})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('username', response.data)
+
+    def test_empty_username_returns_400(self):
+        """PATCH with empty username returns 400."""
+        response = self.client.patch('/api/auth/me/', {'username': ''})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_same_username_allowed(self):
+        """PATCH with same username (own) returns 200."""
+        response = self.client.patch('/api/auth/me/', {'username': 'updateuser'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['username'], 'updateuser')
+
+    def test_jwt_still_valid_after_username_change(self):
+        """JWT access token remains valid after username change."""
+        self.client.force_authenticate(user=None)
+        # Login to get JWT tokens
+        login_resp = self.client.post('/api/auth/login/', {
+            'username': 'updateuser',
+            'password': 'Str0ng!Pass',
+        })
+        access_token = login_resp.data['access']
+        # Use the access token to PATCH username
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {access_token}')
+        patch_resp = self.client.patch('/api/auth/me/', {'username': 'nuevousuario'})
+        self.assertEqual(patch_resp.status_code, status.HTTP_200_OK)
+        # Use the SAME token to GET /me/ — should still work
+        me_resp = self.client.get('/api/auth/me/')
+        self.assertEqual(me_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(me_resp.data['username'], 'nuevousuario')
+
 
 # ──────────────────────────────────────────────
 # Configuración de Usuario: UserPreference Model (Phase 1 — PR 1)

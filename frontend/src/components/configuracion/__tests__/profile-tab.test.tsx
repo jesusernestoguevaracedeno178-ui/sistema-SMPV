@@ -29,10 +29,12 @@ vi.mock("@/lib/auth/context", () => ({
 const mockFetchMe = vi.fn();
 const mockChangePassword = vi.fn();
 const mockUpdateEmail = vi.fn();
+const mockUpdateUsername = vi.fn();
 vi.mock("@/lib/config/api", () => ({
   fetchMe: (...args: unknown[]) => mockFetchMe(...args),
   changePassword: (...args: unknown[]) => mockChangePassword(...args),
   updateEmail: (...args: unknown[]) => mockUpdateEmail(...args),
+  updateUsername: (...args: unknown[]) => mockUpdateUsername(...args),
 }));
 
 const mockUserProfile = {
@@ -70,7 +72,7 @@ describe("ProfileTab", () => {
   it("renders profile field labels for each data point", async () => {
     render(<ProfileTab />);
 
-    expect(await screen.findByText("Usuario")).toBeInTheDocument();
+    expect(await screen.findByText("Nombre de usuario")).toBeInTheDocument();
     expect(screen.getByText("Correo electrónico")).toBeInTheDocument();
     expect(screen.getByText("Rol")).toBeInTheDocument();
   });
@@ -516,6 +518,204 @@ describe("ProfileTab", () => {
     await userEvent.type(input, "nuevo@example.com");
 
     const saveButton = screen.getByRole("button", { name: /guardar correo/i });
+    await userEvent.click(saveButton);
+
+    await waitFor(() => {
+      expect(saveButton).toBeDisabled();
+    });
+  });
+
+  // ─── Username Inline Edit ─────────────────────────────────────────
+
+  it("shows edit button next to username in read mode", async () => {
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez");
+
+    expect(
+      screen.getByRole("button", { name: /editar usuario/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("switches to edit mode with input and save/cancel when username edit is clicked", async () => {
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar usuario/i }),
+    );
+
+    // Input should show with current username pre-filled
+    const input = screen.getByLabelText(/nuevo nombre de usuario/i);
+    expect(input).toBeInTheDocument();
+    expect(input).toHaveValue("jperez");
+
+    // Save and cancel buttons should appear
+    expect(
+      screen.getByRole("button", { name: /guardar usuario/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /cancelar edición de usuario/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("calls updateUsername with new value and updates display on success", async () => {
+    const updatedProfile = { ...mockUserProfile, username: "juanperez" };
+    mockUpdateUsername.mockResolvedValue(updatedProfile);
+
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar usuario/i }),
+    );
+
+    const input = screen.getByLabelText(/nuevo nombre de usuario/i);
+    await userEvent.clear(input);
+    await userEvent.type(input, "juanperez");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /guardar usuario/i }),
+    );
+
+    await waitFor(() => {
+      expect(mockUpdateUsername).toHaveBeenCalledWith(
+        expect.any(String),
+        "juanperez",
+      );
+    });
+
+    // Should show new username and success message
+    expect(await screen.findByText("juanperez")).toBeInTheDocument();
+    expect(
+      screen.getByText(/usuario actualizado/i),
+    ).toBeInTheDocument();
+
+    // Should exit edit mode
+    expect(
+      screen.getByRole("button", { name: /editar usuario/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows client-side validation error for invalid username format", async () => {
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar usuario/i }),
+    );
+
+    const input = screen.getByLabelText(/nuevo nombre de usuario/i);
+    await userEvent.clear(input);
+    await userEvent.type(input, "ab"); // too short
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /guardar usuario/i }),
+    );
+
+    // Client-side error — no API call
+    expect(
+      screen.getByText(/3-30 caracteres/i),
+    ).toBeInTheDocument();
+    expect(mockUpdateUsername).not.toHaveBeenCalled();
+  });
+
+  it("shows validation error for empty username", async () => {
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar usuario/i }),
+    );
+
+    const input = screen.getByLabelText(/nuevo nombre de usuario/i);
+    await userEvent.clear(input);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /guardar usuario/i }),
+    );
+
+    expect(
+      screen.getByText(/no puede estar vacío/i),
+    ).toBeInTheDocument();
+    expect(mockUpdateUsername).not.toHaveBeenCalled();
+  });
+
+  it("shows API error inline when updateUsername returns duplicate error", async () => {
+    mockUpdateUsername.mockRejectedValue({
+      message: "A user with that username already exists.",
+      status: 400,
+    });
+
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar usuario/i }),
+    );
+
+    const input = screen.getByLabelText(/nuevo nombre de usuario/i);
+    await userEvent.clear(input);
+    await userEvent.type(input, "otheruser");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /guardar usuario/i }),
+    );
+
+    expect(
+      await screen.findByText("A user with that username already exists."),
+    ).toBeInTheDocument();
+  });
+
+  it("restores original username on cancel", async () => {
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar usuario/i }),
+    );
+
+    const input = screen.getByLabelText(/nuevo nombre de usuario/i);
+    await userEvent.clear(input);
+    await userEvent.type(input, "willbediscarded");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /cancelar edición de usuario/i }),
+    );
+
+    // Original username should still be displayed
+    expect(screen.getByText("jperez")).toBeInTheDocument();
+    // Edit button should be back
+    expect(
+      screen.getByRole("button", { name: /editar usuario/i }),
+    ).toBeInTheDocument();
+    // API should NOT have been called
+    expect(mockUpdateUsername).not.toHaveBeenCalled();
+  });
+
+  it("disables save button while username update is in progress", async () => {
+    // Never resolve — keep pending
+    mockUpdateUsername.mockReturnValue(new Promise(() => {}));
+
+    render(<ProfileTab />);
+
+    await screen.findByText("jperez");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /editar usuario/i }),
+    );
+
+    const input = screen.getByLabelText(/nuevo nombre de usuario/i);
+    await userEvent.clear(input);
+    await userEvent.type(input, "nuevousuario");
+
+    const saveButton = screen.getByRole("button", { name: /guardar usuario/i });
     await userEvent.click(saveButton);
 
     await waitFor(() => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, memo } from "react";
 import {
   Eye,
   Pencil,
@@ -223,7 +223,7 @@ function VehicleCard({
   );
 }
 
-export function VehiculoTable({
+export const VehiculoTable = memo(function VehiculoTable({
   vehicles,
   initialLoading,
   sort,
@@ -446,4 +446,4 @@ export function VehiculoTable({
       </div>
     </section>
   );
-}
+});

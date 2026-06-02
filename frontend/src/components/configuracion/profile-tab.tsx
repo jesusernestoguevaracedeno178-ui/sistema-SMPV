@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/context";
-import { fetchMe, changePassword, updateEmail } from "@/lib/config/api";
+import { fetchMe, changePassword, updateEmail, updateUsername } from "@/lib/config/api";
 import type { UserProfile } from "@/lib/config/types";
 import { changePasswordSchema } from "@/lib/auth/schema";
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator";
@@ -24,6 +24,13 @@ export function ProfileTab() {
   const [emailError, setEmailError] = useState<string | null>(null);
   const [emailSuccess, setEmailSuccess] = useState<string | null>(null);
   const [emailSubmitting, setEmailSubmitting] = useState(false);
+
+  // Username edit state
+  const [usernameEditMode, setUsernameEditMode] = useState(false);
+  const [usernameDraft, setUsernameDraft] = useState("");
+  const [usernameError, setUsernameError] = useState<string | null>(null);
+  const [usernameSuccess, setUsernameSuccess] = useState<string | null>(null);
+  const [usernameSubmitting, setUsernameSubmitting] = useState(false);
 
   // Password form state
   const [showForm, setShowForm] = useState(false);
@@ -147,6 +154,48 @@ export function ProfileTab() {
     }
   }
 
+  // ─── Username Inline Edit ──────────────────────────────────────────
+
+  const USERNAME_REGEX = /^[a-zA-Z0-9._-]{3,30}$/;
+
+  async function handleUsernameSave() {
+    setUsernameError(null);
+    setUsernameSuccess(null);
+
+    // Client-side validation
+    const trimmed = usernameDraft.trim();
+
+    if (!trimmed) {
+      setUsernameError("El nombre de usuario no puede estar vacío");
+      return;
+    }
+
+    if (!USERNAME_REGEX.test(trimmed)) {
+      setUsernameError("Debe tener 3-30 caracteres (letras, números, puntos, guiones o guiones bajos)");
+      return;
+    }
+
+    if (!token) return;
+    setUsernameSubmitting(true);
+
+    try {
+      const updatedUser = await updateUsername(token, trimmed);
+      setUser(updatedUser);
+      setUsernameSuccess("Usuario actualizado exitosamente");
+      setUsernameEditMode(false);
+      setUsernameDraft("");
+    } catch (err: unknown) {
+      const apiErr = err as { message?: string; status?: number };
+      if (apiErr.status === 401 || apiErr.status === 403) {
+        router.push("/login");
+        return;
+      }
+      setUsernameError(apiErr.message || "Error al actualizar usuario");
+    } finally {
+      setUsernameSubmitting(false);
+    }
+  }
+
   // ─── Loading state ───────────────────────────────────────────────
 
   if (loading) {
@@ -185,7 +234,28 @@ export function ProfileTab() {
           Información de usuario
         </h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Usuario" value={user?.username ?? ""} />
+          <UsernameField
+            username={user?.username ?? ""}
+            isEditing={usernameEditMode}
+            draft={usernameDraft}
+            error={usernameError}
+            success={usernameSuccess}
+            submitting={usernameSubmitting}
+            onEdit={() => {
+              setUsernameDraft(user?.username ?? "");
+              setUsernameEditMode(true);
+              setUsernameError(null);
+              setUsernameSuccess(null);
+            }}
+            onDraftChange={setUsernameDraft}
+            onSave={handleUsernameSave}
+            onCancel={() => {
+              setUsernameEditMode(false);
+              setUsernameDraft("");
+              setUsernameError(null);
+              setUsernameSuccess(null);
+            }}
+          />
           <EmailField
             email={user?.email ?? ""}
             isEditing={emailEditMode}
@@ -375,6 +445,91 @@ function EmailField({
             onClick={onEdit}
             className="rounded-lg bg-bg-hover px-2.5 py-1 text-xs font-medium text-text-muted hover:bg-bg-hover hover:text-text-primary transition-colors"
             aria-label="Editar correo"
+          >
+            Editar
+          </button>
+          {success && (
+            <p className="text-xs text-emerald-400" role="status">
+              {success}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function UsernameField({
+  username,
+  isEditing,
+  draft,
+  error,
+  success,
+  submitting,
+  onEdit,
+  onDraftChange,
+  onSave,
+  onCancel,
+}: {
+  username: string;
+  isEditing: boolean;
+  draft: string;
+  error: string | null;
+  success: string | null;
+  submitting: boolean;
+  onEdit: () => void;
+  onDraftChange: (value: string) => void;
+  onSave: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div>
+      <p className="mb-0.5 text-xs font-medium text-text-dim">Nombre de usuario</p>
+
+      {isEditing ? (
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={draft}
+              onChange={(e) => onDraftChange(e.target.value)}
+              className="w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary placeholder-text-dim outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/30 transition-colors"
+              aria-label="Nuevo nombre de usuario"
+            />
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={submitting}
+              className="rounded-lg bg-cyan-600 px-3 py-2 text-xs font-medium text-text-primary hover:bg-cyan-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+              aria-label="Guardar usuario"
+            >
+              {submitting ? "Guardando..." : "Guardar"}
+            </button>
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={submitting}
+              className="rounded-lg bg-bg-hover px-3 py-2 text-xs font-medium text-text-muted hover:bg-bg-hover transition-colors disabled:opacity-50 whitespace-nowrap"
+              aria-label="Cancelar edición de usuario"
+            >
+              Cancelar
+            </button>
+          </div>
+
+          {error && (
+            <p className="text-xs text-rose-400" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <p className="text-sm text-text-primary">{username}</p>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="rounded-lg bg-bg-hover px-2.5 py-1 text-xs font-medium text-text-muted hover:bg-bg-hover hover:text-text-primary transition-colors"
+            aria-label="Editar usuario"
           >
             Editar
           </button>

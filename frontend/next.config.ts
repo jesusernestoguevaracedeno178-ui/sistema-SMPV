@@ -1,6 +1,23 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // ── Compression ──────────────────────────────────────────────
+  compress: true,
+
+  // ── Image Optimization ───────────────────────────────────────
+  images: {
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [640, 768, 1024, 1280, 1536],
+    minimumCacheTTL: 60 * 60 * 24, // 24h
+  },
+
+  // ── Experimental: React Compiler for automatic memoization ───
+  experimental: {
+    reactCompiler: true,
+    optimizePackageImports: ["lucide-react"],
+  },
+
+  // ── Routing ──────────────────────────────────────────────────
   async rewrites() {
     return [
       { source: "/flota", destination: "/" },

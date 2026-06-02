@@ -18,9 +18,7 @@ export interface VehiculoCreateModalProps {
 interface UserItem {
   id: number;
   username: string;
-  first_name: string;
-  last_name: string;
-  rol: string;
+  display_name: string;
 }
 
 const VEHICLE_TYPES: { value: VehicleType | ""; label: string }[] = [
@@ -75,7 +73,7 @@ export function VehiculoCreateModal({
     async function fetchOperadores() {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/auth/users/`,
+          `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/auth/users-by-role/operador/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -89,10 +87,7 @@ export function VehiculoCreateModal({
         }
 
         const data = await response.json();
-        const results = data.results ?? data ?? [];
-        const operadoresData = (Array.isArray(results) ? results : []).filter(
-          (u: UserItem) => u.rol === "operador",
-        );
+        const operadoresData = Array.isArray(data) ? data : [];
         setOperadores(operadoresData);
       } catch (err) {
         console.error("Error fetching operadores:", err);
@@ -246,7 +241,7 @@ export function VehiculoCreateModal({
             <option value="">Seleccione un operador</option>
             {operadores.map((op) => (
               <option key={op.id} value={op.id}>
-                {op.username} ({op.first_name} {op.last_name})
+                {op.display_name || op.username}
               </option>
             ))}
           </Select>

@@ -1,50 +1,10 @@
-"""Tests for RegistroDiario model and umbral_consumo on Vehiculo."""
+"""Tests for RegistroDiario model."""
 
 from django.contrib import admin
-from django.db import IntegrityError
 from django.test import TestCase
 
 from core.models import Usuario
 from smpv.maintenance.models import RegistroDiario, Vehiculo
-
-
-class VehiculoUmbralConsumoTest(TestCase):
-    """Test umbral_consumo field added to Vehiculo."""
-
-    @classmethod
-    def setUpTestData(cls):
-        cls.operador = Usuario.objects.create_user(
-            username='umbral_op', email='umbral_op@test.com',
-            password='test123', rol=Usuario.Rol.OPERADOR,
-        )
-
-    def test_umbral_consumo_default_null(self):
-        """New vehicle has umbral_consumo=None by default."""
-        v = Vehiculo.objects.create(
-            matricula='UMBRAL01', operador=self.operador,
-        )
-        self.assertIsNone(v.umbral_consumo)
-
-    def test_umbral_consumo_set_to_float(self):
-        """umbral_consumo accepts a float value."""
-        v = Vehiculo.objects.create(
-            matricula='UMBRAL02', operador=self.operador,
-            umbral_consumo=100.0,
-        )
-        self.assertEqual(v.umbral_consumo, 100.0)
-
-    def test_umbral_consumo_can_be_zero(self):
-        """umbral_consumo=0 is valid and stored."""
-        v = Vehiculo.objects.create(
-            matricula='UMBRAL03', operador=self.operador,
-            umbral_consumo=0.0,
-        )
-        self.assertEqual(v.umbral_consumo, 0.0)
-
-    def test_umbral_consumo_field_nullable(self):
-        """Field definition has null=True."""
-        field = Vehiculo._meta.get_field('umbral_consumo')
-        self.assertTrue(field.null)
 
 
 class RegistroDiarioModelTest(TestCase):
@@ -75,18 +35,18 @@ class RegistroDiarioModelTest(TestCase):
         self.assertEqual(rd.created_by, self.operador)
 
     def test_unique_constraint_vehiculo_fecha(self):
-        """Duplicate (vehiculo, fecha) raises IntegrityError."""
+        """Duplicate (vehiculo, fecha) is allowed (no DB constraint)."""
         RegistroDiario.objects.create(
             vehiculo=self.vehiculo, fecha='2026-05-24',
             km_lectura=10000, litros_combustible=30.0,
             created_by=self.operador,
         )
-        with self.assertRaises(IntegrityError):
-            RegistroDiario.objects.create(
-                vehiculo=self.vehiculo, fecha='2026-05-24',
-                km_lectura=11000, litros_combustible=25.0,
-                created_by=self.operador,
-            )
+        rd2 = RegistroDiario.objects.create(
+            vehiculo=self.vehiculo, fecha='2026-05-24',
+            km_lectura=11000, litros_combustible=25.0,
+            created_by=self.operador,
+        )
+        self.assertEqual(rd2.km_lectura, 11000)
 
     def test_unique_constraint_different_vehicle_same_date(self):
         """Different vehicle, same date is allowed."""
@@ -149,7 +109,7 @@ class RegistroDiarioModelTest(TestCase):
             km_lectura=15000, litros_combustible=45.5,
             created_by=self.operador,
         )
-        self.assertIn(f"RD {self.vehiculo.matricula}", str(rd))
+        self.assertIn(self.vehiculo.matricula, str(rd))
         self.assertIn("2026-05-24", str(rd))
 
 

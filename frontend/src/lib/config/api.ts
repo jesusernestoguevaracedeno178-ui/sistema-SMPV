@@ -84,6 +84,36 @@ export async function updateEmail(
 }
 
 /**
+ * Update the current user's username.
+ * PATCH /api/auth/me/
+ */
+export async function updateUsername(
+  accessToken: string,
+  username: string,
+): Promise<UserProfile> {
+  const response = await fetch(`${API_URL}/api/auth/me/`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ username }),
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    const errorMessage = extractFirstError(data);
+    throw {
+      message: errorMessage || data.detail || data.message || "Username update failed",
+      status: response.status,
+      detail: data.detail,
+    } as ApiError;
+  }
+
+  return response.json();
+}
+
+/**
  * Fetch user preferences.
  * GET /api/auth/me/preferences/
  */

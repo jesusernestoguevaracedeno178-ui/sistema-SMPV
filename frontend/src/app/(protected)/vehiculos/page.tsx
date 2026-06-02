@@ -93,6 +93,7 @@ export default function VehiculosPage() {
   const [statusFilter, setStatusFilter] = useState<VehicleStatus | "todos">("todos");
   const [sort, setSort] = useState<{ key: string; direction: "asc" | "desc" } | null>(null);
   const [page, setPage] = useState(1);
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   const debouncedQuery = useDebounce(searchQuery, 300);
 
@@ -152,14 +153,30 @@ export default function VehiculosPage() {
     [vehicles, sort],
   );
 
-  function handleSort(key: string) {
+  const handleSort = useCallback((key: string) => {
     setSort((prev) => {
       if (prev?.key === key) {
         return { key, direction: prev.direction === "asc" ? "desc" : "asc" };
       }
       return { key, direction: "asc" };
     });
-  }
+  }, []);
+
+  const handleView = useCallback((vehicle: Vehicle) => {
+    setSelectedVehicle(vehicle);
+  }, []);
+
+  const handleEdit = useCallback((vehicle: Vehicle) => {
+    setEditingVehicle(vehicle);
+  }, []);
+
+  const handleDelete = useCallback((vehicle: Vehicle) => {
+    setDeletingVehicle(vehicle);
+  }, []);
+
+  const handleCreate = useCallback(() => {
+    setCreating(true);
+  }, []);
 
   async function handleDeleteConfirm() {
     if (!deletingVehicle || !token) return;
@@ -176,24 +193,46 @@ export default function VehiculosPage() {
     }
   }
 
-  function handleDeleteCancel() {
+  const handleExportCsv = useCallback(() => {
+    if (vehicles.length === 0) return;
+    const headers = ["Matrícula", "Marca", "Modelo", "Año", "Tipo", "Estado", "Consumo (L/100km)"];
+    const rows = sortedVehicles.map((v) => [
+      v.plate,
+      v.brand,
+      v.model,
+      v.year.toString(),
+      v.type,
+      v.status,
+      v.fuelConsumption.toString(),
+    ]);
+    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `vehiculos_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [vehicles, sortedVehicles]);
+
+  const handleDeleteCancel = useCallback(() => {
     setDeletingVehicle(null);
     setDeleteError(null);
-  }
+  }, []);
 
-  function handleCreateSave() {
+  const handleCreateSave = useCallback(() => {
     setCreating(false);
     loadVehiculos();
-  }
+  }, [loadVehiculos]);
 
-  function handleEditClose() {
+  const handleEditClose = useCallback(() => {
     setEditingVehicle(null);
-  }
+  }, []);
 
-  function handleEditSave() {
+  const handleEditSave = useCallback(() => {
     setEditingVehicle(null);
     loadVehiculos();
-  }
+  }, [loadVehiculos]);
 
   return (
     <Shell
@@ -211,8 +250,42 @@ export default function VehiculosPage() {
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
         searching={searching}
-        onCreate={canEdit ? () => setCreating(true) : undefined}
+        onCreate={canEdit ? handleCreate : undefined}
+        onExport={handleExportCsv}
+        onToggleFilters={() => setShowAdvancedFilters((prev) => !prev)}
+        showAdvancedFilters={showAdvancedFilters}
       />
+
+      {showAdvancedFilters && (
+        <section className="mb-6 p-4 rounded-xl bg-bg-elevated border border-border">
+          <h3 className="text-sm font-semibold text-text-primary mb-3">Filtros Avanzados</h3>
+          <div className="flex flex-wrap gap-4">
+            <select
+              aria-label="Tipo"
+              className="rounded-lg bg-background border border-border text-text-primary px-3 py-2 text-sm"
+            >
+              <option value="">Todos los tipos</option>
+              <option value="sedan">Sedán</option>
+              <option value="suv">SUV</option>
+              <option value="camioneta">Camioneta</option>
+              <option value="pickup">Pickup</option>
+              <option value="furgoneta">Furgoneta</option>
+            </select>
+            <input
+              type="number"
+              placeholder="Año desde"
+              aria-label="Año desde"
+              className="rounded-lg bg-background border border-border text-text-primary px-3 py-2 text-sm w-28"
+            />
+            <input
+              type="number"
+              placeholder="Año hasta"
+              aria-label="Año hasta"
+              className="rounded-lg bg-background border border-border text-text-primary px-3 py-2 text-sm w-28"
+            />
+          </div>
+        </section>
+      )}
 
       <VehiculoKpiGrid kpi={kpi} initialLoading={initialLoading && !error} />
 
@@ -224,9 +297,9 @@ export default function VehiculosPage() {
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}
-        onView={(vehicle) => setSelectedVehicle(vehicle)}
-        onEdit={canEdit ? (vehicle) => setEditingVehicle(vehicle) : undefined}
-        onDelete={canDelete ? (vehicle) => setDeletingVehicle(vehicle) : undefined}
+        onView={handleView}
+        onEdit={canEdit ? handleEdit : undefined}
+        onDelete={canDelete ? handleDelete : undefined}
       />
 
       {selectedVehicle && token && (

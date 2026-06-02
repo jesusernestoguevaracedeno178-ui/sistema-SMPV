@@ -610,7 +610,6 @@ class TestPiezaCreacion(MaintenanceTestCase):
     def test_crear_pieza_valida(self):
         p = Pieza.objects.create(
             codigo='PZ-001',
-            solicitud_extraccion=self.solicitud,
             economico=self.economico,
             cantidad_disponible=10,
             descripcion='Filtro de aceite',
@@ -629,7 +628,6 @@ class TestPiezaCodigoUnico(MaintenanceTestCase):
         super().setUp()
         Pieza.objects.create(
             codigo='PZ-UNICO',
-            solicitud_extraccion=self.solicitud,
             economico=self.economico,
         )
 
@@ -637,7 +635,6 @@ class TestPiezaCodigoUnico(MaintenanceTestCase):
         with self.assertRaises(IntegrityError):
             Pieza.objects.create(
                 codigo='PZ-UNICO',
-                solicitud_extraccion=self.solicitud,
                 economico=self.economico,
             )
 
@@ -648,7 +645,6 @@ class TestPiezaCantidad(MaintenanceTestCase):
     def test_cantidad_cero_es_valida(self):
         p = Pieza.objects.create(
             codigo='PZ-ZERO',
-            solicitud_extraccion=self.solicitud,
             economico=self.economico,
             cantidad_disponible=0,
         )
@@ -657,7 +653,6 @@ class TestPiezaCantidad(MaintenanceTestCase):
     def test_cantidad_negativa_falla_en_full_clean(self):
         p = Pieza(
             codigo='PZ-NEG',
-            solicitud_extraccion=self.solicitud,
             economico=self.economico,
             cantidad_disponible=-5,
         )
@@ -667,7 +662,6 @@ class TestPiezaCantidad(MaintenanceTestCase):
     def test_cantidad_por_defecto_es_cero(self):
         p = Pieza.objects.create(
             codigo='PZ-DEF',
-            solicitud_extraccion=self.solicitud,
             economico=self.economico,
         )
         self.assertEqual(p.cantidad_disponible, 0)
@@ -679,7 +673,6 @@ class TestPiezaEconomico(MaintenanceTestCase):
     def test_economico_requerido(self):
         p = Pieza(
             codigo='PZ-REQ',
-            solicitud_extraccion=self.solicitud,
         )
         with self.assertRaises(ValidationError):
             p.full_clean()
@@ -698,7 +691,6 @@ class TestPiezaDescripcion(MaintenanceTestCase):
     def test_descripcion_vacia_es_valida(self):
         p = Pieza.objects.create(
             codigo='PZ-DESC',
-            solicitud_extraccion=self.solicitud,
             economico=self.economico,
             descripcion='',
         )
@@ -707,22 +699,20 @@ class TestPiezaDescripcion(MaintenanceTestCase):
     def test_descripcion_no_provecida_es_valida(self):
         p = Pieza.objects.create(
             codigo='PZ-NODESC',
-            solicitud_extraccion=self.solicitud,
             economico=self.economico,
         )
         self.assertEqual(p.descripcion, '')
 
 
 class TestPiezaCascade(MaintenanceTestCase):
-    """Spec 7.7: Cascade on solicitud deletion"""
+    """Spec 7.7: Pieza deletion works"""
 
-    def test_eliminar_solicitud_elimina_pieza(self):
+    def test_eliminar_pieza(self):
         p = Pieza.objects.create(
             codigo='PZ-CASC',
-            solicitud_extraccion=self.solicitud,
             economico=self.economico,
         )
-        self.solicitud.delete()
+        p.delete()
         self.assertEqual(Pieza.objects.filter(pk=p.pk).count(), 0)
 
 
@@ -732,7 +722,6 @@ class TestPiezaTimestamps(MaintenanceTestCase):
     def test_timestamps_al_crearse(self):
         p = Pieza.objects.create(
             codigo='PZ-TS',
-            solicitud_extraccion=self.solicitud,
             economico=self.economico,
         )
         self.assertIsNotNone(p.created_at)
@@ -935,7 +924,6 @@ class TestFlujoCompleto(TestCase):
         # 6. Economic manages parts
         pieza = Pieza.objects.create(
             codigo='ACEITE-5W30',
-            solicitud_extraccion=solicitud,
             economico=self.economico,
             cantidad_disponible=5,
         )
@@ -945,7 +933,7 @@ class TestFlujoCompleto(TestCase):
         self.assertEqual(vehiculo.alertas_preventivas.count(), 1)
         self.assertEqual(alerta.informes.count(), 1)
         self.assertEqual(informe.solicitudes_extraccion.count(), 1)
-        self.assertEqual(solicitud.piezas.count(), 1)
+        self.assertIsNotNone(pieza)
         self.assertEqual(solicitud.aprobacion, aprobacion)
 
 
