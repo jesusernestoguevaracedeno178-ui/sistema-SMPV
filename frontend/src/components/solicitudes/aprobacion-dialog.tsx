@@ -10,6 +10,9 @@ export interface AprobacionDialogProps {
   loading: boolean;
   onApprove: (observaciones: string, documento?: File) => void;
   onReject: (observaciones: string) => void;
+  onCancel?: (id: number) => void;
+  onReopen?: (id: number) => void;
+  onDelete?: (id: number) => void;
   onClose: () => void;
 }
 
@@ -29,6 +32,9 @@ export function AprobacionDialog({
   loading,
   onApprove,
   onReject,
+  onCancel,
+  onReopen,
+  onDelete,
   onClose,
 }: AprobacionDialogProps) {
   const [observaciones, setObservaciones] = useState("");
@@ -184,7 +190,8 @@ export function AprobacionDialog({
             </p>
           </div>
 
-          {/* Observaciones textarea */}
+          {/* Observaciones textarea — only for pending solicitudes */}
+          {solicitud.estado !== "aprobada" && (
           <div>
             <label
               htmlFor="observaciones"
@@ -208,8 +215,10 @@ export function AprobacionDialog({
               </p>
             )}
           </div>
+          )}
 
-          {/* File upload for approve */}
+          {/* File upload for approve — only for pending solicitudes */}
+          {solicitud.estado !== "aprobada" && (
           <div>
             <label className="block text-text-muted text-xs uppercase tracking-wider mb-1">
               Documento adjunto (opcional)
@@ -246,37 +255,97 @@ export function AprobacionDialog({
               </button>
             )}
           </div>
+          )}
         </div>
 
         {/* Actions */}
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-border-subtle">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-text-primary/60 bg-bg-elevated rounded-lg
-              hover:bg-bg-hover hover:text-text-primary disabled:opacity-50 transition-all"
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={handleReject}
-            disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-text-primary rounded-lg
-              bg-rose-600 hover:bg-rose-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-          >
-            Rechazar
-          </button>
-          <button
-            type="button"
-            onClick={handleApprove}
-            disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-text-primary rounded-lg
-              bg-green-600 hover:bg-green-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-          >
-            Aprobar
-          </button>
+          {solicitud.estado === "aprobada" && onCancel ? (
+            <>
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={loading}
+                className="px-4 py-2 text-sm font-medium text-text-primary/60 bg-bg-elevated rounded-lg
+                  hover:bg-bg-hover hover:text-text-primary disabled:opacity-50 transition-all"
+              >
+                Cerrar
+              </button>
+              <button
+                type="button"
+                onClick={() => onCancel(solicitud.id)}
+                disabled={loading}
+                className="px-4 py-2 text-sm font-medium text-text-primary rounded-lg
+                  bg-yellow-600 hover:bg-yellow-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              >
+                Cancelar aprobación
+              </button>
+            </>
+          ) : solicitud.estado === "cancelada" && (onReopen || onDelete) ? (
+            <>
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={loading}
+                className="px-4 py-2 text-sm font-medium text-text-primary/60 bg-bg-elevated rounded-lg
+                  hover:bg-bg-hover hover:text-text-primary disabled:opacity-50 transition-all"
+              >
+                Cerrar
+              </button>
+              {onDelete && (
+                <button
+                  type="button"
+                  onClick={() => onDelete(solicitud.id)}
+                  disabled={loading}
+                  className="px-4 py-2 text-sm font-medium text-text-primary rounded-lg
+                    bg-red-600 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                >
+                  Eliminar
+                </button>
+              )}
+              {onReopen && (
+                <button
+                  type="button"
+                  onClick={() => onReopen(solicitud.id)}
+                  disabled={loading}
+                  className="px-4 py-2 text-sm font-medium text-text-primary rounded-lg
+                    bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                >
+                  Reabrir
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={loading}
+                className="px-4 py-2 text-sm font-medium text-text-primary/60 bg-bg-elevated rounded-lg
+                  hover:bg-bg-hover hover:text-text-primary disabled:opacity-50 transition-all"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={handleReject}
+                disabled={loading}
+                className="px-4 py-2 text-sm font-medium text-text-primary rounded-lg
+                  bg-rose-600 hover:bg-rose-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              >
+                Rechazar
+              </button>
+              <button
+                type="button"
+                onClick={handleApprove}
+                disabled={loading}
+                className="px-4 py-2 text-sm font-medium text-text-primary rounded-lg
+                  bg-green-600 hover:bg-green-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              >
+                Aprobar
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

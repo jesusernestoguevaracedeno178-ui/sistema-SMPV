@@ -23,6 +23,11 @@ describe("EstadoBadge", () => {
     expect(screen.getByText("Completada")).toBeInTheDocument();
   });
 
+  it('renders "Cancelada" for cancelada estado', () => {
+    render(<EstadoBadge estado="cancelada" />);
+    expect(screen.getByText("Cancelada")).toBeInTheDocument();
+  });
+
   it("renders a span element with rounded-full classes", () => {
     render(<EstadoBadge estado="pendiente" />);
     const badge = screen.getByText("Pendiente");

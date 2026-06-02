@@ -640,10 +640,13 @@ class SolicitudExtraccionViewSet(mixins.ListModelMixin,
                                   mixins.RetrieveModelMixin,
                                   viewsets.GenericViewSet):
     """
-    GET  /api/solicitudes/           — lista paginada y filtrable por estado
-    GET  /api/solicitudes/{id}/      — detalle con piezas, tecnico, vehiculo, aprobacion
-    POST /api/solicitudes/{id}/aprobar/   — aprobar (DIRECTOR only)
-    POST /api/solicitudes/{id}/rechazar/  — rechazar (DIRECTOR only)
+    GET    /api/solicitudes/                    — lista paginada y filtrable por estado
+    GET    /api/solicitudes/{id}/               — detalle con piezas, tecnico, vehiculo, aprobacion
+    POST   /api/solicitudes/{id}/aprobar/       — aprobar (DIRECTOR only)
+    POST   /api/solicitudes/{id}/rechazar/      — rechazar (DIRECTOR only)
+    POST   /api/solicitudes/{id}/cancelar/      — cancelar aprobación (DIRECTOR only)
+    POST   /api/solicitudes/{id}/reabrir/       — reabrir cancelada → pendiente (DIRECTOR only)
+    DELETE /api/solicitudes/{id}/eliminar/      — eliminar cancelada (DIRECTOR only)
     """
 
     queryset = SolicitudExtraccion.objects.all()
@@ -732,6 +735,71 @@ class SolicitudExtraccionViewSet(mixins.ListModelMixin,
 
         serializer = self.get_serializer(solicitud)
         return Response(serializer.data)
+
+    @action(
+        detail=True, methods=['post'],
+        permission_classes=[IsAuthenticated, IsDirector],
+    )
+    def cancelar(self, request, pk=None):
+        """Cancel an approved extraction request.
+
+        Director can cancel an approved solicitud if they regret the decision.
+        Deletes the associated Aprobacion record and sets estado to CANCELADA.
+        """
+        solicitud = self.get_object()
+
+        if solicitud.estado != SolicitudExtraccion.Estado.APROBADA:
+            return Response(
+                {"detail": "Solo se puede cancelar una solicitud aprobada."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Delete the associated approval record
+        if hasattr(solicitud, 'aprobacion') and solicitud.aprobacion is not None:
+            solicitud.aprobacion.delete()
+
+        solicitud.estado = SolicitudExtraccion.Estado.CANCELADA
+        solicitud.save(update_fields=['estado'])
+
+        serializer = self.get_serializer(solicitud)
+        return Response(serializer.data)
+
+    @action(
+        detail=True, methods=['post'],
+        permission_classes=[IsAuthenticated, IsDirector],
+    )
+    def reabrir(self, request, pk=None):
+        """Reopen a cancelled extraction request — back to PENDIENTE."""
+        solicitud = self.get_object()
+
+        if solicitud.estado != SolicitudExtraccion.Estado.CANCELADA:
+            return Response(
+                {"detail": "Solo se puede reabrir una solicitud cancelada."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        solicitud.estado = SolicitudExtraccion.Estado.PENDIENTE
+        solicitud.save(update_fields=['estado'])
+
+        serializer = self.get_serializer(solicitud)
+        return Response(serializer.data)
+
+    @action(
+        detail=True, methods=['delete'],
+        permission_classes=[IsAuthenticated, IsDirector],
+    )
+    def eliminar(self, request, pk=None):
+        """Delete a cancelled extraction request permanently."""
+        solicitud = self.get_object()
+
+        if solicitud.estado != SolicitudExtraccion.Estado.CANCELADA:
+            return Response(
+                {"detail": "Solo se puede eliminar una solicitud cancelada."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        solicitud.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class InformeViewSet(mixins.CreateModelMixin,

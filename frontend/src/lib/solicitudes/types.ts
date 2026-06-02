@@ -3,6 +3,7 @@ export type SolicitudEstado =
   | "pendiente"
   | "aprobada"
   | "rechazada"
+  | "cancelada"
   | "completada";
 
 /** Approval information for an extraction request */
@@ -73,6 +74,7 @@ export const ESTADO_COLORS: Record<SolicitudEstado, string> = {
   pendiente: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
   aprobada: "bg-green-500/20 text-green-400 border-green-500/30",
   rechazada: "bg-red-500/20 text-red-400 border-red-500/30",
+  cancelada: "bg-gray-500/20 text-gray-400 border-gray-500/30",
   completada: "bg-blue-500/20 text-blue-400 border-blue-500/30",
 };
 
@@ -81,5 +83,6 @@ export const ESTADO_LABELS: Record<SolicitudEstado, string> = {
   pendiente: "Pendiente",
   aprobada: "Aprobada",
   rechazada: "Rechazada",
+  cancelada: "Cancelada",
   completada: "Completada",
 };

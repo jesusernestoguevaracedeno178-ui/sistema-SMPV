@@ -144,6 +144,81 @@ export async function aprobarSolicitud(
 }
 
 /**
+ * Reopen a cancelled solicitud back to pending as director.
+ */
+export async function reabrirSolicitud(
+  id: number,
+  token: string,
+): Promise<SolicitudExtraccion> {
+  const response = await fetch(`${API_URL}/api/solicitudes/${id}/reabrir/`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(
+      body.detail || body.message || "Error al reabrir la solicitud",
+    );
+  }
+
+  const item: SolicitudDetailApiItem = await response.json();
+  return mapDetailApiItem(item);
+}
+
+/**
+ * Permanently delete a cancelled solicitud as director.
+ */
+export async function eliminarSolicitud(
+  id: number,
+  token: string,
+): Promise<void> {
+  const response = await fetch(`${API_URL}/api/solicitudes/${id}/eliminar/`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(
+      body.detail || body.message || "Error al eliminar la solicitud",
+    );
+  }
+}
+
+/**
+ * Cancel an approved solicitud as director.
+ * Deletes the approval and reverts to cancelled state.
+ */
+export async function cancelarSolicitud(
+  id: number,
+  token: string,
+): Promise<SolicitudExtraccion> {
+  const response = await fetch(`${API_URL}/api/solicitudes/${id}/cancelar/`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(
+      body.detail || body.message || "Error al cancelar la solicitud",
+    );
+  }
+
+  const item: SolicitudDetailApiItem = await response.json();
+  return mapDetailApiItem(item);
+}
+
+/**
  * Reject a solicitud as director.
  * Sends JSON with observaciones (required).
  */

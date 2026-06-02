@@ -10,6 +10,9 @@ import {
   fetchSolicitud,
   aprobarSolicitud,
   rechazarSolicitud,
+  cancelarSolicitud,
+  reabrirSolicitud,
+  eliminarSolicitud,
 } from "@/lib/solicitudes/api";
 import { SolicitudTable } from "@/components/solicitudes/solicitud-table";
 import { AprobacionDialog } from "@/components/solicitudes/aprobacion-dialog";
@@ -21,6 +24,7 @@ const STATUS_OPTIONS: { value: SolicitudEstado | "todos"; label: string }[] = [
   { value: "pendiente", label: "Pendiente" },
   { value: "aprobada", label: "Aprobada" },
   { value: "rechazada", label: "Rechazada" },
+  { value: "cancelada", label: "Cancelada" },
   { value: "completada", label: "Completada" },
 ];
 
@@ -148,10 +152,76 @@ export default function SolicitudesPage() {
     [selectedSolicitud, token],
   );
 
+  const handleCancel = useCallback(
+    async (id: number) => {
+      if (!token) return;
+      setDialogLoading(true);
+      try {
+        const updated = await cancelarSolicitud(id, token);
+        setSolicitudes((prev) =>
+          prev.map((s) => (s.id === updated.id ? updated : s)),
+        );
+        setSelectedSolicitud(null);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err : new Error("Error al cancelar"),
+        );
+      } finally {
+        setDialogLoading(false);
+      }
+    },
+    [token],
+  );
+
+  const handleReopen = useCallback(
+    async (id: number) => {
+      if (!token) return;
+      setDialogLoading(true);
+      try {
+        const updated = await reabrirSolicitud(id, token);
+        setSolicitudes((prev) =>
+          prev.map((s) => (s.id === updated.id ? updated : s)),
+        );
+        setSelectedSolicitud(null);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err : new Error("Error al reabrir"),
+        );
+      } finally {
+        setDialogLoading(false);
+      }
+    },
+    [token],
+  );
+
+  const handleDelete = useCallback(
+    async (id: number) => {
+      if (!token) return;
+      setDialogLoading(true);
+      try {
+        await eliminarSolicitud(id, token);
+        setSolicitudes((prev) => prev.filter((s) => s.id !== id));
+        setSelectedSolicitud(null);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err : new Error("Error al eliminar"),
+        );
+      } finally {
+        setDialogLoading(false);
+      }
+    },
+    [token],
+  );
+
   const handleSelectSolicitud = useCallback(
     async (solicitud: SolicitudExtraccion) => {
-      // Only open dialog for pendiente solicitudes if user is director
-      if (!isDirector || solicitud.estado !== "pendiente" || !token) return;
+      // Open dialog for pendiente (approve/reject), aprobada (cancel), or cancelada (reopen/delete)
+      if (!isDirector || !token) return;
+      if (
+        solicitud.estado !== "pendiente" &&
+        solicitud.estado !== "aprobada" &&
+        solicitud.estado !== "cancelada"
+      ) return;
 
       setDialogLoading(true);
       try {
@@ -230,6 +300,9 @@ export default function SolicitudesPage() {
         loading={dialogLoading}
         onApprove={handleApprove}
         onReject={handleReject}
+        onCancel={handleCancel}
+        onReopen={handleReopen}
+        onDelete={handleDelete}
         onClose={() => setSelectedSolicitud(null)}
       />
     </Shell>

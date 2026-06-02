@@ -155,6 +155,7 @@ class SolicitudExtraccion(TimeStampedModel):
         PENDIENTE = 'pendiente', 'Pendiente'
         APROBADA = 'aprobada', 'Aprobada'
         RECHAZADA = 'rechazada', 'Rechazada'
+        CANCELADA = 'cancelada', 'Cancelada'
         COMPLETADA = 'completada', 'Completada'
 
     informe_mantenimiento = models.ForeignKey(InformeMantenimiento, on_delete=models.CASCADE, related_name='solicitudes_extraccion')
