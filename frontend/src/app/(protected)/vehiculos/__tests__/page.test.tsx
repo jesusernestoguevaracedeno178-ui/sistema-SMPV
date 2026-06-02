@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from "vitest";
-import { render, screen, act, fireEvent } from "@testing-library/react";
+import { render, screen, act, fireEvent, within } from "@testing-library/react";
 import VehiculosPage from "../page";
 import { useAuth } from "@/lib/auth/context";
 import { useRouter } from "next/navigation";
@@ -372,6 +372,66 @@ describe("VehiculosPage — create modal", () => {
     // Initially, the modal should not be open
     // We check that the mocked component didn't render (props.open is false)
     expect(screen.queryByTestId("vehiculo-create-modal")).not.toBeInTheDocument();
+  });
+});
+
+describe("VehiculosPage — advanced filters", () => {
+  function renderPage() {
+    return render(
+      <FleetStatusProvider>
+        <VehiculosPage />
+      </FleetStatusProvider>,
+    );
+  }
+
+  it("shows advanced filter panel when clicking Filtros button", async () => {
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Initially advanced filters section should not be visible
+    expect(screen.queryByText("Filtros Avanzados")).not.toBeInTheDocument();
+
+    // Click the Filtros button
+    fireEvent.click(screen.getByRole("button", { name: /filtros/i }));
+
+    // Advanced filter panel should appear
+    expect(screen.getByText("Filtros Avanzados")).toBeInTheDocument();
+    expect(screen.getAllByLabelText("Tipo")[0]).toBeInTheDocument();
+    expect(screen.getByLabelText("Año desde")).toBeInTheDocument();
+    expect(screen.getByLabelText("Año hasta")).toBeInTheDocument();
+  });
+
+  it("re-fetches with advanced filter params when filter changes", async () => {
+    renderPage();
+
+    // Wait for initial load
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // Show advanced filters
+    fireEvent.click(screen.getByRole("button", { name: /filtros/i }));
+
+    // Clear initial fetch calls
+    fetchVehiculosMock.mockClear();
+
+    // Change the tipo filter to SUV
+    fireEvent.change(screen.getAllByLabelText("Tipo")[0], { target: { value: "suv" } });
+
+    // Let effects propagate
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+
+    // Should have been called with tipo=suv
+    expect(fetchVehiculosMock).toHaveBeenCalled();
+    const lastCall = fetchVehiculosMock.mock.lastCall?.[0];
+    expect(lastCall?.tipo).toBe("suv");
+    expect(lastCall?.page).toBe(1);
   });
 });
 

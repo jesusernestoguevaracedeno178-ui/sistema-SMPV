@@ -291,6 +291,104 @@ describe("fetchVehiculos", () => {
     expect(result.vehicles).toHaveLength(20);
   });
 
+  it("passes tipo param when non-empty", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await fetchVehiculos({ token: TOKEN, tipo: "suv" });
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).toContain("tipo=suv");
+  });
+
+  it("omits tipo param when empty string", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await fetchVehiculos({ token: TOKEN, tipo: "" });
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).not.toContain("tipo=");
+  });
+
+  it("passes year_min param", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await fetchVehiculos({ token: TOKEN, year_min: "2020" });
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).toContain("year_min=2020");
+  });
+
+  it("passes year_max param", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await fetchVehiculos({ token: TOKEN, year_max: "2023" });
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).toContain("year_max=2023");
+  });
+
+  it("omits year_min when falsy", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await fetchVehiculos({ token: TOKEN, year_min: "" });
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).not.toContain("year_min=");
+  });
+
+  it("omits year_max when falsy", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await fetchVehiculos({ token: TOKEN, year_max: "" });
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).not.toContain("year_max=");
+  });
+
+  it("sends all advanced params combined", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await fetchVehiculos({
+      token: TOKEN,
+      tipo: "suv",
+      year_min: "2020",
+      year_max: "2023",
+    });
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).toContain("tipo=suv");
+    expect(calledUrl).toContain("year_min=2020");
+    expect(calledUrl).toContain("year_max=2023");
+  });
+
   it("no longer returns kpi in fetchVehiculos response", async () => {
     vi.stubGlobal(
       "fetch",

@@ -137,6 +137,86 @@ class VehiculosAPITest(APITestCase):
         response = self.client.get("/api/vehiculos/?estado=invalido")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    # ── Advanced filters (tipo, year_min, year_max) ─────────────
+
+    def test_filter_tipo_via_api(self):
+        """?tipo=suv returns only SUVs."""
+        # Create an SUV vehicle for this test
+        Vehiculo.objects.create(
+            matricula="SUVAPI",
+            modelo="SUVTest",
+            brand="Test",
+            year=2022,
+            type="suv",
+            estado="activo",
+            kilometraje_actual=10000,
+            operador=self.operador,
+        )
+        self._auth()
+        response = self.client.get("/api/vehiculos/?tipo=suv")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        for v in data["results"]:
+            self.assertEqual(v["type"], "suv")
+
+    def test_filter_year_min_via_api(self):
+        """?year_min=2023 returns vehicles with year >= 2023."""
+        self._auth()
+        response = self.client.get("/api/vehiculos/?year_min=2023")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        for v in data["results"]:
+            self.assertGreaterEqual(v["year"], 2023)
+
+    def test_filter_year_max_via_api(self):
+        """?year_max=2020 returns vehicles with year <= 2020."""
+        self._auth()
+        response = self.client.get("/api/vehiculos/?year_max=2020")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        for v in data["results"]:
+            self.assertLessEqual(v["year"], 2020)
+
+    def test_filter_combined_tipo_year_and_status(self):
+        """?estado=activo&tipo=suv&year_min=2020 combines all 3 filters."""
+        Vehiculo.objects.create(
+            matricula="SUVCMB",
+            modelo="Combined",
+            brand="Test",
+            year=2022,
+            type="suv",
+            estado="activo",
+            kilometraje_actual=10000,
+            operador=self.operador,
+        )
+        self._auth()
+        response = self.client.get(
+            "/api/vehiculos/?estado=activo&tipo=suv&year_min=2021",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        # The matching vehicle must be activo AND tipo=suv AND year>=2021
+        for v in data["results"]:
+            self.assertEqual(v["estado"], "activo")
+            self.assertEqual(v["type"], "suv")
+            self.assertGreaterEqual(v["year"], 2021)
+
+    def test_filter_tipo_invalid_returns_400(self):
+        """?tipo=invalido returns 400."""
+        self._auth()
+        response = self.client.get("/api/vehiculos/?tipo=invalido")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_filter_estado_plus_advanced(self):
+        """Status filter + advanced filters combine: ?estado=activo&year_min=2022."""
+        self._auth()
+        response = self.client.get("/api/vehiculos/?estado=activo&year_min=2022")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        for v in data["results"]:
+            self.assertEqual(v["estado"], "activo")
+            self.assertGreaterEqual(v["year"], 2022)
+
     # ── Search ─────────────────────────────────────────────────────
 
     def test_search_by_matricula(self):

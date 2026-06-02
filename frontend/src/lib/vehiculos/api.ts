@@ -22,6 +22,9 @@ export interface FetchVehiculosParams {
   search?: string;
   estado?: string;
   page_size?: number;
+  tipo?: string;
+  year_min?: string;
+  year_max?: string;
 }
 
 export interface FetchVehiculosResponse {
@@ -81,13 +84,16 @@ async function handleError(res: Response, fallback: string): Promise<never> {
 export async function fetchVehiculos(
   params: FetchVehiculosParams,
 ): Promise<FetchVehiculosResponse> {
-  const { token, page = 1, search, estado, page_size } = params;
+  const { token, page = 1, search, estado, page_size, tipo, year_min, year_max } = params;
 
   const searchParams = new URLSearchParams();
   searchParams.set("page", String(page));
   if (search) searchParams.set("search", search);
   if (estado && estado !== "todos") searchParams.set("estado", estado);
   if (page_size !== undefined) searchParams.set("page_size", String(page_size));
+  if (tipo) searchParams.set("tipo", tipo);
+  if (year_min) searchParams.set("year_min", year_min);
+  if (year_max) searchParams.set("year_max", year_max);
 
   const url = `${API_URL}/api/vehiculos/?${searchParams.toString()}`;
 

@@ -94,6 +94,9 @@ export default function VehiculosPage() {
   const [sort, setSort] = useState<{ key: string; direction: "asc" | "desc" } | null>(null);
   const [page, setPage] = useState(1);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [typeFilter, setTypeFilter] = useState("");
+  const [yearFrom, setYearFrom] = useState("");
+  const [yearTo, setYearTo] = useState("");
 
   const debouncedQuery = useDebounce(searchQuery, 300);
 
@@ -114,6 +117,9 @@ export default function VehiculosPage() {
         page,
         search: debouncedQuery || undefined,
         estado: statusFilter,
+        tipo: typeFilter || undefined,
+        year_min: yearFrom || undefined,
+        year_max: yearTo || undefined,
       }),
       fetchVehiculosKpi(token).catch((err) => {
         console.warn("[KPI] Fleet endpoint unavailable, falling back to page-level KPI:", err);
@@ -135,7 +141,7 @@ export default function VehiculosPage() {
         setInitialLoading(false);
         setSearching(false);
       });
-  }, [token, page, debouncedQuery, statusFilter]);
+  }, [token, page, debouncedQuery, statusFilter, typeFilter, yearFrom, yearTo]);
 
   // Re-fetch when token, page, search, or status filter changes
   useEffect(() => {
@@ -145,7 +151,7 @@ export default function VehiculosPage() {
   // Reset to page 1 when filters change
   useEffect(() => {
     setPage(1);
-  }, [searchQuery, statusFilter]);
+  }, [searchQuery, statusFilter, typeFilter, yearFrom, yearTo]);
 
   // Client-side sorting of the current page
   const sortedVehicles = useMemo(
@@ -262,6 +268,8 @@ export default function VehiculosPage() {
           <div className="flex flex-wrap gap-4">
             <select
               aria-label="Tipo"
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
               className="rounded-lg bg-background border border-border text-text-primary px-3 py-2 text-sm"
             >
               <option value="">Todos los tipos</option>
@@ -275,12 +283,16 @@ export default function VehiculosPage() {
               type="number"
               placeholder="Año desde"
               aria-label="Año desde"
+              value={yearFrom}
+              onChange={(e) => setYearFrom(e.target.value)}
               className="rounded-lg bg-background border border-border text-text-primary px-3 py-2 text-sm w-28"
             />
             <input
               type="number"
               placeholder="Año hasta"
               aria-label="Año hasta"
+              value={yearTo}
+              onChange={(e) => setYearTo(e.target.value)}
               className="rounded-lg bg-background border border-border text-text-primary px-3 py-2 text-sm w-28"
             />
           </div>

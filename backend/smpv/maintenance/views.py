@@ -15,7 +15,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.permissions import IsDirector
-from smpv.maintenance.filters import PiezaFilter
+from smpv.maintenance.filters import PiezaFilter, VehiculoFilter
 from smpv.maintenance.models import (
     AlertaPreventiva,
     Aprobacion,
@@ -98,7 +98,7 @@ class VehiculoViewSet(mixins.CreateModelMixin,
     permission_classes = [CanManageVehiculo]
     filter_backends = [DjangoFilterBackend, SearchFilter]
     ordering = ['id']
-    filterset_fields = ['estado']
+    filterset_class = VehiculoFilter
     search_fields = ['matricula', 'modelo']
 
     def get_serializer_class(self):
