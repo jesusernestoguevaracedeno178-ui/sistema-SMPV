@@ -42,6 +42,11 @@ CORS_ALLOWED_ORIGINS = [
 ]
 CORS_ALLOW_CREDENTIALS = True
 
+# Allow all origins in dev (tunnelmole, ngrok, etc.)
+if DEBUG:
+    CORS_ALLOW_ALL_ORIGINS = True
+    CORS_ALLOWED_ORIGINS = []  # must be empty when allow all is True
+
 # CSRF configuration
 CSRF_TRUSTED_ORIGINS = [
     FRONTEND_URL,
