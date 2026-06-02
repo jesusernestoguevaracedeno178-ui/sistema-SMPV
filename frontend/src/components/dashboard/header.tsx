@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Search, Bell, Menu } from "lucide-react";
+import { Bell, Menu } from "lucide-react";
 import { UserMenu } from "./user-menu";
 import { NotificationDropdown } from "./notification-dropdown";
 import { AnimatePresence } from "framer-motion";
@@ -103,18 +103,8 @@ export function Header({
         <Menu className="h-5 w-5 text-text-muted hover:text-text-primary transition-colors" />
       </button>
 
-      {/* Left: Search */}
-      <div
-        data-testid="search-container"
-        className="relative flex-1 max-w-md"
-      >
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-dim" />
-        <input
-          type="text"
-          placeholder="Buscar vehículos, mantenimientos..."
-          className="w-full rounded-xl bg-bg-elevated border border-border pl-10 pr-4 py-2.5 text-sm text-text-primary placeholder:text-text-dim focus:outline-none focus:border-blue-500/40 focus:ring-1 focus:ring-blue-500/20 transition-all duration-200"
-        />
-      </div>
+      {/* Spacer: mantiene el right group alineado a la derecha */}
+      <div className="flex-1" />
 
       {/* Right: Date, Status, Notifications, User */}
       <div className="flex items-center gap-5">

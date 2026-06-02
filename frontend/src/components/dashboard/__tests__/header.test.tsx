@@ -61,16 +61,6 @@ describe("Header", () => {
   });
 
   describe("Existing behavior", () => {
-    it("renders search bar with placeholder", () => {
-      render(<Header />);
-
-      const searchInput = screen.getByPlaceholderText(
-        "Buscar vehículos, mantenimientos..."
-      );
-      expect(searchInput).toBeInTheDocument();
-      expect(searchInput).toHaveAttribute("type", "text");
-    });
-
     it("renders current date in Spanish format", () => {
       render(<Header />);
 
@@ -94,15 +84,6 @@ describe("Header", () => {
       expect(bell).toBeInTheDocument();
       const badge = screen.getByTestId("notification-badge");
       expect(badge).toBeInTheDocument();
-    });
-
-    it("renders search icon inside search bar", () => {
-      render(<Header />);
-
-      const searchContainer = screen.getByTestId("search-container");
-      expect(searchContainer).toBeInTheDocument();
-      const searchIcon = searchContainer.querySelector("svg");
-      expect(searchIcon).toBeTruthy();
     });
 
     it("shows no badge when notificationCount is 0", () => {

@@ -117,13 +117,6 @@ describe("Shell", () => {
       expect(screen.getByText("Flota en sitio")).toBeInTheDocument();
     });
 
-    it("renders header with search bar", () => {
-      renderShell();
-
-      expect(
-        screen.getByPlaceholderText("Buscar vehículos, mantenimientos...")
-      ).toBeInTheDocument();
-    });
   });
 
   /* ── Mobile behavior ── */

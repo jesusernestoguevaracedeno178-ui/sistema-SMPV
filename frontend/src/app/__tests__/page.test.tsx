@@ -51,14 +51,6 @@ describe("DashboardPage", () => {
     expect(screen.getByText("MUNI FLOTA")).toBeInTheDocument();
   });
 
-  it("renders search bar", () => {
-    renderDashboard();
-
-    expect(
-      screen.getByPlaceholderText("Buscar vehículos, mantenimientos...")
-    ).toBeInTheDocument();
-  });
-
   it("handles null user without error (fallback)", () => {
     // Default mock already has user: null
     expect(() => renderDashboard()).not.toThrow();
