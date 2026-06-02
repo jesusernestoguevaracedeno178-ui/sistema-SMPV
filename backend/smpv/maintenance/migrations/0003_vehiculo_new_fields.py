@@ -1,4 +1,3 @@
-# Generated manually for SDD: conexion-backend-frontend-vehiculos
 # Add brand, year, type, fuelConsumption fields to Vehiculo model
 
 from django.db import migrations, models

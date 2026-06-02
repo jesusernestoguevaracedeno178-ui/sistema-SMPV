@@ -198,9 +198,7 @@ describe("VehiculosPage — debounce & loading split", () => {
       await vi.advanceTimersByTimeAsync(400);
     });
 
-    // The page currently fires search immediately (no debounce).
-    // Once we add useDebounce + searching state, the indicator will appear.
-    // This assertion should FAIL until the page is modified — that's RED.
+    // The page should show a searching indicator when refetching on search
     const indicator = screen.queryByTestId("searching-indicator");
     expect(indicator).toBeInTheDocument();
   });

@@ -65,7 +65,6 @@ class InformeEstadoModelTest(APITestCase):
             observaciones="Test default estado",
             fecha_mantenimiento=date(2026, 6, 15),
         )
-        # This assertion will FAIL until estado field is added to the model
         self.assertEqual(informe.estado, "en_curso")
 
     def test_estado_display_values(self):

@@ -24,19 +24,8 @@ test-results/
 .DS_Store
 Thumbs.db
 
-# SDD / exploration artifacts
-exploration.json
-exploration.md
-exploration_result.md
-tasks.md
-verification-report.md
-sdd-verify-report-*
-
 # IDE
 .vscode/
 .idea/
-
-# Repo-specific
-.atl/
 backend/activar_todas_alarmas.py
 backend/db_dump_pre_migrate.json
