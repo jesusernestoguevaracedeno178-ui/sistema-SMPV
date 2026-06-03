@@ -127,6 +127,32 @@ describe("fetchSolicitudes", () => {
     expect(calledUrl).not.toContain("estado=");
   });
 
+  it("passes search param when provided", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await fetchSolicitudes(TOKEN, 1, undefined, "juan");
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).toContain("search=juan");
+  });
+
+  it("omits search param when not provided", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await fetchSolicitudes(TOKEN);
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).not.toContain("search=");
+  });
+
   it("maps snake_case API items to camelCase domain types", async () => {
     vi.stubGlobal(
       "fetch",

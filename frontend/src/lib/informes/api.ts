@@ -13,6 +13,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 export interface FetchInformesParams {
   token: string;
   page?: number;
+  search?: string;
 }
 
 export interface FetchInformesResponse {
@@ -44,10 +45,11 @@ function mapApiItem(v: InformeApiItem): Informe {
 export async function fetchInformes(
   params: FetchInformesParams,
 ): Promise<FetchInformesResponse> {
-  const { token, page = 1 } = params;
+  const { token, page = 1, search } = params;
 
   const url = new URL(`${API_URL}/api/informes/`);
   url.searchParams.set("page", String(page));
+  if (search) url.searchParams.set("search", search);
 
   const response = await fetch(url.toString(), {
     method: "GET",

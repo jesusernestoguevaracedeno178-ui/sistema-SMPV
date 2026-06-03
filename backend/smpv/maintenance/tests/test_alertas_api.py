@@ -312,6 +312,44 @@ class AlertaAPITest(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
+    # ── Search: ?search= ────────────────────────────────────────────
+
+    def test_search_by_matricula(self):
+        """GET /api/alertas/?search=ALT-TEST2 returns 5 alertas for vehicle2."""
+        self._auth(self.director)
+        response = self.client.get(self.LIST_URL, {"search": "ALT-TEST2"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["count"], 5)
+        for item in data["results"]:
+            self.assertEqual(item["vehiculo"]["matricula"], "ALT-TEST2")
+
+    def test_search_by_detalle(self):
+        """GET /api/alertas/?search=2 returns alertas where detalle contains '2'."""
+        self._auth(self.director)
+        response = self.client.get(self.LIST_URL, {"search": "2"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        # "2" matches alertas 2, 12 via detalle; 20-24 via matricula+detalle = 7 out of 25
+        self.assertEqual(data["count"], 7)
+
+    def test_search_no_results_returns_empty(self):
+        """GET /api/alertas/?search=ZZZZZ returns count=0."""
+        self._auth(self.director)
+        response = self.client.get(self.LIST_URL, {"search": "ZZZZZZNOSUCH"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["count"], 0)
+        self.assertEqual(data["results"], [])
+
+    def test_search_empty_returns_all(self):
+        """GET /api/alertas/?search= (empty) returns all alertas."""
+        self._auth(self.director)
+        response = self.client.get(self.LIST_URL, {"search": ""})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["count"], 25)
+
 
 class AlertaEnCursoCreateInformeTest(APITestCase):
     """Test: creating informe on an existing en_curso alerta should fail."""

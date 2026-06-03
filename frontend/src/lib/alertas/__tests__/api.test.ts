@@ -115,6 +115,32 @@ describe("fetchAlertas", () => {
     expect(calledUrl).not.toContain("estado=");
   });
 
+  it("passes search param when provided", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await fetchAlertas({ token: TOKEN, search: "freno" });
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).toContain("search=freno");
+  });
+
+  it("omits search param when not provided", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await fetchAlertas({ token: TOKEN });
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).not.toContain("search=");
+  });
+
   it("maps snake_case API response to camelCase Alerta with nested vehiculo fields", async () => {
     vi.stubGlobal(
       "fetch",

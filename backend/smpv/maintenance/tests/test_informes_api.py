@@ -167,3 +167,41 @@ class InformeAPITest(APITestCase):
         self._auth(self.director)
         response = self.client.get(self.DETAIL_URL.format(pk=999))
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    # ── Search: ?search= ────────────────────────────────────────────
+
+    def test_search_by_observaciones(self):
+        """GET /api/informes/?search=1 returns informes where observaciones contains '1'."""
+        self._auth(self.director)
+        response = self.client.get(self.LIST_URL, {"search": "1"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        # "1" matches informes 1, 10-19, 21 = 12 out of 25
+        self.assertEqual(data["count"], 12)
+        for item in data["results"]:
+            self.assertIn("1", item["observaciones"])
+
+    def test_search_by_matricula(self):
+        """GET /api/informes/?search=INF-TEST returns all informes for that vehicle."""
+        self._auth(self.director)
+        response = self.client.get(self.LIST_URL, {"search": "INF-TEST"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["count"], 25)
+
+    def test_search_no_results_returns_empty(self):
+        """GET /api/informes/?search=ZZZZZ returns count=0."""
+        self._auth(self.director)
+        response = self.client.get(self.LIST_URL, {"search": "ZZZZZZNOSUCH"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["count"], 0)
+        self.assertEqual(data["results"], [])
+
+    def test_search_empty_returns_all(self):
+        """GET /api/informes/?search= (empty) returns all informes."""
+        self._auth(self.director)
+        response = self.client.get(self.LIST_URL, {"search": ""})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["count"], 25)

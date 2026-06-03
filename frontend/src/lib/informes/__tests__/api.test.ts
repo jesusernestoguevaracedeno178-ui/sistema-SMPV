@@ -84,6 +84,32 @@ describe("fetchInformes", () => {
     expect(calledUrl).toContain("page=2");
   });
 
+  it("passes search param when provided", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await fetchInformes({ token: TOKEN, search: "ABC-1234" });
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).toContain("search=ABC-1234");
+  });
+
+  it("omits search param when not provided", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(buildApiResponse()),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await fetchInformes({ token: TOKEN });
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).not.toContain("search=");
+  });
+
   it("returns mapped informes with alerta_preventiva id", async () => {
     vi.stubGlobal(
       "fetch",

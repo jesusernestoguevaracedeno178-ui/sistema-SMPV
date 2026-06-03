@@ -179,3 +179,73 @@ describe("SolicitudesPage", () => {
     });
   });
 });
+
+describe("SolicitudesPage — search", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    mockUseAuth.mockReturnValue({
+      tokens: { access: "test-access", refresh: "test-refresh" },
+      user: {
+        id: 1, username: "drdirector", email: "director@test.com",
+        rol: "director", first_name: "Dr.", last_name: "Director",
+        full_name: "Dr. Director", rol_display: "Director",
+      },
+      isAuthenticated: true, isLoading: false, isValidating: false, error: null,
+      login: vi.fn(), logout: vi.fn(), clearError: vi.fn(),
+    });
+
+    mockFetchSolicitudes.mockResolvedValue({
+      solicitudes: [buildSolicitud({ id: 1, vehiculo_dominio: "AA001AA" })],
+      totalCount: 1, totalPages: 1,
+    });
+  });
+
+  it("renders a search input", async () => {
+    renderPage(<SolicitudesPage />);
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText("Buscar...")).toBeInTheDocument();
+    });
+  });
+
+  it("includes search param in API call after typing", async () => {
+    renderPage(<SolicitudesPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("AA001AA")).toBeInTheDocument();
+    });
+
+    const input = screen.getByPlaceholderText("Buscar...");
+    fireEvent.change(input, { target: { value: "juan" } });
+
+    // Wait for debounce
+    await new Promise((r) => setTimeout(r, 350));
+
+    // fetchSolicitudes is called with (token, page, estado, search)
+    const lastCall = mockFetchSolicitudes.mock.calls[mockFetchSolicitudes.mock.calls.length - 1];
+    expect(lastCall[3]).toBe("juan");
+  });
+
+  it("coalesces rapid keystrokes into a single API call", async () => {
+    renderPage(<SolicitudesPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("AA001AA")).toBeInTheDocument();
+    });
+
+    mockFetchSolicitudes.mockClear();
+
+    const input = screen.getByPlaceholderText("Buscar...");
+    fireEvent.change(input, { target: { value: "a" } });
+    await new Promise((r) => setTimeout(r, 50));
+    fireEvent.change(input, { target: { value: "ab" } });
+    await new Promise((r) => setTimeout(r, 50));
+    fireEvent.change(input, { target: { value: "abc" } });
+
+    await new Promise((r) => setTimeout(r, 350));
+
+    // Should have called fetchSolicitudes once for the debounced value
+    expect(mockFetchSolicitudes).toHaveBeenCalledTimes(1);
+  });
+});

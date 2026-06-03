@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertTriangle, RefreshCw, Search } from "lucide-react";
 import { Shell } from "@/components/dashboard/shell";
 import { useAuth } from "@/lib/auth/context";
 import { canManage } from "@/components/auth/route-guard";
+import { useDebounce } from "@/lib/hooks/useDebounce";
 import {
   fetchSolicitudes,
   fetchSolicitud,
@@ -70,6 +71,9 @@ export default function SolicitudesPage() {
     SolicitudEstado | "todos"
   >("todos");
   const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedQuery = useDebounce(searchQuery, 300);
+  const searching = searchQuery !== debouncedQuery;
 
   // Dialog state
   const [selectedSolicitud, setSelectedSolicitud] =
@@ -84,6 +88,7 @@ export default function SolicitudesPage() {
       token,
       page,
       statusFilter === "todos" ? undefined : statusFilter,
+      debouncedQuery || undefined,
     )
       .then((data) => {
         setSolicitudes(data.solicitudes);
@@ -95,7 +100,7 @@ export default function SolicitudesPage() {
         setError(err);
         setLoading(false);
       });
-  }, [token, page, statusFilter]);
+  }, [token, page, statusFilter, debouncedQuery]);
 
   useEffect(() => {
     loadSolicitudes();
@@ -103,7 +108,7 @@ export default function SolicitudesPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [statusFilter]);
+  }, [statusFilter, debouncedQuery]);
 
   const handleApprove = useCallback(
     async (observaciones: string, documento?: File) => {
@@ -263,6 +268,19 @@ export default function SolicitudesPage() {
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center flex-1 max-w-2xl">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted" />
+              <input
+                type="text"
+                placeholder="Buscar..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary pl-10 pr-4 py-3 text-sm
+                  focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
+                  hover:border-border transition-all duration-300
+                  placeholder:text-text-muted/60"
+              />
+            </div>
             <select
               aria-label="Estado"
               value={statusFilter}
@@ -288,7 +306,7 @@ export default function SolicitudesPage() {
 
       <SolicitudTable
         solicitudes={solicitudes}
-        loading={loading && !error}
+        loading={(loading && !error) || searching}
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}

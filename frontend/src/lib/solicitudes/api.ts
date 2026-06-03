@@ -50,10 +50,12 @@ export async function fetchSolicitudes(
   token: string,
   page?: number,
   estado?: SolicitudEstado,
+  search?: string,
 ): Promise<FetchSolicitudesResponse> {
   const url = new URL(`${API_URL}/api/solicitudes/`);
   url.searchParams.set("page", String(page ?? 1));
   if (estado) url.searchParams.set("estado", estado);
+  if (search) url.searchParams.set("search", search);
 
   const response = await fetch(url.toString(), {
     method: "GET",

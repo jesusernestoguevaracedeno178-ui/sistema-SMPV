@@ -673,3 +673,85 @@ class SolicitudExtraccionAprobacionTest(APITestCase):
         data = response.json()
         self.assertIn("solicitud_extraccion", data)
         self.assertIsNone(data["solicitud_extraccion"])
+
+
+class SolicitudExtraccionSearchTest(APITestCase):
+    """Tests for ?search= on SolicitudExtraccionViewSet."""
+
+    LIST_URL = "/api/solicitudes/"
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.director = Usuario.objects.create_user(
+            username="dir_sch", email="dir_sch@test.com",
+            password="test123", rol=Usuario.Rol.DIRECTOR,
+        )
+        cls.tecnico = Usuario.objects.create_user(
+            username="tec_sch", email="tec_sch@test.com",
+            password="test123", rol=Usuario.Rol.TECNICO,
+        )
+        operador = Usuario.objects.create_user(
+            username="op_sch", email="op_sch@test.com",
+            password="test123", rol=Usuario.Rol.OPERADOR,
+        )
+        cls.vehiculo = Vehiculo.objects.create(
+            matricula="SCH-TEST", modelo="Test",
+            brand="Test", estado="activo",
+            operador=operador,
+        )
+        cls.alerta = AlertaPreventiva.objects.create(
+            vehiculo=cls.vehiculo,
+            tipo_alerta=AlertaPreventiva.TipoAlerta.MANTENIMIENTO,
+            fecha_programada="2026-06-01T00:00:00Z",
+            detalle="Alerta para search test",
+        )
+        cls.informe = InformeMantenimiento.objects.create(
+            alerta_preventiva=cls.alerta,
+            tecnico=cls.tecnico,
+            observaciones="Search test informe",
+            fecha_mantenimiento=date(2026, 6, 15),
+        )
+        cls.solicitud = SolicitudExtraccion.objects.create(
+            informe_mantenimiento=cls.informe,
+            estado=SolicitudExtraccion.Estado.PENDIENTE,
+        )
+        cls.solicitud2 = SolicitudExtraccion.objects.create(
+            informe_mantenimiento=cls.informe,
+            estado=SolicitudExtraccion.Estado.APROBADA,
+        )
+
+    def _auth(self, user):
+        self.client.force_authenticate(user=user)
+
+    def test_search_by_vehiculo_matricula(self):
+        """GET /api/solicitudes/?search=SCH-TEST returns solicitudes for that vehicle."""
+        self._auth(self.director)
+        response = self.client.get(self.LIST_URL, {"search": "SCH-TEST"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["count"], 2)
+
+    def test_search_by_tecnico_username(self):
+        """GET /api/solicitudes/?search=tec_sch returns solicitudes by that tecnico."""
+        self._auth(self.director)
+        response = self.client.get(self.LIST_URL, {"search": "tec_sch"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["count"], 2)
+
+    def test_search_no_results_returns_empty(self):
+        """GET /api/solicitudes/?search=ZZZZZ returns count=0."""
+        self._auth(self.director)
+        response = self.client.get(self.LIST_URL, {"search": "ZZZZZZNOSUCH"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["count"], 0)
+        self.assertEqual(data["results"], [])
+
+    def test_search_empty_returns_all(self):
+        """GET /api/solicitudes/?search= (empty) returns all solicitudes."""
+        self._auth(self.director)
+        response = self.client.get(self.LIST_URL, {"search": ""})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertGreater(data["count"], 0)

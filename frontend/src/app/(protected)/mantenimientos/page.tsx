@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { AlertTriangle, RefreshCw, Plus } from "lucide-react";
+import { AlertTriangle, RefreshCw, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { Shell } from "@/components/dashboard/shell";
 import { useAuth } from "@/lib/auth/context";
@@ -9,6 +9,7 @@ import { canManage } from "@/components/auth/route-guard";
 import { fetchInformes } from "@/lib/informes/api";
 import { InformeTable } from "@/components/informes/informe-table";
 import { InformeDetailDrawer } from "@/components/informes/informe-detail-drawer";
+import { useDebounce } from "@/lib/hooks/useDebounce";
 import type { Informe } from "@/lib/informes/types";
 import { navItems } from "@/lib/navigation";
 
@@ -51,6 +52,10 @@ export default function MantenimientosPage() {
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedQuery = useDebounce(searchQuery, 300);
+  const searching = searchQuery !== debouncedQuery;
+
   const selectedInforme = selectedId
     ? informes.find((i) => i.id === selectedId) ?? null
     : null;
@@ -59,7 +64,7 @@ export default function MantenimientosPage() {
     if (!token) return;
     setLoading(true);
     setError(null);
-    fetchInformes({ token, page })
+    fetchInformes({ token, page, search: debouncedQuery || undefined })
       .then((data) => {
         setInformes(data.informes);
         setTotalCount(data.totalCount);
@@ -70,11 +75,15 @@ export default function MantenimientosPage() {
         setError(err);
         setLoading(false);
       });
-  }, [token, page]);
+  }, [token, page, debouncedQuery]);
 
   useEffect(() => {
     loadInformes();
   }, [loadInformes]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedQuery]);
 
   return (
     <Shell
@@ -107,11 +116,25 @@ export default function MantenimientosPage() {
             </Link>
           )}
         </div>
+
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted" />
+          <input
+            type="text"
+            placeholder="Buscar..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full rounded-xl bg-bg-elevated backdrop-blur-xl border border-border text-text-primary pl-10 pr-4 py-3 text-sm
+              focus:ring-2 focus:ring-blue-400/60 focus:border-blue-500/30 focus:outline-none
+              hover:border-border transition-all duration-300
+              placeholder:text-text-muted/60"
+          />
+        </div>
       </div>
 
       <InformeTable
         informes={informes}
-        loading={loading && !error}
+        loading={(loading && !error) || searching}
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}

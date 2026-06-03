@@ -219,3 +219,83 @@ describe("AlertasPage", () => {
     });
   });
 });
+
+describe("AlertasPage — search", () => {
+  beforeEach(() => {
+    mockUseAuth.mockReturnValue({
+      tokens: { access: "test-token", refresh: "refresh-token" },
+      user: { id: 1, rol: "tecnico", full_name: "Carlos", username: "tecnico1", email: "t@t.com", first_name: "Carlos", last_name: "García", rol_display: "Técnico" },
+      isAuthenticated: true, isLoading: false, isValidating: false, error: null,
+      login: vi.fn(), logout: vi.fn(), clearError: vi.fn(),
+    });
+    global.fetch = vi.fn();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("renders a search input", async () => {
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true, json: () => Promise.resolve(buildApiResponse()),
+    });
+
+    renderPage(<AlertasPage />);
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText("Buscar...")).toBeInTheDocument();
+    });
+  });
+
+  it("includes search param in API call after typing", async () => {
+    let capturedUrl = "";
+    const mockFetch = vi.fn((url: string) => {
+      capturedUrl += url;
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(buildApiResponse()) });
+    });
+    (global.fetch as ReturnType<typeof vi.fn>) = mockFetch;
+
+    renderPage(<AlertasPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Alertas Preventivas")).toBeInTheDocument();
+    });
+
+    capturedUrl = "";
+    const input = screen.getByPlaceholderText("Buscar...");
+    fireEvent.change(input, { target: { value: "freno" } });
+
+    await new Promise((r) => setTimeout(r, 350));
+
+    await waitFor(() => {
+      expect(capturedUrl).toContain("search=freno");
+    });
+  });
+
+  it("coalesces rapid keystrokes into a single API call", async () => {
+    let callCount = 0;
+    const mockFetch = vi.fn(() => {
+      callCount++;
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(buildApiResponse()) });
+    });
+    (global.fetch as ReturnType<typeof vi.fn>) = mockFetch;
+
+    renderPage(<AlertasPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Alertas Preventivas")).toBeInTheDocument();
+    });
+
+    callCount = 0;
+    const input = screen.getByPlaceholderText("Buscar...");
+    fireEvent.change(input, { target: { value: "a" } });
+    await new Promise((r) => setTimeout(r, 50));
+    fireEvent.change(input, { target: { value: "ab" } });
+    await new Promise((r) => setTimeout(r, 50));
+    fireEvent.change(input, { target: { value: "abc" } });
+
+    await new Promise((r) => setTimeout(r, 350));
+
+    expect(callCount).toBe(1);
+  });
+});

@@ -543,7 +543,7 @@ class AlertaPreventivaViewSet(mixins.RetrieveModelMixin,
                               mixins.ListModelMixin,
                               viewsets.GenericViewSet):
     """
-    GET  /api/alertas/          — lista paginada y filtrable
+    GET  /api/alertas/          — lista paginada, filtrable y buscable
     GET  /api/alertas/{id}/     — detalle de una alerta
     POST /api/alertas/{id}/informe/  — crear informe (TEC, DIR)
     """
@@ -552,8 +552,9 @@ class AlertaPreventivaViewSet(mixins.RetrieveModelMixin,
     serializer_class = AlertaPreventivaSerializer
     pagination_class = VehiculoPagination
     permission_classes = [CanManageAlerta]
-    filter_backends = [DjangoFilterBackend]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_fields = ['estado', 'vehiculo__id']
+    search_fields = ['vehiculo__matricula', 'detalle']
 
     def get_queryset(self):
         return AlertaPreventiva.objects.all().select_related('vehiculo').order_by('-created_at')
@@ -640,7 +641,7 @@ class SolicitudExtraccionViewSet(mixins.ListModelMixin,
                                   mixins.RetrieveModelMixin,
                                   viewsets.GenericViewSet):
     """
-    GET    /api/solicitudes/                    — lista paginada y filtrable por estado
+    GET    /api/solicitudes/                    — lista paginada, filtrable y buscable por estado
     GET    /api/solicitudes/{id}/               — detalle con piezas, tecnico, vehiculo, aprobacion
     POST   /api/solicitudes/{id}/aprobar/       — aprobar (DIRECTOR only)
     POST   /api/solicitudes/{id}/rechazar/      — rechazar (DIRECTOR only)
@@ -652,8 +653,12 @@ class SolicitudExtraccionViewSet(mixins.ListModelMixin,
     queryset = SolicitudExtraccion.objects.all()
     pagination_class = VehiculoPagination
     permission_classes = [IsAuthenticated]
-    filter_backends = [DjangoFilterBackend]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_fields = ['estado']
+    search_fields = [
+        'informe_mantenimiento__alerta_preventiva__vehiculo__matricula',
+        'informe_mantenimiento__tecnico__username',
+    ]
 
     def get_serializer_class(self):
         if self.action == 'list':
@@ -823,6 +828,14 @@ class InformeViewSet(mixins.CreateModelMixin,
     serializer_class = InformeMantenimientoSerializer
     pagination_class = VehiculoPagination
     permission_classes = [CanManageInforme]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
+    search_fields = [
+        'observaciones',
+        'alerta_preventiva__vehiculo__matricula',
+        'alerta_preventiva__vehiculo__modelo',
+        'tecnico__username',
+        'estado',
+    ]
 
     def perform_create(self, serializer):
         serializer.save(

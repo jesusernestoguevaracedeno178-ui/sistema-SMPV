@@ -11,6 +11,7 @@ export interface FetchAlertasParams {
   token: string;
   page?: number;
   estado?: AlertaStatus | "todos";
+  search?: string;
 }
 
 export interface FetchAlertasResponse {
@@ -42,11 +43,12 @@ function mapApiItem(v: AlertaApiItem): Alerta {
 export async function fetchAlertas(
   params: FetchAlertasParams,
 ): Promise<FetchAlertasResponse> {
-  const { token, page = 1, estado } = params;
+  const { token, page = 1, estado, search } = params;
 
   const url = new URL(`${API_URL}/api/alertas/`);
   url.searchParams.set("page", String(page));
   if (estado && estado !== "todos") url.searchParams.set("estado", estado);
+  if (search) url.searchParams.set("search", search);
 
   const response = await fetch(url.toString(), {
     method: "GET",
