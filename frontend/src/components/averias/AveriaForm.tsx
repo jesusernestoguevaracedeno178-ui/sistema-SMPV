@@ -59,9 +59,7 @@ export function AveriaForm({
   // ── Fetch vehicles for the dropdown ──────────────────────────
 
   useEffect(() => {
-    const API_URL =
-      process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-    fetch(`${API_URL}/api/vehiculos/`, {
+    fetch(`/api/vehiculos/`, {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",

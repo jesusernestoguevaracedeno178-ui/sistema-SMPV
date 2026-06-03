@@ -1,9 +1,7 @@
 import type { LoginCredentials, LoginResponse, ApiError, UserProfile } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
 export async function login(credentials: LoginCredentials): Promise<LoginResponse> {
-  const response = await fetch(`${API_URL}/api/auth/login/`, {
+  const response = await fetch(`/api/auth/login/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(credentials),
@@ -22,7 +20,7 @@ export async function login(credentials: LoginCredentials): Promise<LoginRespons
 }
 
 export async function fetchMe(accessToken: string): Promise<UserProfile> {
-  const response = await fetch(`${API_URL}/api/auth/me/`, {
+  const response = await fetch(`/api/auth/me/`, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
@@ -41,7 +39,7 @@ export async function fetchMe(accessToken: string): Promise<UserProfile> {
 }
 
 export async function refreshAccessToken(refresh: string): Promise<LoginResponse> {
-  const response = await fetch(`${API_URL}/api/auth/token/refresh/`, {
+  const response = await fetch(`/api/auth/token/refresh/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refresh }),

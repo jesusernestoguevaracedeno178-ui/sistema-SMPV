@@ -5,8 +5,6 @@ import type {
   SolicitudEstado,
 } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
 export interface FetchSolicitudesResponse {
   solicitudes: SolicitudExtraccion[];
   totalCount: number;
@@ -52,12 +50,12 @@ export async function fetchSolicitudes(
   estado?: SolicitudEstado,
   search?: string,
 ): Promise<FetchSolicitudesResponse> {
-  const url = new URL(`${API_URL}/api/solicitudes/`);
-  url.searchParams.set("page", String(page ?? 1));
-  if (estado) url.searchParams.set("estado", estado);
-  if (search) url.searchParams.set("search", search);
+  const url = new URLSearchParams();
+  url.set("page", String(page ?? 1));
+  if (estado) url.set("estado", estado);
+  if (search) url.set("search", search);
 
-  const response = await fetch(url.toString(), {
+  const response = await fetch(`/api/solicitudes/?${url.toString()}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -92,7 +90,7 @@ export async function fetchSolicitud(
   id: number,
   token: string,
 ): Promise<SolicitudExtraccion> {
-  const response = await fetch(`${API_URL}/api/solicitudes/${id}/`, {
+  const response = await fetch(`/api/solicitudes/${id}/`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -125,7 +123,7 @@ export async function aprobarSolicitud(
   if (observaciones) formData.append("observaciones", observaciones);
   if (documento) formData.append("documento", documento);
 
-  const response = await fetch(`${API_URL}/api/solicitudes/${id}/aprobar/`, {
+  const response = await fetch(`/api/solicitudes/${id}/aprobar/`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -152,7 +150,7 @@ export async function reabrirSolicitud(
   id: number,
   token: string,
 ): Promise<SolicitudExtraccion> {
-  const response = await fetch(`${API_URL}/api/solicitudes/${id}/reabrir/`, {
+  const response = await fetch(`/api/solicitudes/${id}/reabrir/`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -178,7 +176,7 @@ export async function eliminarSolicitud(
   id: number,
   token: string,
 ): Promise<void> {
-  const response = await fetch(`${API_URL}/api/solicitudes/${id}/eliminar/`, {
+  const response = await fetch(`/api/solicitudes/${id}/eliminar/`, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -201,7 +199,7 @@ export async function cancelarSolicitud(
   id: number,
   token: string,
 ): Promise<SolicitudExtraccion> {
-  const response = await fetch(`${API_URL}/api/solicitudes/${id}/cancelar/`, {
+  const response = await fetch(`/api/solicitudes/${id}/cancelar/`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -229,7 +227,7 @@ export async function rechazarSolicitud(
   token: string,
   observaciones: string,
 ): Promise<SolicitudExtraccion> {
-  const response = await fetch(`${API_URL}/api/solicitudes/${id}/rechazar/`, {
+  const response = await fetch(`/api/solicitudes/${id}/rechazar/`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,

@@ -10,8 +10,6 @@ export interface EconomicoSelectProps {
   disabled?: boolean;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
 export function EconomicoSelect({
   token,
   value,
@@ -29,7 +27,7 @@ export function EconomicoSelect({
       setFetching(true);
       setError(null);
       try {
-        const response = await fetch(`${API_URL}/api/economicos/`, {
+        const response = await fetch(`/api/economicos/`, {
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",

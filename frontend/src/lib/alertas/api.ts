@@ -5,8 +5,6 @@ import type {
   TipoAlerta,
 } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
 export interface FetchAlertasParams {
   token: string;
   page?: number;
@@ -45,12 +43,12 @@ export async function fetchAlertas(
 ): Promise<FetchAlertasResponse> {
   const { token, page = 1, estado, search } = params;
 
-  const url = new URL(`${API_URL}/api/alertas/`);
-  url.searchParams.set("page", String(page));
-  if (estado && estado !== "todos") url.searchParams.set("estado", estado);
-  if (search) url.searchParams.set("search", search);
+  const url = new URLSearchParams();
+  url.set("page", String(page));
+  if (estado && estado !== "todos") url.set("estado", estado);
+  if (search) url.set("search", search);
 
-  const response = await fetch(url.toString(), {
+  const response = await fetch(`/api/alertas/?${url.toString()}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -85,7 +83,7 @@ export async function fetchAlerta(
   id: number,
   token: string,
 ): Promise<Alerta> {
-  const response = await fetch(`${API_URL}/api/alertas/${id}/`, {
+  const response = await fetch(`/api/alertas/${id}/`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,

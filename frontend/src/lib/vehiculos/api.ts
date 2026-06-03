@@ -12,8 +12,6 @@ import type {
   HistorialResponse,
 } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
 // ─── Types ──────────────────────────────────────────────────────────────
 
 export interface FetchVehiculosParams {
@@ -95,7 +93,7 @@ export async function fetchVehiculos(
   if (year_min) searchParams.set("year_min", year_min);
   if (year_max) searchParams.set("year_max", year_max);
 
-  const url = `${API_URL}/api/vehiculos/?${searchParams.toString()}`;
+  const url = `/api/vehiculos/?${searchParams.toString()}`;
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
@@ -121,7 +119,7 @@ export async function fetchVehiculos(
  * Falls back to page-level KPI if this endpoint is unavailable.
  */
 export async function fetchVehiculosKpi(token: string): Promise<VehicleKpi> {
-  const url = `${API_URL}/api/vehiculos/kpi/`;
+  const url = `/api/vehiculos/kpi/`;
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
@@ -150,7 +148,7 @@ export async function fetchDailyRecords(
     searchParams.set("page_size", String(options.page_size));
 
   const qs = searchParams.toString();
-  const url = `${API_URL}/api/vehiculos/${vehicleId}/registros/${qs ? `?${qs}` : ""}`;
+  const url = `/api/vehiculos/${vehicleId}/registros/${qs ? `?${qs}` : ""}`;
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
@@ -171,7 +169,7 @@ export async function createDailyRecord(
   vehicleId: number,
   data: DailyRecordFormData,
 ): Promise<DailyRecord> {
-  const url = `${API_URL}/api/vehiculos/${vehicleId}/registros/`;
+  const url = `/api/vehiculos/${vehicleId}/registros/`;
 
   const res = await fetch(url, {
     method: "POST",
@@ -198,7 +196,7 @@ export async function fetchConsumo(
   token: string,
   vehicleId: number,
 ): Promise<ConsumoSummary> {
-  const url = `${API_URL}/api/vehiculos/${vehicleId}/consumo/`;
+  const url = `/api/vehiculos/${vehicleId}/consumo/`;
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
@@ -221,7 +219,7 @@ export async function createConsumoDiario(
   vehicleId: number,
   data: DailyRecordFormData,
 ): Promise<ConsumoDiarioEntry> {
-  const url = `${API_URL}/api/vehiculos/${vehicleId}/registros/`;
+  const url = `/api/vehiculos/${vehicleId}/registros/`;
 
   const res = await fetch(url, {
     method: "POST",
@@ -250,7 +248,7 @@ export async function fetchConsumoMensual(
   year: number,
   month: number,
 ): Promise<ConsumoMensual> {
-  const url = `${API_URL}/api/vehiculos/${vehicleId}/consumo-mensual/?year=${year}&month=${month}`;
+  const url = `/api/vehiculos/${vehicleId}/consumo-mensual/?year=${year}&month=${month}`;
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
@@ -272,7 +270,7 @@ export async function fetchLimites(
   token: string,
   vehicleId: number,
 ): Promise<LimiteVehiculo> {
-  const url = `${API_URL}/api/vehiculos/${vehicleId}/limites/`;
+  const url = `/api/vehiculos/${vehicleId}/limites/`;
 
   const res = await fetch(url, {
     method: "GET",
@@ -294,7 +292,7 @@ export async function updateLimites(
   vehicleId: number,
   data: LimiteVehiculo,
 ): Promise<LimiteVehiculo> {
-  const url = `${API_URL}/api/vehiculos/${vehicleId}/limites/`;
+  const url = `/api/vehiculos/${vehicleId}/limites/`;
 
   const res = await fetch(url, {
     method: "PUT",
@@ -322,7 +320,7 @@ export async function updateVehiculo(
   data: Record<string, unknown>,
   token: string,
 ): Promise<Vehicle> {
-  const url = `${API_URL}/api/vehiculos/${id}/`;
+  const url = `/api/vehiculos/${id}/`;
 
   const res = await fetch(url, {
     method: "PUT",
@@ -350,7 +348,7 @@ export async function fetchVehiculo(
   id: number,
   token: string,
 ): Promise<Vehicle> {
-  const url = `${API_URL}/api/vehiculos/${id}/`;
+  const url = `/api/vehiculos/${id}/`;
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
@@ -374,7 +372,7 @@ export async function deleteVehiculo(
   id: number,
   token: string,
 ): Promise<void> {
-  const url = `${API_URL}/api/vehiculos/${id}/`;
+  const url = `/api/vehiculos/${id}/`;
 
   const res = await fetch(url, {
     method: "DELETE",
@@ -397,7 +395,7 @@ export async function createVehiculo(
   data: Record<string, unknown>,
   token: string,
 ): Promise<Vehicle> {
-  const url = `${API_URL}/api/vehiculos/`;
+  const url = `/api/vehiculos/`;
 
   const res = await fetch(url, {
     method: "POST",
@@ -430,7 +428,7 @@ export async function fetchVehicleAverias(
   const searchParams = new URLSearchParams();
   searchParams.set("vehiculo", String(vehicleId));
   if (page) searchParams.set("page", String(page));
-  const url = `${API_URL}/api/averias/?${searchParams.toString()}`;
+  const url = `/api/averias/?${searchParams.toString()}`;
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
@@ -457,7 +455,7 @@ export async function fetchVehicleAlertas(
   const searchParams = new URLSearchParams();
   searchParams.set("vehiculo__id", String(vehicleId));
   if (page) searchParams.set("page", String(page));
-  const url = `${API_URL}/api/alertas/?${searchParams.toString()}`;
+  const url = `/api/alertas/?${searchParams.toString()}`;
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
@@ -484,7 +482,7 @@ export async function fetchVehicleHistory(
   const searchParams = new URLSearchParams();
   if (page) searchParams.set("page", String(page));
   const qs = searchParams.toString();
-  const url = `${API_URL}/api/vehiculos/${vehicleId}/historial/${qs ? `?${qs}` : ""}`;
+  const url = `/api/vehiculos/${vehicleId}/historial/${qs ? `?${qs}` : ""}`;
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },

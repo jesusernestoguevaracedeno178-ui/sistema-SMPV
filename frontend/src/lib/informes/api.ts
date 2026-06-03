@@ -8,8 +8,6 @@ import type {
   UpdateInformeData,
 } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
 export interface FetchInformesParams {
   token: string;
   page?: number;
@@ -47,11 +45,11 @@ export async function fetchInformes(
 ): Promise<FetchInformesResponse> {
   const { token, page = 1, search } = params;
 
-  const url = new URL(`${API_URL}/api/informes/`);
-  url.searchParams.set("page", String(page));
-  if (search) url.searchParams.set("search", search);
+  const url = new URLSearchParams();
+  url.set("page", String(page));
+  if (search) url.set("search", search);
 
-  const response = await fetch(url.toString(), {
+  const response = await fetch(`/api/informes/?${url.toString()}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -88,7 +86,7 @@ export async function createInforme(
   data: CreateInformeData,
 ): Promise<Informe> {
   const response = await fetch(
-    `${API_URL}/api/alertas/${alertaId}/informe/`,
+    `/api/alertas/${alertaId}/informe/`,
     {
       method: "POST",
       headers: {
@@ -117,7 +115,7 @@ export async function fetchInforme(
   token: string,
   id: number,
 ): Promise<Informe> {
-  const response = await fetch(`${API_URL}/api/informes/${id}/`, {
+  const response = await fetch(`/api/informes/${id}/`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -144,7 +142,7 @@ export async function updateInforme(
   id: number,
   data: UpdateInformeData,
 ): Promise<Informe> {
-  const response = await fetch(`${API_URL}/api/informes/${id}/`, {
+  const response = await fetch(`/api/informes/${id}/`, {
     method: "PATCH",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -171,7 +169,7 @@ export async function completarInforme(
   token: string,
   id: number,
 ): Promise<Informe> {
-  const response = await fetch(`${API_URL}/api/informes/${id}/completar/`, {
+  const response = await fetch(`/api/informes/${id}/completar/`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -198,7 +196,7 @@ export async function fetchSolicitudes(
   informeId: number,
 ): Promise<SolicitudExtraccionDetail[]> {
   const response = await fetch(
-    `${API_URL}/api/informes/${informeId}/solicitudes/`,
+    `/api/informes/${informeId}/solicitudes/`,
     {
       method: "GET",
       headers: {
@@ -234,7 +232,7 @@ export async function createSolicitud(
   data: CreateSolicitudData,
 ): Promise<SolicitudExtraccionDetail> {
   const response = await fetch(
-    `${API_URL}/api/informes/${informeId}/solicitudes/`,
+    `/api/informes/${informeId}/solicitudes/`,
     {
       method: "POST",
       headers: {

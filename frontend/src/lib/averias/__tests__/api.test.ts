@@ -1,8 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { updateAveria, deleteAveria } from "../api";
 
-const API_URL = "http://localhost:8000";
-
 const mockToken = "test-token";
 
 const mockAveriaApiItem = {
@@ -45,7 +43,7 @@ describe("updateAveria", () => {
     );
 
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      `${API_URL}/api/averias/1/`,
+      `/api/averias/1/`,
       expect.objectContaining({
         method: "PUT",
         headers: {
@@ -88,7 +86,7 @@ describe("deleteAveria", () => {
     await deleteAveria(1, mockToken);
 
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      `${API_URL}/api/averias/1/`,
+      `/api/averias/1/`,
       expect.objectContaining({
         method: "DELETE",
         headers: {

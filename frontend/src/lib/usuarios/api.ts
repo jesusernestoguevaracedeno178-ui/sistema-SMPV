@@ -1,9 +1,7 @@
 import type { User, CreateUserPayload, AssignedCounts, UserOption } from "./types";
 
-const BASE_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/auth`;
-
 export async function fetchUsers(token: string): Promise<User[]> {
-  const res = await fetch(`${BASE_URL}/users/`, {
+  const res = await fetch(`/api/auth/users/`, {
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
@@ -21,7 +19,7 @@ export async function deleteUser(id: number, token: string, replacementUserId?: 
   if (replacementUserId !== undefined) {
     body.replacement_user_id = replacementUserId;
   }
-  const res = await fetch(`${BASE_URL}/users/${id}/`, {
+  const res = await fetch(`/api/auth/users/${id}/`, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
@@ -42,7 +40,7 @@ export async function deleteUser(id: number, token: string, replacementUserId?: 
 }
 
 export async function createUser(payload: CreateUserPayload, token: string): Promise<User> {
-  const res = await fetch(`${BASE_URL}/users/`, {
+  const res = await fetch(`/api/auth/users/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -58,7 +56,7 @@ export async function createUser(payload: CreateUserPayload, token: string): Pro
 }
 
 export async function fetchUsersByRole(rol: string, token: string): Promise<UserOption[]> {
-  const res = await fetch(`${BASE_URL}/users-by-role/${rol}/`, {
+  const res = await fetch(`/api/auth/users-by-role/${rol}/`, {
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
@@ -72,7 +70,7 @@ export async function fetchUsersByRole(rol: string, token: string): Promise<User
 }
 
 export async function fetchAssignedCounts(id: number, token: string): Promise<AssignedCounts> {
-  const res = await fetch(`${BASE_URL}/users/${id}/assigned-counts/`, {
+  const res = await fetch(`/api/auth/users/${id}/assigned-counts/`, {
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,

@@ -5,8 +5,6 @@ import type {
   NivelUrgencia,
 } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
 export interface CreateAveriaParams {
   vehiculo: number;
   nivel_urgencia: NivelUrgencia;
@@ -55,14 +53,14 @@ export async function fetchAverias(
 ): Promise<FetchAveriasResponse> {
   const { token, page = 1, search, estado, nivel_urgencia } = params;
 
-  const url = new URL(`${API_URL}/api/averias/`);
-  url.searchParams.set("page", String(page));
-  if (search?.trim()) url.searchParams.set("search", search.trim());
-  if (estado && estado !== "todos") url.searchParams.set("estado", estado);
+  const url = new URLSearchParams();
+  url.set("page", String(page));
+  if (search?.trim()) url.set("search", search.trim());
+  if (estado && estado !== "todos") url.set("estado", estado);
   if (nivel_urgencia && nivel_urgencia !== "todos")
-    url.searchParams.set("nivel_urgencia", nivel_urgencia);
+    url.set("nivel_urgencia", nivel_urgencia);
 
-  const response = await fetch(url.toString(), {
+  const response = await fetch(`/api/averias/?${url.toString()}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -97,7 +95,7 @@ export async function createAveria(
   data: CreateAveriaParams,
   token: string,
 ): Promise<Averia> {
-  const response = await fetch(`${API_URL}/api/averias/`, {
+  const response = await fetch(`/api/averias/`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -125,7 +123,7 @@ export async function updateAveriaStatus(
   estado: AveriaStatus,
   token: string,
 ): Promise<Averia> {
-  const response = await fetch(`${API_URL}/api/averias/${id}/`, {
+  const response = await fetch(`/api/averias/${id}/`, {
     method: "PATCH",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -153,7 +151,7 @@ export async function updateAveria(
   data: CreateAveriaParams & { estado?: AveriaStatus },
   token: string,
 ): Promise<Averia> {
-  const response = await fetch(`${API_URL}/api/averias/${id}/`, {
+  const response = await fetch(`/api/averias/${id}/`, {
     method: "PUT",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -180,7 +178,7 @@ export async function deleteAveria(
   id: number,
   token: string,
 ): Promise<void> {
-  const response = await fetch(`${API_URL}/api/averias/${id}/`, {
+  const response = await fetch(`/api/averias/${id}/`, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,

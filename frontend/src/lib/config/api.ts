@@ -4,8 +4,6 @@ import type { UserProfile } from "../auth/types";
 
 export { fetchMe };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
 /**
  * Change the current user's password.
  * POST /api/auth/me/change-password/
@@ -15,7 +13,7 @@ export async function changePassword(
   oldPassword: string,
   newPassword: string,
 ): Promise<{ detail: string }> {
-  const response = await fetch(`${API_URL}/api/auth/me/change-password/`, {
+  const response = await fetch(`/api/auth/me/change-password/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -61,7 +59,7 @@ export async function updateEmail(
   accessToken: string,
   email: string,
 ): Promise<UserProfile> {
-  const response = await fetch(`${API_URL}/api/auth/me/`, {
+  const response = await fetch(`/api/auth/me/`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
@@ -91,7 +89,7 @@ export async function updateUsername(
   accessToken: string,
   username: string,
 ): Promise<UserProfile> {
-  const response = await fetch(`${API_URL}/api/auth/me/`, {
+  const response = await fetch(`/api/auth/me/`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
@@ -118,7 +116,7 @@ export async function updateUsername(
  * GET /api/auth/me/preferences/
  */
 export async function fetchPreferences(accessToken: string): Promise<UserPreferences> {
-  const response = await fetch(`${API_URL}/api/auth/me/preferences/`, {
+  const response = await fetch(`/api/auth/me/preferences/`, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
@@ -144,7 +142,7 @@ export async function updatePreferences(
   accessToken: string,
   prefs: Partial<UserPreferences>,
 ): Promise<UserPreferences> {
-  const response = await fetch(`${API_URL}/api/auth/me/preferences/`, {
+  const response = await fetch(`/api/auth/me/preferences/`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",

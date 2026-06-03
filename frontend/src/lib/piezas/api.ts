@@ -1,7 +1,5 @@
 import type { Pieza, PiezaApiItem, PiezaFormData, PiezasApiResponse } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
 export interface FetchPiezasParams {
   token: string;
   page?: number;
@@ -38,14 +36,14 @@ export async function fetchPiezas(
 ): Promise<FetchPiezasResponse> {
   const { token, page = 1, codigo, stockMin } = params;
 
-  const url = new URL(`${API_URL}/api/piezas/`);
-  url.searchParams.set("page", String(page));
-  if (codigo?.trim()) url.searchParams.set("codigo", codigo.trim());
+  const url = new URLSearchParams();
+  url.set("page", String(page));
+  if (codigo?.trim()) url.set("codigo", codigo.trim());
   if (stockMin !== undefined && stockMin > 0) {
-    url.searchParams.set("cantidad_disponible__gte", String(stockMin));
+    url.set("cantidad_disponible__gte", String(stockMin));
   }
 
-  const response = await fetch(url.toString(), {
+  const response = await fetch(`/api/piezas/?${url.toString()}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -72,7 +70,7 @@ export async function createPieza(
   data: PiezaFormData,
   token: string,
 ): Promise<Pieza> {
-  const response = await fetch(`${API_URL}/api/piezas/`, {
+  const response = await fetch(`/api/piezas/`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -98,7 +96,7 @@ export async function updatePieza(
   data: Partial<PiezaFormData>,
   token: string,
 ): Promise<Pieza> {
-  const response = await fetch(`${API_URL}/api/piezas/${id}/`, {
+  const response = await fetch(`/api/piezas/${id}/`, {
     method: "PATCH",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -123,7 +121,7 @@ export async function updatePieza(
  * Throws with a specific message if the backend returns 409 (stock > 0).
  */
 export async function deletePieza(id: number, token: string): Promise<void> {
-  const response = await fetch(`${API_URL}/api/piezas/${id}/`, {
+  const response = await fetch(`/api/piezas/${id}/`, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,

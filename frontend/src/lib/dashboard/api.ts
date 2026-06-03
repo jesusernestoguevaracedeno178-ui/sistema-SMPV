@@ -5,8 +5,6 @@ import type {
   NotificationsResponse,
 } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
 /** Maps Django get_estado_display() values to internal statusConfig keys. */
 const STATUS_DISPLAY_TO_KEY: Record<string, string> = {
   Activo: "activo",
@@ -20,7 +18,7 @@ export function normalizeVehicleStatus(status: string): string {
 }
 
 export async function fetchDashboard(token: string): Promise<DashboardData> {
-  const response = await fetch(`${API_URL}/api/dashboard/`, {
+  const response = await fetch(`/api/dashboard/`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -51,7 +49,7 @@ export async function fetchDashboard(token: string): Promise<DashboardData> {
 }
 
 export async function fetchReliability(token: string): Promise<ReliabilityData> {
-  const response = await fetch(`${API_URL}/api/dashboard/reliability/`, {
+  const response = await fetch(`/api/dashboard/reliability/`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -73,7 +71,7 @@ export async function fetchReliability(token: string): Promise<ReliabilityData> 
 }
 
 export async function fetchNotifications(token: string): Promise<NotificationsResponse> {
-  const response = await fetch(`${API_URL}/api/notificaciones/?leida=false`, {
+  const response = await fetch(`/api/notificaciones/?leida=false`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -95,7 +93,7 @@ export async function fetchNotifications(token: string): Promise<NotificationsRe
 }
 
 export async function markAsRead(token: string, id: number): Promise<void> {
-  const response = await fetch(`${API_URL}/api/notificaciones/${id}/`, {
+  const response = await fetch(`/api/notificaciones/${id}/`, {
     method: "PATCH",
     headers: {
       Authorization: `Bearer ${token}`,
