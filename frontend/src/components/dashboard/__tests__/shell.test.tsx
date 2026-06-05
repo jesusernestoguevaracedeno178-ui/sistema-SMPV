@@ -36,7 +36,7 @@ vi.mock("@/lib/auth/context", () => ({
 }));
 
 const mockNavItems = [
-  { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
+  { label: "Tablero", icon: "LayoutDashboard", href: "/" },
   { label: "Vehículos", icon: "Truck", href: "/flota/vehiculos" },
 ];
 
@@ -98,7 +98,7 @@ describe("Shell", () => {
     it("renders sidebar navigation items", () => {
       renderShell("/flota/vehiculos");
 
-      expect(screen.getByText("Dashboard")).toBeInTheDocument();
+      expect(screen.getByText("Tablero")).toBeInTheDocument();
       expect(screen.getByText("Vehículos")).toBeInTheDocument();
     });
 

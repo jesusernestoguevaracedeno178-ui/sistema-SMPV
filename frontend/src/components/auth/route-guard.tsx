@@ -3,7 +3,10 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/context";
+import { NAV_ACCESS_CONFIG } from "@/lib/navigation";
 import { ShieldOff } from "lucide-react";
+
+export { NAV_ACCESS_CONFIG };
 
 const ROLE_RESTRICTED_ROUTES: Record<string, string[]> = {
   "/flota/usuarios": ["director"],
@@ -18,10 +21,6 @@ const ROLE_LABEL_MAP: Record<string, string> = {
   tecnico: "Técnico",
   operador: "Operador",
   economico: "Económico",
-};
-
-export const NAV_ACCESS_CONFIG: Record<string, string[]> = {
-  "/flota/usuarios": ["director"],
 };
 
 /**
@@ -83,8 +82,11 @@ export default function RouteGuard({ children }: { children: React.ReactNode }) 
   }
 
   // Check role-based restrictions
+  // Normalize pathname by stripping the /{rol} prefix so config keys like
+  // "/flota/usuarios" match actual paths like "/economico/flota/usuarios"
+  const normalizedPath = pathname.replace(/^\/[^/]+/, "");
   for (const [prefix, allowedRoles] of Object.entries(ROLE_RESTRICTED_ROUTES)) {
-    if (pathname.startsWith(prefix)) {
+    if (normalizedPath.startsWith(prefix) || pathname.startsWith(prefix)) {
       if (!user || !allowedRoles.includes(user.rol)) {
         return <ForbiddenPage allowedRoles={allowedRoles} />;
       }

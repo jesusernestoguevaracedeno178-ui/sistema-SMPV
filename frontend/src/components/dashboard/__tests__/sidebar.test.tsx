@@ -6,7 +6,7 @@ import { FleetStatusProvider } from "@/lib/dashboard/fleet-status-context";
 import { useSidebarStore } from "@/stores/sidebar";
 
 const mockNavItems = [
-  { label: "Dashboard", icon: "LayoutDashboard", href: "/" },
+  { label: "Tablero", icon: "LayoutDashboard", href: "/" },
   { label: "Vehículos", icon: "Truck", href: "/flota/vehiculos" },
   { label: "Mantenimientos", icon: "Wrench", href: "/flota/mantenimientos" },
   { label: "Reportes de averías", icon: "AlertTriangle", href: "/flota/reportes-averias" },
@@ -180,7 +180,7 @@ describe("Sidebar", () => {
           </FleetStatusProvider>,
         );
 
-        expect(screen.getByText("Dashboard")).toBeInTheDocument();
+        expect(screen.getByText("Tablero")).toBeInTheDocument();
         expect(screen.getByText("Vehículos")).toBeInTheDocument();
         expect(screen.getByText("Mantenimientos")).toBeInTheDocument();
         expect(screen.getByText("Piezas y repuestos")).toBeInTheDocument();
@@ -225,7 +225,7 @@ describe("Sidebar", () => {
           </FleetStatusProvider>,
         );
 
-        expect(screen.getByText("Dashboard")).toBeInTheDocument();
+        expect(screen.getByText("Tablero")).toBeInTheDocument();
         expect(screen.getByText("Vehículos")).toBeInTheDocument();
         expect(screen.queryByText("Usuarios y roles")).not.toBeInTheDocument();
       });
@@ -259,7 +259,7 @@ describe("Sidebar", () => {
       renderSidebar();
 
       // On mobile, nav links show full text labels
-      expect(screen.getByText("Dashboard")).toBeInTheDocument();
+      expect(screen.getByText("Tablero")).toBeInTheDocument();
       expect(screen.getByText("Vehículos")).toBeInTheDocument();
     });
 
@@ -278,7 +278,7 @@ describe("Sidebar", () => {
       useSidebarStore.setState({ isOpen: false });
       renderSidebar();
 
-      expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
+      expect(screen.queryByText("Tablero")).not.toBeInTheDocument();
     });
 
     it("uses role='dialog' and aria-modal='true' when open", () => {

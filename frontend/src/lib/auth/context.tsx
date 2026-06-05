@@ -93,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw err;
       }
       const apiErr = err as { message?: string };
-      setError(apiErr.message || "An unexpected error occurred");
+      setError(apiErr.message || "Ocurrió un error inesperado");
     } finally {
       setIsLoading(false);
     }

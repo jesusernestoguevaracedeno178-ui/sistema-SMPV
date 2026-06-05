@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { navItems } from "@/lib/navigation";
+import { navItems, getNavItems } from "@/lib/navigation";
 
 describe("navItems", () => {
   it("exports exactly 10 items", () => {
@@ -7,7 +7,7 @@ describe("navItems", () => {
   });
 
   it("defines Dashboard with href /", () => {
-    const item = navItems.find((n) => n.label === "Dashboard");
+    const item = navItems.find((n) => n.label === "Tablero");
     expect(item).toBeDefined();
     expect(item!.href).toBe("/");
     expect(item!.icon).toBe("LayoutDashboard");
@@ -74,5 +74,58 @@ describe("navItems", () => {
     expect(item).toBeDefined();
     expect(item!.href).toBe("/flota/configuracion");
     expect(item!.icon).toBe("Settings");
+  });
+});
+
+describe("getNavItems", () => {
+  it("returns 10 items with /director/ prefix for director role", () => {
+    const items = getNavItems("director");
+    expect(items).toHaveLength(10);
+    items.forEach((item) => {
+      expect(item.href).toMatch(/^\/director/);
+    });
+  });
+
+  it("maps Dashboard to /{rol} (no /flota)", () => {
+    const items = getNavItems("director");
+    const dashboard = items.find((n) => n.label === "Tablero");
+    expect(dashboard).toBeDefined();
+    expect(dashboard!.href).toBe("/director");
+  });
+
+  it("maps Vehículos to /tecnico/flota/vehiculos for tecnico role", () => {
+    const items = getNavItems("tecnico");
+    const vehiculos = items.find((n) => n.label === "Vehículos");
+    expect(vehiculos).toBeDefined();
+    expect(vehiculos!.href).toBe("/tecnico/flota/vehiculos");
+  });
+
+  it("maps all /flota/* items to /{rol}/flota/* pattern and excludes restricted items", () => {
+    const items = getNavItems("operador");
+    // Usuarios y roles is restricted to director only, excluded for operador
+    expect(items.find((n) => n.label === "Usuarios y roles")).toBeUndefined();
+    const labelsHrefs: [string, string][] = [
+      ["Mantenimientos", "/operador/flota/mantenimientos"],
+      ["Reportes de averías", "/operador/flota/reportes-averias"],
+      ["Alertas preventivas", "/operador/flota/alertas"],
+      ["Solicitudes de extracción", "/operador/flota/solicitudes"],
+      ["Piezas y repuestos", "/operador/flota/piezas"],
+      ["Reportes", "/operador/flota/reportes"],
+      ["Configuración", "/operador/flota/configuracion"],
+    ];
+    for (const [label, expectedHref] of labelsHrefs) {
+      const item = items.find((n) => n.label === label);
+      expect(item).toBeDefined();
+      expect(item!.href).toBe(expectedHref);
+    }
+  });
+
+  it("returns correct hrefs for economico role and excludes restricted items", () => {
+    const items = getNavItems("economico");
+    expect(items.find((n) => n.label === "Usuarios y roles")).toBeUndefined();
+    const dashboard = items.find((n) => n.label === "Tablero");
+    expect(dashboard!.href).toBe("/economico");
+    const vehiculos = items.find((n) => n.label === "Vehículos");
+    expect(vehiculos!.href).toBe("/economico/flota/vehiculos");
   });
 });

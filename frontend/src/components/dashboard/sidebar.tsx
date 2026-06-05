@@ -16,7 +16,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useFleetStatus } from "@/lib/dashboard/fleet-status-context";
-import { canManage, NAV_ACCESS_CONFIG } from "@/components/auth/route-guard";
+import { canManage } from "@/components/auth/route-guard";
+import { NAV_ACCESS_CONFIG } from "@/lib/navigation";
 import { useSidebarStore } from "@/stores/sidebar";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { AnimatePresence, motion } from "framer-motion";
@@ -188,7 +189,9 @@ export function Sidebar({
   const sidebarRef = useRef<HTMLDivElement>(null);
 
   const filteredNavItems = navItems.filter((item) => {
-    const restricted = NAV_ACCESS_CONFIG[item.href];
+    // Strip /{rol} prefix so NAV_ACCESS_CONFIG keys like "/flota/usuarios" match
+    const baseHref = item.href.replace(/^\/[^/]+/, "");
+    const restricted = NAV_ACCESS_CONFIG[baseHref] ?? NAV_ACCESS_CONFIG[item.href];
     return !restricted || (userRol && canManage(userRol, restricted));
   });
 
