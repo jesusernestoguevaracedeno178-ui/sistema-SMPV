@@ -511,6 +511,54 @@ class TestPasswordChangeIntegration(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
 
+class TestChangePasswordConfirmPassword(APITestCase):
+    """confirm_password validation integration tests."""
+
+    def setUp(self):
+        self.user = Usuario.objects.create_user(
+            username='confirmpass',
+            email='confirmpass@test.com',
+            password='Str0ng!Pass',
+            rol=Usuario.Rol.OPERADOR,
+        )
+        self.client.force_authenticate(user=self.user)
+
+    def test_confirm_password_mismatch_returns_400(self):
+        """When confirm_password differs from new_password, return 400."""
+        response = self.client.post('/api/auth/me/change-password/', {
+            'current_password': 'Str0ng!Pass',
+            'new_password': 'N3w!Password',
+            'confirm_password': 'Different!2',
+        })
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('confirm_password', response.data)
+        error_str = str(response.data['confirm_password']).lower()
+        self.assertIn('no coinciden', error_str)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('Str0ng!Pass'))
+
+    def test_confirm_password_matches_passes(self):
+        """When confirm_password matches new_password, validation passes."""
+        response = self.client.post('/api/auth/me/change-password/', {
+            'current_password': 'Str0ng!Pass',
+            'new_password': 'N3w!Password',
+            'confirm_password': 'N3w!Password',
+        })
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('N3w!Password'))
+
+    def test_confirm_password_optional(self):
+        """When confirm_password is not sent, validation still passes."""
+        response = self.client.post('/api/auth/me/change-password/', {
+            'current_password': 'Str0ng!Pass',
+            'new_password': 'N3w!Password',
+        })
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('N3w!Password'))
+
+
 class TestTokenRefreshIntegration(APITestCase):
     """Token refresh endpoint integration tests."""
 
@@ -1093,7 +1141,7 @@ class TestUserMeUpdateIntegration(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('username', response.data)
         error_str = str(response.data['username']).lower()
-        self.assertTrue('already exists' in error_str)
+        self.assertTrue('already exists' in error_str or 'ya existe' in error_str)
 
     def test_username_too_short_returns_400(self):
         """PATCH with username under 3 chars returns 400."""

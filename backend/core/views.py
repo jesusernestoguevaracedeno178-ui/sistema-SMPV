@@ -66,7 +66,7 @@ class UserAssignedCountsView(APIView):
         try:
             user = Usuario.objects.get(pk=id)
         except Usuario.DoesNotExist:
-            return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'error': 'Usuario no encontrado.'}, status=status.HTTP_404_NOT_FOUND)
 
         return Response({
             'vehiculos': user.vehiculos_asignados.count(),
@@ -149,7 +149,7 @@ class UserDeleteView(APIView):
         try:
             user = Usuario.objects.get(pk=id)
         except Usuario.DoesNotExist:
-            return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'error': 'Usuario no encontrado.'}, status=status.HTTP_404_NOT_FOUND)
 
         # Prevent self-deletion
         if user.id == request.user.id:
@@ -271,7 +271,7 @@ class ChangePasswordView(APIView):
         serializer.is_valid(raise_exception=True)
         request.user.set_password(serializer.validated_data['new_password'])
         request.user.save()
-        return Response({'message': 'Password updated successfully.'}, status=status.HTTP_200_OK)
+        return Response({'message': 'Contraseña actualizada exitosamente.'}, status=status.HTTP_200_OK)
 
 
 class DirectorResetPasswordView(APIView):
@@ -282,12 +282,12 @@ class DirectorResetPasswordView(APIView):
         try:
             user = Usuario.objects.get(pk=id)
         except Usuario.DoesNotExist:
-            return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'error': 'Usuario no encontrado.'}, status=status.HTTP_404_NOT_FOUND)
 
         serializer = DirectorResetPasswordSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(user)
-        return Response({'message': f'Password for user {user.username} updated successfully.'}, status=status.HTTP_200_OK)
+        return Response({'message': f'Contraseña del usuario {user.username} actualizada exitosamente.'}, status=status.HTTP_200_OK)
 
 
 class TokenRefreshView(APIView):
@@ -297,10 +297,10 @@ class TokenRefreshView(APIView):
     def post(self, request):
         refresh_token = request.data.get('refresh')
         if not refresh_token:
-            return Response({'error': 'Refresh token is required.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': 'El token de actualización es obligatorio.'}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             token = RefreshToken(refresh_token)
             return Response({'access': str(token.access_token), 'refresh': str(token)}, status=status.HTTP_200_OK)
         except Exception:
-            return Response({'error': 'Invalid or expired refresh token.'}, status=status.HTTP_401_UNAUTHORIZED)
+            return Response({'error': 'Token de actualización inválido o expirado.'}, status=status.HTTP_401_UNAUTHORIZED)

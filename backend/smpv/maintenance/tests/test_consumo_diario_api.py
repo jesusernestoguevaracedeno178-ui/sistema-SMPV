@@ -271,7 +271,7 @@ class LimitesAPITest(APITestCase):
         )
 
     def _auth(self, user=None):
-        _auth(self.client, user or self.director)
+        _auth(self.client, user or self.operador)
 
     def _url(self):
         return f'/api/vehiculos/{self.vehiculo.id}/limites/'
@@ -347,8 +347,8 @@ class LimitesAPITest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_limites_requires_edit_permission(self):
-        """Non-DIRECTOR non-EDITAR_VEHICULO cannot create/update limites."""
-        _auth(self.client, self.operador)
+        """DIRECTOR cannot create/update limites (now OPERADOR's role)."""
+        _auth(self.client, self.director)
         data = {
             'max_combustible_mensual': 300.0,
             'max_kilometraje_mensual': 4000.0,

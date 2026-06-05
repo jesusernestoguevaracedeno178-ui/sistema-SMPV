@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/context";
 import { fetchMe, changePassword, updateEmail, updateUsername } from "@/lib/config/api";
@@ -37,9 +37,61 @@ export function ProfileTab() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  // Validate a single field via the schema and update errors
+  function validateField(field: string, allValues: { currentPassword: string; newPassword: string; confirmPassword: string }) {
+    const result = changePasswordSchema.safeParse(allValues);
+    if (result.success) {
+      setFieldErrors((prev) => {
+        const { [field]: _removed, ...rest } = prev;
+        return rest;
+      });
+    } else {
+      const flat = result.error.flatten();
+      const fieldErrors = flat.fieldErrors as Record<string, string[] | undefined>;
+      const fieldIssue = fieldErrors[field]?.[0];
+      setFieldErrors((prev) => {
+        if (fieldIssue) return { ...prev, [field]: fieldIssue };
+        const { [field]: _removed, ...rest } = prev;
+        return rest;
+      });
+    }
+  }
+
+  /** Convert Zod flattened fieldErrors (string[][]) to Record<string, string> (first error per field). */
+  function flattenFieldErrors(errors: Record<string, string[] | undefined>): Record<string, string> {
+    const result: Record<string, string> = {};
+    for (const [key, messages] of Object.entries(errors)) {
+      if (messages && messages.length > 0) {
+        result[key] = messages[0];
+      }
+    }
+    return result;
+  }
+
+  function handleCurrentPasswordChange(value: string) {
+    setCurrentPassword(value);
+    validateField("currentPassword", { currentPassword: value, newPassword, confirmPassword });
+  }
+
+  function handleNewPasswordChange(value: string) {
+    setNewPassword(value);
+    validateField("newPassword", { currentPassword, newPassword: value, confirmPassword });
+  }
+
+  function handleConfirmPasswordChange(value: string) {
+    setConfirmPassword(value);
+    validateField("confirmPassword", { currentPassword, newPassword, confirmPassword: value });
+  }
+
+  // Match indicator: only shown when confirmPassword is non-empty
+  const matchStatus = useMemo<"match" | "mismatch" | null>(() => {
+    if (!confirmPassword) return null;
+    return confirmPassword === newPassword ? "match" : "mismatch";
+  }, [confirmPassword, newPassword]);
 
   const loadProfile = useCallback(() => {
     if (!token) return;
@@ -62,7 +114,7 @@ export function ProfileTab() {
 
   function handleToggleForm() {
     setShowForm((prev) => !prev);
-    setPasswordError(null);
+    setFieldErrors({});
     setSuccessMessage(null);
   }
 
@@ -71,13 +123,13 @@ export function ProfileTab() {
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
-    setPasswordError(null);
+    setFieldErrors({});
     setSuccessMessage(null);
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setPasswordError(null);
+    setFieldErrors({});
     setSuccessMessage(null);
 
     // Client-side validation via schema
@@ -87,7 +139,8 @@ export function ProfileTab() {
       confirmPassword,
     });
     if (!parsed.success) {
-      setPasswordError(parsed.error.issues[0]?.message || "Error de validación");
+      const flat = parsed.error.flatten();
+      setFieldErrors(flattenFieldErrors(flat.fieldErrors as Record<string, string[] | undefined>));
       return;
     }
 
@@ -100,13 +153,15 @@ export function ProfileTab() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      setFieldErrors({});
     } catch (err: unknown) {
       const apiErr = err as { message?: string; status?: number };
       if (apiErr.status === 401 || apiErr.status === 403) {
         router.push("/login");
         return;
       }
-      setPasswordError(apiErr.message || "Error al cambiar contraseña");
+      // Show server error as a general error on the form
+      setFieldErrors({ form: apiErr.message || "Error al cambiar contraseña" });
     } finally {
       setSubmitting(false);
     }
@@ -311,7 +366,8 @@ export function ProfileTab() {
                 label="Contraseña actual"
                 type="password"
                 value={currentPassword}
-                onChange={setCurrentPassword}
+                onChange={handleCurrentPasswordChange}
+                error={fieldErrors.currentPassword}
                 required
               />
               <div>
@@ -319,23 +375,51 @@ export function ProfileTab() {
                   label="Nueva contraseña"
                   type="password"
                   value={newPassword}
-                  onChange={setNewPassword}
+                  onChange={handleNewPasswordChange}
+                  error={fieldErrors.newPassword}
                   required
                 />
                 <PasswordStrengthIndicator password={newPassword} />
               </div>
-              <FormField
-                label="Confirmar contraseña"
-                type="password"
-                value={confirmPassword}
-                onChange={setConfirmPassword}
-                required
-              />
+              <div>
+                <FormField
+                  label="Confirmar contraseña"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={handleConfirmPasswordChange}
+                  error={fieldErrors.confirmPassword}
+                  required
+                />
+                {matchStatus && (
+                  <p
+                    className={`mt-1 flex items-center gap-1 text-xs ${
+                      matchStatus === "match" ? "text-emerald-400" : "text-rose-400"
+                    }`}
+                    role="status"
+                  >
+                    {matchStatus === "match" ? (
+                      <>
+                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                        </svg>
+                        Coinciden
+                      </>
+                    ) : (
+                      <>
+                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                        </svg>
+                        No coinciden
+                      </>
+                    )}
+                  </p>
+                )}
+              </div>
             </div>
 
-            {passwordError && (
+            {fieldErrors.form && (
               <p className="text-sm text-rose-400" role="alert">
-                {passwordError}
+                {fieldErrors.form}
               </p>
             )}
 
@@ -550,12 +634,14 @@ function FormField({
   value,
   onChange,
   required,
+  error,
 }: {
   label: string;
   type: string;
   value: string;
   onChange: (v: string) => void;
   required?: boolean;
+  error?: string | null;
 }) {
   return (
     <div>
@@ -569,7 +655,14 @@ function FormField({
         required={required}
         className="w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary placeholder-text-dim outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/30 transition-colors"
         aria-label={label}
+        aria-invalid={!!error}
+        aria-describedby={error ? `${label}-error` : undefined}
       />
+      {error && (
+        <p id={`${label}-error`} className="mt-1 text-xs text-rose-400" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

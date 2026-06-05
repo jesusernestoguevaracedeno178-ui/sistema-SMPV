@@ -18,31 +18,31 @@ class StrongPasswordValidator:
     def validate(self, password, user=None):
         if len(password) < 8:
             raise ValidationError(
-                _('Password must be at least 8 characters long.'),
+                _('La contraseña debe tener al menos 8 caracteres.'),
                 code='password_too_short',
             )
 
         if not re.search(r'[A-Z]', password):
             raise ValidationError(
-                _('Password must contain at least one uppercase letter.'),
+                _('La contraseña debe contener al menos una mayúscula.'),
                 code='password_no_uppercase',
             )
 
         if not re.search(r'[a-z]', password):
             raise ValidationError(
-                _('Password must contain at least one lowercase letter.'),
+                _('La contraseña debe contener al menos una minúscula.'),
                 code='password_no_lowercase',
             )
 
         if not re.search(r'\d', password):
             raise ValidationError(
-                _('Password must contain at least one digit.'),
+                _('La contraseña debe contener al menos un dígito.'),
                 code='password_no_digit',
             )
 
         if not re.search(r'[!@#$%^&*()_+\-=\[\]{};:\'",.<>?/\\|`~]', password):
             raise ValidationError(
-                _('Password must contain at least one special character.'),
+                _('La contraseña debe contener al menos un carácter especial.'),
                 code='password_no_special_char',
             )
 
@@ -55,7 +55,7 @@ class StrongPasswordValidator:
 
     def get_help_text(self):
         return _(
-            'Your password must be at least 8 characters long and contain '
-            'at least one uppercase letter, one lowercase letter, one digit, '
-            'and one special character.'
+            'Su contraseña debe tener al menos 8 caracteres y contener '
+            'al menos una mayúscula, una minúscula, un dígito '
+            'y un carácter especial.'
         )

@@ -265,11 +265,13 @@ export async function fetchConsumoMensual(
 
 /**
  * Fetch vehicle consumption limits (GET /api/vehiculos/{id}/limites/).
+ * Returns `null` on 404 (no limits configured) — caller should use defaults.
+ * Throws on other errors.
  */
 export async function fetchLimites(
   token: string,
   vehicleId: number,
-): Promise<LimiteVehiculo> {
+): Promise<LimiteVehiculo | null> {
   const url = `/api/vehiculos/${vehicleId}/limites/`;
 
   const res = await fetch(url, {
@@ -277,6 +279,7 @@ export async function fetchLimites(
     headers: { Authorization: `Bearer ${token}` },
   });
 
+  if (res.status === 404) return null;
   if (!res.ok) {
     await handleError(res, "Error al obtener límites");
   }

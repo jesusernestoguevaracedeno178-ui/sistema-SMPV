@@ -131,15 +131,15 @@ export function DeleteUserDialog({ open, user, onConfirm, onCancel }: DeleteUser
                 onChange={(e) => setReplacementId(e.target.value ? Number(e.target.value) : "")}
                 data-testid="select-replacement"
                 className="w-full px-3 py-2 text-sm text-text-primary bg-bg-elevated border border-border rounded-lg
-                  focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all appearance-none"
+                  focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all appearance-none [&>option]:bg-[#0d111f] [&>option]:text-text-primary"
               >
                 {users.length === 0 && (
-                  <option value="" className="bg-[#0a0f1e]">
+                  <option value="">
                     No hay usuarios disponibles
                   </option>
                 )}
                 {users.map((u) => (
-                  <option key={u.id} value={u.id} className="bg-[#0a0f1e]">
+                  <option key={u.id} value={u.id}>
                     {u.display_name} (@{u.username})
                   </option>
                 ))}

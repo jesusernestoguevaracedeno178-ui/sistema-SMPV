@@ -28,7 +28,7 @@ describe("changePassword API", () => {
           Authorization: "Bearer valid_token",
         },
         body: JSON.stringify({
-          old_password: "oldPass123",
+          current_password: "oldPass123",
           new_password: "newPass456",
         }),
       }),
@@ -52,14 +52,14 @@ describe("changePassword API", () => {
       status: 400,
       json: () =>
         Promise.resolve({
-          old_password: ["Current password is incorrect"],
+          current_password: ["La contraseña actual es incorrecta."],
         }),
     });
 
     await expect(
       changePassword("token", "wrongOld", "newPass"),
     ).rejects.toMatchObject({
-      message: "Current password is incorrect",
+      message: "La contraseña actual es incorrecta.",
       status: 400,
     });
   });
@@ -74,7 +74,7 @@ describe("changePassword API", () => {
     await expect(
       changePassword("token", "oldPass", "newPass"),
     ).rejects.toMatchObject({
-      message: "Password change failed",
+      message: "Error al cambiar la contraseña",
       status: 500,
     });
   });
@@ -143,14 +143,14 @@ describe("updateEmail API", () => {
       status: 400,
       json: () =>
         Promise.resolve({
-          email: ["A user with this email already exists."],
+          email: ["Ya existe un usuario con este correo electrónico."],
         }),
     });
 
     await expect(
       updateEmail("token", "exists@example.com"),
     ).rejects.toMatchObject({
-      message: "A user with this email already exists.",
+      message: "Ya existe un usuario con este correo electrónico.",
       status: 400,
     });
   });
@@ -165,7 +165,7 @@ describe("updateEmail API", () => {
     await expect(
       updateEmail("token", "test@example.com"),
     ).rejects.toMatchObject({
-      message: "Email update failed",
+      message: "Error al actualizar el correo",
       status: 500,
     });
   });

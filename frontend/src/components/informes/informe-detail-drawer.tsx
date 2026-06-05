@@ -412,7 +412,7 @@ export function InformeDetailDrawer({
                               e.target.value as EstadoInforme | "",
                             )
                           }
-                          className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-sm text-text-primary focus:border-blue-500 focus:outline-none"
+                          className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-sm text-text-primary focus:border-blue-500 focus:outline-none [&>option]:bg-[#0d111f] [&>option]:text-text-primary"
                         >
                           <option value="">Seleccionar estado</option>
                           <option value="en_curso">En curso</option>

@@ -412,9 +412,9 @@ class VehiculoViewSet(mixins.CreateModelMixin,
             serializer = LimiteVehiculoSerializer(limite)
             return Response(serializer.data, status=status.HTTP_200_OK)
 
-        # PUT or PATCH — only directors can modify limits
+        # PUT or PATCH — only operadores can modify limits
         user = request.user
-        if user.rol != 'director':
+        if user.rol != 'operador':
             return Response(
                 {"detail": "No tienes permiso para modificar los límites."},
                 status=status.HTTP_403_FORBIDDEN,

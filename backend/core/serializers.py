@@ -38,10 +38,10 @@ class UserCreateSerializer(serializers.ModelSerializer):
     def validate_username(self, value):
         if not re.match(r'^[a-zA-Z0-9._-]{3,30}$', value):
             raise serializers.ValidationError(
-                _('Username must be 3-30 characters and contain only letters, numbers, dots, hyphens, or underscores.')
+                _('El nombre de usuario debe tener entre 3 y 30 caracteres y contener solo letras, números, puntos, guiones o guiones bajos.')
             )
         if Usuario.objects.filter(username=value).exists():
-            raise serializers.ValidationError(_('A user with that username already exists.'))
+            raise serializers.ValidationError(_('Ya existe un usuario con ese nombre de usuario.'))
         return value
 
     def validate_password(self, value):
@@ -53,7 +53,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
         valid_roles = {r[0] for r in Usuario.Rol.choices}
         if value not in valid_roles:
             raise serializers.ValidationError(
-                _(f'Invalid role. Must be one of: {", ".join(valid_roles)}.')
+                _(f'Rol inválido. Debe ser uno de: {", ".join(valid_roles)}.')
             )
         return value
 
@@ -84,17 +84,27 @@ class UserMeSerializer(serializers.ModelSerializer):
 class ChangePasswordSerializer(serializers.Serializer):
     current_password = serializers.CharField(required=True, write_only=True)
     new_password = serializers.CharField(required=True, write_only=True)
+    confirm_password = serializers.CharField(write_only=True, required=False, allow_blank=True)
 
     def validate_current_password(self, value):
         user = self.context['request'].user
         if not user.check_password(value):
-            raise serializers.ValidationError(_('Current password is incorrect.'))
+            raise serializers.ValidationError(_('La contraseña actual es incorrecta.'))
         return value
 
     def validate_new_password(self, value):
         validator = StrongPasswordValidator()
         validator.validate(value)
         return value
+
+    def validate(self, attrs):
+        confirm = attrs.get('confirm_password')
+        if confirm:
+            if confirm != attrs.get('new_password'):
+                raise serializers.ValidationError({
+                    'confirm_password': _('Las contraseñas no coinciden.')
+                })
+        return attrs
 
 
 class DirectorResetPasswordSerializer(serializers.Serializer):
@@ -123,24 +133,24 @@ class UserMeUpdateSerializer(serializers.ModelSerializer):
 
     def validate_email(self, value):
         if not value or not value.strip():
-            raise serializers.ValidationError(_('Email is required.'))
+            raise serializers.ValidationError(_('El correo electrónico es obligatorio.'))
         # DRF's EmailField already validates format, but we add uniqueness check
         user = self.instance
         if Usuario.objects.filter(email=value).exclude(pk=user.pk).exists():
             raise serializers.ValidationError(
-                _('A user with this email already exists.')
+                _('Ya existe un usuario con este correo electrónico.')
             )
         return value
 
     def validate_username(self, value):
         if not re.match(r'^[a-zA-Z0-9._-]{3,30}$', value):
             raise serializers.ValidationError(
-                _('Username must be 3-30 characters and contain only letters, numbers, dots, hyphens, or underscores.')
+                _('El nombre de usuario debe tener entre 3 y 30 caracteres y contener solo letras, números, puntos, guiones o guiones bajos.')
             )
         user = self.instance
         if Usuario.objects.filter(username=value).exclude(pk=user.pk).exists():
             raise serializers.ValidationError(
-                _('A user with that username already exists.')
+                _('Ya existe un usuario con ese nombre de usuario.')
             )
         return value
 
@@ -156,7 +166,7 @@ class UserPreferenceSerializer(serializers.ModelSerializer):
         valid_choices = [c[0] for c in UserPreference.ThemeChoices.choices]
         if value not in valid_choices:
             raise serializers.ValidationError(
-                _('Invalid theme. Must be one of: %(valid)s.') %
+                _('Tema inválido. Debe ser uno de: %(valid)s.') %
                 {'valid': ', '.join(valid_choices)}
             )
         return value
@@ -165,7 +175,7 @@ class UserPreferenceSerializer(serializers.ModelSerializer):
         valid_choices = [c[0] for c in UserPreference.FontSizeChoices.choices]
         if value not in valid_choices:
             raise serializers.ValidationError(
-                _('Invalid font_size. Must be one of: %(valid)s.') %
+                _('font_size inválido. Debe ser uno de: %(valid)s.') %
                 {'valid': ', '.join(valid_choices)}
             )
         return value

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
-import SolicitudesPage from "@/app/(protected)/solicitudes/page";
+import SolicitudesPage from "@/app/(protected)/[rol]/flota/solicitudes/page";
 import { FleetStatusProvider } from "@/lib/dashboard/fleet-status-context";
 
 function renderPage(ui: React.ReactElement) {

@@ -10,7 +10,7 @@ export { fetchMe };
  */
 export async function changePassword(
   accessToken: string,
-  oldPassword: string,
+  currentPassword: string,
   newPassword: string,
 ): Promise<{ detail: string }> {
   const response = await fetch(`/api/auth/me/change-password/`, {
@@ -20,7 +20,7 @@ export async function changePassword(
       Authorization: `Bearer ${accessToken}`,
     },
     body: JSON.stringify({
-      old_password: oldPassword,
+      current_password: currentPassword,
       new_password: newPassword,
     }),
   });
@@ -32,7 +32,7 @@ export async function changePassword(
     const errorMessage = extractFirstError(data);
 
     throw {
-      message: errorMessage || data.detail || data.message || "Password change failed",
+      message: errorMessage || data.detail || data.message || "Error al cambiar la contraseña",
       status: response.status,
       detail: data.detail,
     } as ApiError;
@@ -72,7 +72,7 @@ export async function updateEmail(
     const data = await response.json().catch(() => ({}));
     const errorMessage = extractFirstError(data);
     throw {
-      message: errorMessage || data.detail || data.message || "Email update failed",
+      message: errorMessage || data.detail || data.message || "Error al actualizar el correo",
       status: response.status,
       detail: data.detail,
     } as ApiError;
@@ -102,7 +102,7 @@ export async function updateUsername(
     const data = await response.json().catch(() => ({}));
     const errorMessage = extractFirstError(data);
     throw {
-      message: errorMessage || data.detail || data.message || "Username update failed",
+      message: errorMessage || data.detail || data.message || "Error al actualizar el usuario",
       status: response.status,
       detail: data.detail,
     } as ApiError;

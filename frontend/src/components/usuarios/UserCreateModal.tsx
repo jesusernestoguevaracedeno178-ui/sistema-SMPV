@@ -168,10 +168,10 @@ export function UserCreateModal({ open, onClose, onSuccess }: UserCreateModalPro
               data-testid="select-rol"
               className="w-full px-3 py-2 text-sm text-text-primary bg-bg-elevated border border-border rounded-lg
                 focus:outline-none focus:ring-2 focus:ring-blue-500/50
-                disabled:opacity-50 transition-all appearance-none"
+                disabled:opacity-50 transition-all appearance-none [&>option]:bg-[#0d111f] [&>option]:text-text-primary"
             >
               {ROLES.map((r) => (
-                <option key={r.value} value={r.value} className="bg-[#0a0f1e]">
+                <option key={r.value} value={r.value}>
                   {r.label}
                 </option>
               ))}

@@ -27,5 +27,8 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# SDD / OpenCode
+.atl/
 backend/activar_todas_alarmas.py
 backend/db_dump_pre_migrate.json

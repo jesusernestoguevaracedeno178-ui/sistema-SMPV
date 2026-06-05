@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { ESTADO_COLORS, ESTADO_LABELS } from "../types";
 
 describe("ESTADO_COLORS", () => {
-  it("has entries for all four estados", () => {
-    expect(Object.keys(ESTADO_COLORS)).toHaveLength(4);
+  it("has entries for all five estados", () => {
+    expect(Object.keys(ESTADO_COLORS)).toHaveLength(5);
   });
 
   it("maps pendiente to yellow variant", () => {
@@ -24,8 +24,8 @@ describe("ESTADO_COLORS", () => {
 });
 
 describe("ESTADO_LABELS", () => {
-  it("has entries for all four estados", () => {
-    expect(Object.keys(ESTADO_LABELS)).toHaveLength(4);
+  it("has entries for all five estados", () => {
+    expect(Object.keys(ESTADO_LABELS)).toHaveLength(5);
   });
 
   it("has human-readable Spanish labels", () => {

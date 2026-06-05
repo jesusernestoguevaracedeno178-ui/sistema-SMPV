@@ -24,9 +24,9 @@ export const userCreateSchema = z.object({
 );
 
 export const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1),
+  currentPassword: z.string().min(1, { error: "La contraseña actual es requerida" }),
   newPassword: z.string().min(1, { error: "La nueva contraseña es requerida" }),
-  confirmPassword: z.string().min(1),
+  confirmPassword: z.string().min(1, { error: "Debe confirmar la nueva contraseña" }),
 }).refine(
   (data) => data.newPassword === data.confirmPassword,
   { message: "Las contraseñas no coinciden", path: ["confirmPassword"] }
